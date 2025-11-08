@@ -1,0 +1,1284 @@
+/* ARQUIVO: style.css */
+/* ====================================================== */
+/* RESET E VARIÁVEIS GLOBAIS (Paleta iOS Dark Mode) */
+/* ====================================================== */
+:root {
+    /* Fundos (iOS Dark) */
+    --bg-color: #000000;         /* Preto Verdadeiro (Fundo Principal) */
+    --card-color: #1C1C1E;      /* Cinza Sistema 6 (Fundo de Cards/Grupos) */
+    --modal-color: #2C2C2E;     /* Cinza Sistema 5 (Fundo de Modais/Teclado) */
+    --border-color: #38383A;    /* Cinza Sistema 4 (Separadores de Lista) */
+
+    /* Textos (iOS Dark) */
+    --text-primary: #FFFFFF;    /* Label Primário (Branco) */
+    --text-secondary: #EBEBF599;/* Label Secundário (Branco 60%) */
+    --text-tertiary: #EBEBF54D; /* Label Terciário (Branco 30%) */
+    --text-placeholder: #EBEBF54D;
+
+    /* Acentos de Ação (iOS Dark) */
+    --accent-primary: #0A84FF;  /* Azul Sistema */
+    --accent-green: #30D158;    /* Verde Sistema */
+    --accent-red: #FF453A;      /* Vermelho Sistema */
+    --accent-orange: #FF9F0A;   /* Laranja Sistema (para KM) */
+    --accent-indigo: #5E5CE6;   /* Indigo Sistema (para Tempo) */
+    --accent-teal: #64D2FF;     /* Teal Sistema (para Métricas/Info) */
+    
+    /* Unificando os nomes que você já usa */
+    --accent-blue: var(--accent-primary);
+    
+    /* Tipografia (Já está correto no seu projeto) */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ====================================================== */
+/* RESET BÁSICO */
+/* ====================================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent; /* Remove flash azul no toque (iOS) */
+}
+
+html, body {
+    height: 100%;
+    background-color: var(--bg-color); /* Ensure html also gets the background */
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    -webkit-font-smoothing: antialiased;
+    font-size: 16px;
+    line-height: 1.5;
+    overscroll-behavior-y: contain; /* Impede "puxar para atualizar" */
+}
+
+/* Remove aparência nativa de inputs */
+input, button, select, textarea {
+    font-family: var(--font-family);
+    appearance: none;
+    -webkit-appearance: none;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* ====================================================== */
+/* LAYOUT PRINCIPAL */
+/* ====================================================== */
+#page-content {
+    padding-bottom: 100px; /* Espaço para o .bottom-nav */
+}
+
+.page-container {
+    padding: 16px;
+}
+
+/* ====================================================== */
+/* ATUALIZAÇÃO: LAYOUT PRINCIPAL (Cabeçalho Centralizado) */
+/* ====================================================== */
+
+/* --- 2. Cabeçalho (Estilo Centralizado) --- */
+#main-header {
+    background-color: var(--bg-color);
+    padding: 16px 60px; /* Aumenta o padding lateral para o botão não sobrepor */
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: center; /* Alterado de 'space-between' para 'center' */
+    align-items: center;
+    position: relative; /* Necessário para posicionar o botão de configurações */
+}
+
+#header-title-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* Alterado de 'flex-start' para 'center' */
+    text-align: center;  /* Alterado de 'left' para 'center' */
+}
+
+/* Título principal da página */
+#header-title {
+    font-size: 34px; /* iOS Large Title */
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+}
+
+/* Container do seletor de data */
+.date-selector {
+    display: block;
+    margin-top: 8px; /* Aumentado de -2px para 8px para dar espaço */
+}
+
+/* ====================================================== */
+/* ATUALIZAÇÃO: SELETOR DE DATA (Estilo "Pill" iOS)      */
+/* ====================================================== */
+
+/* Data (botão estilo "Pill") */
+.header-subtitle {
+    font-size: 15px; /* Ajustado de 17px */
+    font-weight: 600; /* Ajustado de 500 */
+    color: var(--text-primary); /* Alterado de var(--text-secondary) */
+    background-color: var(--modal-color); /* Adicionado fundo */
+    border: 1px solid var(--border-color); /* Adicionada borda sutil */
+    padding: 6px 12px; /* Adicionado padding */
+    border-radius: 20px; /* Adicionado para visual "pill" */
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px; /* Ajustado de 4px */
+    transition: background-color 0.2s ease;
+}
+.header-subtitle:active {
+    background-color: var(--border-color); /* Efeito de toque melhorado */
+    opacity: 1; /* Removido o opacity antigo */
+}
+.header-subtitle svg {
+    stroke: var(--text-secondary);
+    width: 14px; /* Ajustado de 16px */
+    height: 14px; /* Ajustado de 16px */
+    stroke-width: 2.5;
+    margin-top: 0; /* Removido o margin-top antigo */
+}
+
+/* Botão de Configurações (Posicionado Absolutamente) */
+.header-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    transition: opacity 0.2s ease;
+    
+    /* Regras de posicionamento */
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.header-button:active {
+    opacity: 0.6;
+}
+.header-button svg {
+    stroke: var(--accent-primary);
+    width: 28px;
+    height: 28px;
+    stroke-width: 2; 
+}
+
+
+/* --- 3. Barra de Navegação (Tab Bar) --- */
+.bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start; /* Alinha ícones/texto ao topo */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 84px; /* Altura padrão da Tab Bar com "safe area" */
+    padding-top: 8px;
+    padding-bottom: 14px; /* Espaço para "Home Bar" do iPhone */
+    background-color: var(--modal-color); /* Fundo da Tab Bar */
+    border-top: 1px solid var(--border-color);
+    z-index: 100;
+}
+
+.nav-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-secondary); /* Cor padrão do ícone/texto */
+    font-size: 10px;
+    font-weight: 500;
+}
+.nav-button svg {
+    stroke: var(--text-secondary);
+    width: 24px;
+    height: 24px;
+}
+
+/* Estado Ativo da Tab Bar */
+.nav-button.active {
+    color: var(--accent-primary); /* Item ativo fica azul */
+}
+.nav-button.active svg {
+    stroke: var(--accent-primary); /* Ícone ativo fica azul */
+}
+
+/* --- 4. Cards (Listas Agrupadas - Inset Grouped) --- */
+.card {
+    background-color: var(--card-color);
+    border-radius: 12px; /* Cantos arredondados padrão do iOS */
+    padding: 0; /* O padding será nas células da lista */
+    margin-bottom: 20px;
+    border: none;
+    overflow: hidden; /* Para os cantos arredondados funcionarem com a lista */
+}
+
+/* Cabeçalho do Card (seção da lista) */
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    margin-bottom: 0;
+    text-align: left;
+    background-color: transparent;
+    
+    /* Texto do cabeçalho da seção */
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-transform: uppercase; /* Padrão de seções do iOS */
+}
+.card-header .header-title-text {
+    text-align: left;
+    flex-grow: 1; /* Faz o título ocupar o espaço */
+}
+.card-header .collapse-btn {
+    display: none; /* Escondendo o botão de colapso por padrão */
+}
+
+/* --- 5. Lista de Itens (Estilo Célula iOS) --- */
+.daily-entry-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0; /* A borda fará a separação */
+}
+
+.entry-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: transparent; /* O card já tem a cor */
+    border: none; /* Vamos usar border-bottom */
+    border-radius: 0;
+    padding: 12px 20px; /* Padding padrão de célula */
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid var(--border-color);
+}
+.daily-entry-grid .entry-item:last-child {
+    border-bottom: none;
+}
+.entry-item:active {
+    background-color: var(--border-color); /* Escurece ao tocar */
+}
+
+.entry-item .entry-label {
+    font-size: 16px;
+    color: var(--text-primary);
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* Espaço entre ícone e texto */
+}
+.entry-item .entry-label svg {
+    stroke: var(--text-secondary); /* Cor dos ícones na lista */
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.entry-item .entry-value {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text-secondary); /* Valor fica cinza */
+}
+.entry-item .entry-value.success { color: var(--accent-green); }
+.entry-item .entry-value.danger { color: var(--accent-red); }
+.entry-item .entry-value.info { color: var(--accent-blue); }
+
+
+/* --- 6. Card "Saldo do Dia" (Hero) --- */
+.daily-summary-hero-content {
+    padding: 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+}
+.daily-summary-hero-content .summary-value {
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1.2;
+    display: block;
+    margin-bottom: 16px;
+}
+.daily-summary-hero-content .summary-value.success { color: var(--accent-green); }
+.daily-summary-hero-content .summary-value.danger { color: var(--accent-red); }
+
+.hero-metrics {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+}
+.hero-metric-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.hero-metric-item .label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+.hero-metric-item .value {
+    font-size: 16px;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* --- 7. Resumo da Semana --- */
+.entry-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.week-summary-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.week-summary-item {
+    /* display: flex; */ /* REMOVIDO - Quebra o layout de swipe */
+    /* justify-content: space-between; */ /* REMOVIDO */
+    /* align-items: center; */ /* REMOVIDO */
+    /* padding: 12px 20px; */ /* REMOVIDO - Padding foi movido para .entry-info */
+    border-bottom: 1px solid var(--border-color);
+    background-color: transparent;
+}
+.week-summary-item:last-child {
+    border-bottom: none;
+}
+.week-summary-item.active {
+    background-color: #38383A; /* Um pouco mais escuro que a borda */
+}
+
+.week-summary-item .entry-info {
+    display: flex;
+    flex-direction: row; /* <-- CORRIGIDO */
+    align-items: center;  /* <-- ADICIONADO (para alinhar verticalmente) */
+    flex-grow: 1;
+    padding: 12px 20px;
+}
+.week-summary-item .entry-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+.week-summary-item .entry-category {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.week-summary-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.week-summary-actions .entry-value {
+    font-size: 16px;
+    font-weight: 400;
+}
+.week-summary-legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    padding: 10px 20px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border-color);
+}
+.week-summary-legend .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.week-summary-legend .legend-color {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+.week-summary-legend .legend-color.info { background-color: var(--accent-blue); }
+.week-summary-legend .legend-color.danger { background-color: var(--accent-red); }
+
+/* --- 8. Toggles (Segmented Control) --- */
+.toggle-container {
+    padding: 2px;
+    background-color: var(--modal-color); /* Fundo do controle */
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.toggle-label {
+    flex: 1;
+    text-align: center;
+}
+.toggle-label input[type="radio"] {
+    display: none; /* Esconde o radio button nativo */
+}
+.toggle-button {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--text-primary); /* Texto não selecionado */
+    font-weight: 500;
+    font-size: 13px;
+    cursor: pointer;
+}
+.toggle-label input[type="radio"]:checked + .toggle-button {
+    background-color: #636366; /* Fundo do item selecionado */
+    color: var(--text-primary);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.toggle-container-condensed {
+    display: flex;
+    padding: 0;
+    margin-bottom: 16px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+.toggle-container-condensed .toggle-label {
+    flex: 1;
+    text-align: center;
+}
+.toggle-container-condensed .toggle-button {
+    background-color: var(--card-color);
+    border-radius: 0;
+    padding: 12px;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+.toggle-container-condensed .toggle-label:first-child .toggle-button {
+    border-right: 1px solid var(--border-color);
+}
+.toggle-container-condensed .toggle-label input[type="radio"]:checked + .toggle-button {
+    background-color: var(--accent-primary);
+    color: var(--text-primary);
+    box-shadow: none;
+}
+
+
+/* --- 9. Modais (Sheets) e Teclado --- */
+.keypad-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    z-index: 200;
+    backdrop-filter: blur(5px);
+}
+.keypad-container {
+    background: var(--modal-color);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    padding: 16px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom)); /* iOS Safe Area */
+}
+
+/* Display do Teclado */
+.keypad-display {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: right;
+    padding: 10px 20px;
+    margin-bottom: 16px;
+}
+.keypad-display-time {
+    display: none; /* Mostrado via JS */
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    padding: 10px 20px;
+    margin-bottom: 16px;
+}
+.keypad-display-time span {
+    width: 60px;
+    text-align: center;
+}
+#keypad-time-m {
+    color: var(--text-secondary);
+}
+
+/* Grid do Teclado */
+.keypad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+.keypad-btn {
+    background: #505054; /* Teclas cinza-escuras */
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 24px;
+    font-weight: 500;
+    padding: 20px 0;
+    transition: background-color 0.2s ease;
+}
+.keypad-btn-add {
+    background-color: var(--accent-green); /* iOS Green */
+    color: var(--text-primary); /* Garante que o texto seja visível */
+}
+.keypad-btn:active {
+    background: #8E8E93; /* Tecla mais clara ao pressionar */
+}
+.keypad-btn[data-type="decimal"] {
+    visibility: hidden; /* Controlado via JS */
+}
+
+/* Ações do Teclado (Confirmar/Cancelar) */
+.keypad-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+.keypad-actions .btn-secondary,
+.keypad-actions .btn-primary {
+    background-color: var(--modal-color);
+    border: none;
+    color: var(--accent-primary);
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+    padding: 10px;
+}
+.keypad-actions .btn-primary {
+    font-weight: 400; /* Cancelar é "bold" (semibold), Confirmar é "regular" */
+}
+
+
+/* --- 10. Página de Configurações (Estilo Nativo) --- */
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background-color: var(--card-color);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+}
+
+.settings-list h2 {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    margin: 24px 0 8px 20px;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: transparent; /* Card já tem a cor */
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.setting-item:last-child {
+    border-bottom: none;
+}
+.setting-item:active {
+    background-color: var(--border-color);
+}
+
+.setting-label {
+    display: flex;
+    justify-content: space-between;
+    flex: 1;
+    align-items: center;
+}
+.setting-label span:first-child {
+    font-size: 16px;
+    color: var(--text-primary);
+}
+.setting-label .setting-value {
+    font-size: 16px;
+    color: var(--text-secondary);
+}
+
+.setting-item svg {
+    stroke: var(--text-tertiary); /* Seta "chevron" */
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+/* Botões de Ação (Backup, etc) */
+.settings-data-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.settings-data-actions .btn-secondary {
+    background-color: var(--card-color);
+    color: var(--accent-primary); /* Ações são azuis */
+    border: none;
+    font-size: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+.settings-data-actions .btn-secondary svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--accent-primary);
+}
+
+/* --- 11. Botões de Ícone (Editar/Deletar) --- */
+.btn-icon {
+    background-color: transparent;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    line-height: 0; /* Alinha o SVG perfeitamente */
+    transition: opacity 0.2s ease;
+}
+.btn-icon:active {
+    opacity: 0.6;
+}
+.btn-edit-day svg {
+    stroke: var(--text-secondary);
+    width: 20px;
+    height: 20px;
+}
+.week-summary-item.active .btn-edit-day svg {
+    stroke: var(--accent-primary);
+}
+
+/* --- 12. Aba Despesas (Formulário) --- */
+form {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.form-row {
+    display: flex;
+    gap: 16px;
+}
+.form-row .form-group {
+    flex: 1;
+}
+
+.form-group label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+/* Estilo dos inputs */
+input[type="text"],
+input[type="date"].date-input,
+.date-button-like {
+    background-color: var(--bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 16px;
+    color: var(--text-primary);
+    width: 100%; /* Garante que o botão ocupe todo o espaço */
+}
+
+.date-input-wrapper {
+    position: relative;
+}
+
+.date-input-hidden {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none; /* Impede que seja clicado acidentalmente */
+}
+input[type="text"]:focus,
+input[type="date"].date-input:focus {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3);
+}
+input[type="text"]::placeholder {
+    color: var(--text-placeholder);
+}
+input[readonly] {
+    background-color: #2C2C2E; /* Cinza de modal, indica não editável */
+    cursor: pointer;
+}
+
+.date-button-like {
+    text-align: left;
+    color: var(--text-primary);
+}
+
+.btn-primary {
+    background-color: var(--accent-primary);
+    color: var(--bg-color);
+    font-size: 17px;
+    font-weight: 600;
+    padding: 14px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+/* ====================================================== */
+/* ATUALIZAÇÃO: Estilos da Lista de Despesas unificados    */
+/* ====================================================== */
+
+.monthly-summary {
+    padding: 0 20px 20px 20px;
+}
+
+.summary-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--accent-red);
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+.summary-title.paid {
+    color: var(--accent-green);
+}
+
+/* Container do item de despesa (LI) */
+.monthly-expense-item {
+    /* display: flex; */ /* REMOVIDO - Quebra o layout de swipe */
+    /* flex-direction: column; */ /* REMOVIDO */
+    padding: 0; /* Padding será interno */
+    border-bottom: 1px solid var(--border-color);
+    background-color: transparent;
+}
+
+/* Remove a borda do último item dentro de um card */
+.card .entry-list .monthly-expense-item:last-child {
+    border-bottom: none;
+}
+
+/* A área principal clicável (Collapsed View) */
+.monthly-expense-item .entry-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.monthly-expense-item .entry-info:active {
+    background-color: var(--border-color);
+}
+
+/* Lado Esquerdo: Título e Categoria */
+.info-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-grow: 1;
+    padding-right: 10px;
+    min-width: 0; /* Permite que o 'ellipsis' funcione */
+}
+
+.info-main .entry-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.info-main .entry-category {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+/* Lado Direito: Valor e Vencimento */
+.info-due {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.info-due .entry-value {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--accent-red); /* Mantém a cor de despesa */
+}
+
+.info-due .entry-category {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+/* Área de Detalhes (Expanded View) */
+.expense-details {
+    /* display: none; */ /* Controlado por JS */
+    padding: 15px 20px;
+    background-color: rgba(0,0,0,0.1); /* Fundo sutilmente mais escuro */
+    border-top: 1px solid var(--border-color);
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.detail-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.detail-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* Área de Ações (Botões) */
+.monthly-expense-actions {
+    display: flex;
+    justify-content: flex-end; /* Alinha botões à direita */
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* Se não houver detalhes, remove a borda superior das ações */
+.expense-details[style*="display: none;"] + .monthly-expense-actions {
+    border-top: none;
+}
+
+/* Oculta as ações no "Contas do Mês" e mostra o botão Pagar */
+#unpaid-expenses-list .monthly-expense-actions,
+#paid-expenses-list .monthly-expense-actions {
+    justify-content: center; /* Centraliza o botão "Pagar" */
+}
+
+/* Mostra apenas as ações de Ed/Del na lista de Despesas Salvas */
+#fixed-expense-saved-list .btn-pay {
+    display: none;
+}
+
+/* Oculta os botões Ed/Del nas listas de Contas do Mês */
+#unpaid-expenses-list .btn-edit,
+#unpaid-expenses-list .btn-delete,
+#paid-expenses-list .btn-edit,
+#paid-expenses-list .btn-delete {
+    display: none;
+}
+
+
+/* Botão Pagar/Pago */
+.btn-pay {
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 14px; /* Ligeiramente menor para caber melhor */
+    border-radius: 20px;
+    border: 1px solid var(--accent-red);
+    color: var(--accent-red);
+    background-color: transparent;
+    /* flex-grow: 1; */ /* REMOVIDO - Esta era a causa do layout "horrível" */
+    text-align: center;
+    transition: background-color 0.2s ease, color 0.2s ease;
+    
+    /* ADICIONADO */
+    flex-shrink: 0; /* Impede que o botão encolha */
+    margin-left: 12px; /* Adiciona espaço entre ele e os valores */
+    white-space: nowrap; /* Garante que "Pagar" ou "Paga" fiquem em uma linha */
+}
+.btn-pay:active {
+    background-color: var(--accent-red);
+    color: var(--text-primary);
+}
+
+.btn-pay.paid {
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+}
+.btn-pay.paid:active {
+    background-color: var(--accent-green);
+    color: var(--text-primary);
+}
+
+/* Botões de Ícone (Editar/Deletar) */
+.monthly-expense-actions .btn-icon {
+    padding: 8px; /* Aumenta a área de toque */
+}
+.monthly-expense-actions .btn-icon svg {
+    width: 20px;
+    height: 20px;
+}
+.monthly-expense-actions .btn-edit svg {
+    stroke: var(--accent-primary); /* Azul para Editar */
+}
+.monthly-expense-actions .btn-delete svg {
+    stroke: var(--accent-red); /* Vermelho para Deletar */
+}
+
+/* Estado vazio genérico para listas */
+.empty-state {
+    padding: 20px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+    border-bottom: none !important;
+}
+
+/* --- 13. Aba Relatórios --- */
+.report-date-selector-row {
+    padding: 20px;
+}
+
+
+.chart-placeholder {
+    padding: 16px;
+}
+
+/* --- 14. Notificação Global --- */
+.notification {
+    position: fixed;
+    top: -100px; /* Começa fora da tela */
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: var(--modal-color);
+    color: var(--text-primary);
+    padding: 14px 20px;
+    border-radius: 12px;
+    z-index: 1000;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border: 1px solid var(--border-color);
+}
+.notification.show {
+    top: 60px; /* Desliza para baixo */
+}
+.notification.success {
+    background-color: #2E7D32; /* Verde escuro */
+    color: white;
+}
+.notification.error {
+    background-color: #C62828; /* Vermelho escuro */
+    color: white;
+}
+/* ====================================================== */
+/* ATUALIZAÇÃO: MELHORIA VISUAL - RESUMO DA SEMANA       */
+/* ====================================================== */
+
+/* Aplica as cores e o peso da fonte corretos 
+  para os valores de receita e despesa na lista da semana.
+*/
+.week-summary-actions .entry-value {
+    font-size: 16px;
+    font-weight: 600; /* Deixa os números mais destacados */
+}
+
+.week-summary-actions .entry-value.success {
+    color: var(--accent-green); /* Verde iOS para Receita */
+}
+
+.week-summary-actions .entry-value.danger {
+    color: var(--accent-red); /* Vermelho iOS para Despesa */
+}
+
+/* Corrige a cor da legenda para refletir a mudança
+  de 'info' (azul) para 'success' (verde).
+*/
+.week-summary-legend .legend-color.success { 
+    background-color: var(--accent-green); 
+}
+
+/* Remove a regra antiga e desnecessária para 'info' na legenda */
+.week-summary-legend .legend-color.info { 
+    background-color: transparent; 
+}
+.legend-item-small {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+/* ====================================================== */
+/* NOVAS CLASSES DE COR SEMÂNTICA (Adicionar)           */
+/* ====================================================== */
+
+/* Cores para .entry-item (listas) */
+.entry-item .entry-value.metric-km { color: var(--accent-orange); }
+.entry-item .entry-value.metric-time { color: var(--accent-indigo); }
+.entry-item .entry-value.metric-meta { color: var(--accent-teal); }
+
+/* Cores para .setting-item (listas de configurações) */
+.setting-item .setting-value.metric-meta { color: var(--accent-teal); }
+.setting-item .setting-value.metric-km { color: var(--accent-orange); }
+.setting-item .setting-value.danger { color: var(--accent-red); }
+
+/* Cores para o Hero Card (Saldo do Dia) */
+.hero-metric-item .value.success { color: var(--accent-green); }
+.hero-metric-item .value.danger { color: var(--accent-red); }
+.hero-metric-item .value.metric-km { color: var(--accent-orange); }
+
+/* Cor para o Saldo Líquido no Hero Card (Azul) */
+.daily-summary-hero-content .summary-value.info { color: var(--accent-blue); }
+
+/* --- 13. Aba Relatórios --- */
+/* (Estilos movidos para os componentes Padrão) */
+
+/* Estilo para dar destaque ao item "Lucro Líquido" na lista de Relatório */
+.entry-item.main .entry-label {
+    font-weight: 600;
+}
+.entry-item.main .entry-value {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.entry-value-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.add-btn {
+    background-color: var(--accent-green);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 24px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* Styling for Rolldate picker to match dark theme */
+.rolldate-wrapper,
+.rolldate-panel {
+    background-color: var(--modal-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.rolldate-item {
+    color: var(--text-primary) !important;
+}
+
+.rolldate-active {
+    background-color: var(--accent-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+.rolldate-btns {
+    background-color: var(--modal-color) !important;
+    border-top: 1px solid var(--border-color) !important;
+}
+
+.rolldate-btn {
+    color: var(--accent-primary) !important;
+}
+
+.rolldate-title {
+    color: var(--text-primary) !important;
+}
+/* ====================================================== */
+/* 2A. ESTILOS DO NOVO ACTION SHEET (MENU DE CONTEXTO)    */
+/* ====================================================== */
+
+/* Permite que o overlay seja clicável para fechar */
+#action-sheet-modal {
+    justify-content: flex-end; /* Alinha na parte de baixo */
+}
+
+/* Fundo escurecido que fecha o modal ao ser tocado */
+.action-sheet-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1; /* Fica atrás do container */
+}
+
+/* Container principal do menu */
+.action-sheet-container {
+    background: transparent; /* O fundo fica nos grupos de botões */
+    width: 100%;
+    max-width: 600px; /* Limite em telas maiores */
+    margin: 0 auto;
+    padding: 0 8px 8px 8px; /* Espaçamento lateral e inferior */
+    z-index: 2; /* Fica na frente do backdrop */
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Espaço entre o grupo de ações e o "Cancelar" */
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)); /* iOS Safe Area */
+}
+
+/* Grupo de botões (ex: Editar/Excluir) */
+.action-sheet-group {
+    background-color: var(--modal-color);
+    border-radius: 12px;
+    overflow: hidden; /* Para os cantos arredondados */
+}
+
+/* Estilo individual de cada botão de ação */
+.action-sheet-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--accent-primary); /* Padrão Azul */
+    font-size: 17px;
+    font-weight: 400; /* Regular */
+    padding: 16px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+.action-sheet-btn:last-child {
+    border-bottom: none; /* Remove a borda do último item */
+}
+.action-sheet-btn:active {
+    background-color: var(--border-color);
+}
+
+/* Variação de cor para botões de "perigo" */
+.action-sheet-btn.danger {
+    color: var(--accent-red);
+}
+.action-sheet-btn.danger svg {
+    stroke: var(--accent-red);
+}
+
+/* Variação para o botão "Cancelar" */
+.action-sheet-btn.cancel {
+    font-weight: 600; /* Bold */
+}
+
+.action-sheet-btn svg {
+    stroke: var(--accent-primary); /* Padrão Azul */
+}
+
+/* ====================================================== */
+/* 2B. ESTILOS DO "SWIPE-TO-REVEAL"                       */
+/* ====================================================== */
+
+/* Oculta os botões de ação (Editar/Excluir) na lista de despesas salvas */
+#fixed-expense-saved-list .monthly-expense-actions {
+    display: none;
+}
+
+/* Adiciona o botão "..." apenas na lista de Despesas Salvas */
+#fixed-expense-saved-list .entry-info {
+    position: relative; /* Necessário para o botão "..." */
+}
+
+.btn-more-options {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px; /* Aumenta a área de toque */
+    margin-right: -10px; /* Compensa o padding */
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+.btn-more-options:active {
+    opacity: 0.6;
+}
+.btn-more-options svg {
+    stroke: var(--text-secondary);
+}
+
+
+/* --- Estrutura do Swipe --- */
+.swipe-container {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--card-color);
+}
+
+/* 1. Ações (Ficam atrás) */
+.swipe-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    display: flex;
+    z-index: 1; /* Fica atrás do conteúdo */
+}
+
+.swipe-btn {
+    display: flex;
+    flex-direction: column;  /* 1. Empilha o ícone e o texto */
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;         /* 2. Ajusta o padding para vertical */
+    color: white;
+    font-weight: 500;
+    font-size: 12px;        /* 3. Reduz a fonte para caber melhor */
+    gap: 4px;               /* 4. Adiciona um espaço entre ícone e texto */
+    width: 60px;            /* 5. Define uma largura fixa de 60px */
+}
+.swipe-btn-edit {
+    background-color: var(--accent-primary); /* Azul */
+}
+.swipe-btn-delete {
+    background-color: var(--accent-red); /* Vermelho */
+}
+
+/* 2. Conteúdo (Fica na frente e desliza) */
+.swipe-content-wrapper {
+    position: relative;
+    z-index: 2; /* Fica na frente das ações */
+    background-color: var(--card-color);
+    transition: transform 0.3s ease-out;
+}
+
+/* Estado "aberto" do swipe */
+.swipe-content-wrapper.is-swiped {
+    /* 120px = 60px para Editar + 60px para Excluir (Ajuste se necessário) */
+    transform: translateX(-120px); 
+}
