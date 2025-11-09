@@ -1,22 +1,20 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
+<!DOCTYPE html><html lang="pt-br"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Diário de Bordo</title>
 
     <meta name="theme-color" content="#000000">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/style.css">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="app.js" defer></script>
+    <script src="js/app.js" defer=""></script>
 
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
@@ -37,7 +35,7 @@
     </script>
 </head>
 <body>
-    <div id="auth-container" style="display: none; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center;">
+    <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center;">
         <h1>Bem-vindo ao Diário de Bordo</h1>
         <p>Faça login para continuar</p>
         <button id="google-login-btn" style="background-color: #4285F4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
@@ -52,7 +50,7 @@
             
             <div class="date-selector" style="display: block;"> 
                 <input type="date" id="date-picker-rolldate" class="date-input-hidden">
-                <button type-"button" id="date-picker-btn" class="header-subtitle">
+                <button type-"button"="" id="date-picker-btn" class="header-subtitle">
                     <span id="date-display">Carregando...</span> 
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="m6 9 6 6 6-6"></path></svg>
                 </button>
@@ -61,10 +59,10 @@
         
         <button id="btn-settings" class="header-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 7h-9"/>
-                <path d="M14 17H5"/>
-                <circle cx="17" cy="17" r="3"/>
-                <circle cx="7" cy="7" r="3"/>
+                <path d="M20 7h-9"></path>
+                <path d="M14 17H5"></path>
+                <circle cx="17" cy="17" r="3"></circle>
+                <circle cx="7" cy="7" r="3"></circle>
             </svg>
         </button>
     </header>
@@ -123,27 +121,27 @@
                 <div id="metricas-principais-content" class="collapsible-content">
                     <div class="daily-entry-grid">
                         <div class="entry-item" id="btn-kmInicial">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"/></svg> KM Inicial</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"></path></svg> KM Inicial</span>
                             <span class="entry-value metric-km" id="val-kmInicial">0</span>
                         </div>
                         <div class="entry-item" id="btn-kmFinal">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg> KM Final</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg> KM Final</span>
                             <span class="entry-value metric-km" id="val-kmFinal">0</span>
                         </div>
                         <div class="entry-item" id="btn-horaInicial">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alarm-clock"><circle cx="12" cy="12" r="7"/><polyline points="12 9 12 12 13.5 13.5"/><path d="M4.5 4.5L9 9"/><path d="M15 9l4.5-4.5"/><path d="M4.5 19.5L9 15"/><path d="M15 15l4.5 4.5"/></svg> Hora Inicial</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alarm-clock"><circle cx="12" cy="12" r="7"></circle><polyline points="12 9 12 12 13.5 13.5"></polyline><path d="M4.5 4.5L9 9"></path><path d="M15 9l4.5-4.5"></path><path d="M4.5 19.5L9 15"></path><path d="M15 15l4.5 4.5"></path></svg> Hora Inicial</span>
                             <span class="entry-value metric-time" id="val-horaInicial">00:00</span>
                         </div>
                         <div class="entry-item" id="btn-horaFinal">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="12" y1="14" y2="18"/><path d="M4 13a8 8 0 0 0 16 0 8 8 0 0 0-16 0"/><path d="M12 2v2"/></svg> Hora Final</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="12" y1="14" y2="18"></line><path d="M4 13a8 8 0 0 0 16 0 8 8 0 0 0-16 0"></path><path d="M12 2v2"></path></svg> Hora Final</span>
                             <span class="entry-value metric-time" id="val-horaFinal">00:00</span>
                         </div>
                         <div class="entry-item" id="btn-metaDiaria">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Meta Diária</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg> Meta Diária</span>
                             <span class="entry-value metric-meta" id="val-metaDiaria">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-kmEstimadoMeta">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"/></svg> KM Estimado p/ Meta</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"></path></svg> KM Estimado p/ Meta</span>
                             <span class="entry-value metric-meta" id="val-kmEstimadoMeta">0 km</span>
                         </div>
                     </div>
@@ -161,29 +159,29 @@
                     <div class="daily-entry-grid">
                         <div class="entry-item" id="btn-ganhosUber">
                             <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><circle cx="7" cy="13" r="1"/><circle cx="17" cy="13" r="1"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg>
                                 Ganhos Uber
                             </span>
                             <span class="entry-value success" id="val-ganhosUber">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-ganhosTaxi">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><circle cx="7" cy="13" r="1"/><circle cx="17" cy="13" r="1"/></svg> Ganhos Taxi</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg> Ganhos Taxi</span>
                             <span class="entry-value success" id="val-ganhosTaxi">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-ganhos99">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414L14.586 22.414a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828L12.586 2.586z"/><circle cx="8.5" cy="8.5" r="1.5"/></svg> Ganhos 99</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414L14.586 22.414a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828L12.586 2.586z"></path><circle cx="8.5" cy="8.5" r="1.5"></circle></svg> Ganhos 99</span>
                             <span class="entry-value success" id="val-ganhos99">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-ganhosIndriver">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"/><circle cx="7" cy="13" r="1"/><circle cx="17" cy="13" r="1"/></svg> Ganhos Indriver</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg> Ganhos Indriver</span>
                             <span class="entry-value success" id="val-ganhosIndriver">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-ganhosLigacoop">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handshake"><path d="M12 11.5l-6 6L2 13V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.5l-6-6Z"/><path d="M16 11.5l6 6V13a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v7.5l6-6Z"/></svg> Ganhos Ligacoop</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handshake"><path d="M12 11.5l-6 6L2 13V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.5l-6-6Z"></path><path d="M16 11.5l6 6V13a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v7.5l6-6Z"></path></svg> Ganhos Ligacoop</span>
                             <span class="entry-value success" id="val-ganhosLigacoop">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-ganhosOutros">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Outros Ganhos</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg> Outros Ganhos</span>
                             <span class="entry-value success" id="val-ganhosOutros">R$ 0,00</span>
                         </div>
                     </div>
@@ -200,27 +198,27 @@
                 <div id="despesas-diarias-content" class="collapsible-content">
                     <div class="daily-entry-grid">
                         <div class="entry-item" id="btn-gasolina">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-fuel"><path d="M18 20V8h2c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h2v12"/><path d="M6 20h12"/><path d="M12 14v-2"/><path d="M12 10V8"/></svg> Gasolina</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-fuel"><path d="M18 20V8h2c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h2v12"></path><path d="M6 20h12"></path><path d="M12 14v-2"></path><path d="M12 10V8"></path></svg> Gasolina</span>
                             <span class="entry-value danger" id="val-gasolina">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-gnv">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wind"><path d="M17.74 15.74a2 2 0 0 0-2.83-2.83L7 20l-4-4 1.5-1.5a2 2 0 0 0 0-2.83L10 7l4-4 1.5 1.5a2 2 0 0 0 2.83 0L20 7l-4 4 1.5 1.5a2 2 0 0 0 0 2.83z"/></svg> GNV</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wind"><path d="M17.74 15.74a2 2 0 0 0-2.83-2.83L7 20l-4-4 1.5-1.5a2 2 0 0 0 0-2.83L10 7l4-4 1.5 1.5a2 2 0 0 0 2.83 0L20 7l-4 4 1.5 1.5a2 2 0 0 0 0 2.83z"></path></svg> GNV</span>
                             <span class="entry-value danger" id="val-gnv">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-eletroposto">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Eletroposto</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Eletroposto</span>
                             <span class="entry-value danger" id="val-eletroposto">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-alimentacao">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sandwich"><path d="M3 10h18v.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 10.5V10Z"/><path d="M12 2v2"/><path d="M12 18v4"/><path d="M17 5H7a4 4 0 0 0-4 4v2a7 7 0 0 0 7 7h4a7 7 0 0 0 7-7V9a4 4 0 0 0-4-4Z"/></svg> Alimentação</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sandwich"><path d="M3 10h18v.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 10.5V10Z"></path><path d="M12 2v2"></path><path d="M12 18v4"></path><path d="M17 5H7a4 4 0 0 0-4 4v2a7 7 0 0 0 7 7h4a7 7 0 0 0 7-7V9a4 4 0 0 0-4-4Z"></path></svg> Alimentação</span>
                             <span class="entry-value danger" id="val-alimentacao">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-pedagio">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-toll-road"><path d="M12 2v20"/><path d="M18 6h-6"/><path d="M18 10h-6"/><path d="M18 14h-6"/><path d="M18 18h-6"/><path d="M6 6h-.01"/><path d="M6 10h-.01"/><path d="M6 14h-.01"/><path d="M6 18h-.01"/></svg> Pedágio</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-toll-road"><path d="M12 2v20"></path><path d="M18 6h-6"></path><path d="M18 10h-6"></path><path d="M18 14h-6"></path><path d="M18 18h-6"></path><path d="M6 6h-.01"></path><path d="M6 10h-.01"></path><path d="M6 14h-.01"></path><path d="M6 18h-.01"></path></svg> Pedágio</span>
                             <span class="entry-value danger" id="val-pedagio">R$ 0,00</span>
                         </div>
                         <div class="entry-item" id="btn-manutencao">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-2.53 2.53a1 1 0 0 0-1.4 0L3.3 16.7a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1 7.94-7.94l2.53-2.53a1 1 0 0 0 0-1.4Z"/><path d="m21.2 2.8-4.4 4.4"/><path d="m18 5-3 3"/></svg> Manutenção</span>
+                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-2.53 2.53a1 1 0 0 0-1.4 0L3.3 16.7a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1 7.94-7.94l2.53-2.53a1 1 0 0 0 0-1.4Z"></path><path d="m21.2 2.8-4.4 4.4"></path><path d="m18 5-3 3"></path></svg> Manutenção</span>
                             <span class="entry-value danger" id="val-manutencao">R$ 0,00</span>
                         </div>
                     </div>
@@ -261,7 +259,7 @@
 
                     <div class="toggle-container">
                         <label class="toggle-label">
-                            <input type="radio" name="expense-type" value="unica" checked>
+                            <input type="radio" name="expense-type" value="unica" checked="">
                             <span class="toggle-button">Única</span>
                         </label>
                         <label class="toggle-label">
@@ -278,7 +276,7 @@
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="unica-value">Valor Total (R$)</label>
-                                <input type="text" id="unica-value" placeholder="0,00" readonly>
+                                <input type="text" id="unica-value" placeholder="0,00" readonly="">
                             </div>
                             <div class="form-group">
                                 <label for="unica-date">Data de Pagamento</label>
@@ -293,7 +291,7 @@
                     <div class="form-fields" data-type="recorrente" style="display: none;">
                         <div class="form-group">
                             <label for="recorrente-value">Valor Mensal (R$)</label>
-                            <input type="text" id="recorrente-value" placeholder="0,00" readonly>
+                            <input type="text" id="recorrente-value" placeholder="0,00" readonly="">
                         </div>
                         <div class="form-group">
                             <label for="recorrente-date">Data de Início da Cobrança</label>
@@ -307,7 +305,7 @@
                     <div class="form-fields" data-type="parcelada" style="display: none;">
                         <div class="toggle-container-condensed">
                             <label class="toggle-label">
-                                <input type="radio" name="parcelada-tipo-valor" value="parcela" checked>
+                                <input type="radio" name="parcelada-tipo-valor" value="parcela" checked="">
                                 <span class="toggle-button">Valor da Parcela</span>
                             </label>
                             <label class="toggle-label">
@@ -317,11 +315,11 @@
                         </div>
                         <div class="form-group">
                             <label for="parcelada-value">Valor da Parcela (R$)</label>
-                            <input type="text" id="parcelada-value" placeholder="0,00" readonly>
+                            <input type="text" id="parcelada-value" placeholder="0,00" readonly="">
                         </div>
                         <div class="form-group">
                             <label for="parcelada-installments">Nº de Parcelas</label>
-                            <input type="text" id="parcelada-installments" placeholder="Ex: 12" readonly>
+                            <input type="text" id="parcelada-installments" placeholder="Ex: 12" readonly="">
                         </div>
                         <div class="form-group">
                             <label for="parcelada-date">Data da 1ª Parcela</label>
@@ -409,20 +407,20 @@
                     <div class="daily-entry-grid">
                         <div class="entry-item">
                             <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
                                 Receita Bruta
                             </span>
                             <span class="entry-value success" id="report-receita-bruta">R$ 0,00</span>
                         </div>
                         <div class="entry-item">
                             <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-down"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-down"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>
                                 Despesas Totais
                             </span>
                             <span class="entry-value danger" id="report-despesa-total">R$ 0,00</span>
                         </div>
                         <div class="entry-item main"> <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                                 Lucro Líquido
                             </span>
                             <span class="entry-value info" id="report-lucro-liquido">R$ 0,00</span>
@@ -451,6 +449,10 @@
                         <div class="entry-item">
                             <span class="entry-label">Receita por KM</span>
                             <span class="entry-value success" id="report-receita-km">R$ 0,00</span>
+                        </div>
+                        <div class="entry-item">
+                            <span class="entry-label">Receita por KM (sem fixas)</span>
+                            <span class="entry-value success" id="report-receita-km-sem-fixas">R$ 0,00</span>
                         </div>
                         <div class="entry-item">
                             <span class="entry-label">Lucro por Hora</span>
@@ -493,6 +495,20 @@
                         <canvas></canvas> </div>
                 </div>
             </div>
+
+            <div class="card">
+                <div class="card-header collapsible-header" data-target="report-earnings-chart-container-wrapper">
+                    <span class="header-title-text">Análise de Ganhos</span>
+                    <button class="collapse-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+                    </button>
+                </div>
+                <div id="report-earnings-chart-container-wrapper" class="collapsible-content">
+                    <div class="chart-placeholder" id="report-earnings-chart-container" style="position: relative; min-height: 250px;">
+                        <canvas></canvas>
+                    </div>
+                </div>
+            </div>
         </div>
     </template>
 
@@ -509,14 +525,14 @@
                         <span>Meta de Ganhos (Líquido)</span>
                         <span class="setting-value metric-meta" id="setting-val-goal">R$ 0,00</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
                 <div class="setting-item" id="setting-btn-days">
                     <div class="setting-label">
                         <span>Dias Trabalhados no Mês</span>
                         <span class="setting-value metric-meta" id="setting-val-days">0</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
 
                 <h2>Base de Cálculo</h2>
@@ -525,21 +541,21 @@
                         <span>Valor Mínimo por KM</span>
                         <span class="setting-value metric-km" id="setting-val-price-km">R$ 0,00</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
                 <div class="setting-item" id="setting-btn-fuel-efficiency">
                     <div class="setting-label">
                         <span>Consumo (KM/L ou KM/m³)</span>
                         <span class="setting-value metric-km" id="setting-val-fuel-efficiency">0</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
                 <div class="setting-item" id="setting-btn-fuel-price">
                     <div class="setting-label">
                         <span>Preço do Combustível</span>
                         <span class="setting-value danger" id="setting-val-fuel-price">R$ 0,00</span>
                     </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
                 
                 <input type="text" id="settings-goal" style="display: none;">
@@ -551,16 +567,16 @@
 
             <div class="settings-data-actions">
                 <button id="btn-export-json" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
                     Salvar Backup
                 </button>
                 <button id="btn-import-json" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
                     Restaurar Backup
                 </button>
                 <button id="btn-export-csv" class="btn-secondary">Exportar CSV</button>
                 <button id="btn-logout" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
                     Sair
                 </button>
             </div>
@@ -642,11 +658,7 @@
                                 <li><a href="#secao-resumo-semana">1.18. Resumo da Semana</a></li>
                                 <li><a href="#secao-despesas-fixas">1.19. Despesas Fixas (Aba Despesas)</a></li>
                                 <li><a href="#secao-relatorios">1.20. Relatórios (Aba Relatórios)</a></li>
-                                <li><a href="#secao-configuracoes">1.20. Configurações do Aplicativo</a>
-                                    <ul>
-                                        <li><a href="#secao-exportar-csv">1.20.1. Exportar Dados para CSV</a></li>
-                                    </ul>
-                                </li>
+                                <li><a href="#secao-configuracoes">1.21. Configurações do Aplicativo</a></li>
                             </ul>
                         </li>
                         <li><a href="#parte-robusta">2. Detalhamento dos Cálculos</a>
@@ -697,11 +709,11 @@
 
                     <h3 id="campo-ganhos-uber">1.6. Ganhos Uber</h3>
                     <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma Uber no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo. O teclado numérico será exibido. Digite o valor desejado em centavos (ex: para R$ 1,23, digite 123). Se quiser adicionar este valor ao total já existente, pressione o botão verde "+". Você pode repetir este processo para somar múltiplos valores. Para finalizar e salvar o valor (seja o digitado ou o total acumulado), clique em "Confirmar". Se você apenas digitar um valor e clicar em "Confirmar" (sem usar o "+"), o valor digitado substituirá o anterior.</p>
+                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na Uber usando o teclado numérico. Confirme para salvar.</p>
 
                     <h3 id="campo-ganhos-99">1.7. Ganhos 99</h3>
                     <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma 99 no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo. O teclado numérico será exibido. Digite o valor desejado em centavos (ex: para R$ 1,23, digite 123). Se quiser adicionar este valor ao total já existente, pressione o botão verde "+". Você pode repetir este processo para somar múltiplos valores. Para finalizar e salvar o valor (seja o digitado ou o total acumulado), clique em "Confirmar". Se você apenas digitar um valor e clicar em "Confirmar" (sem usar o "+"), o valor digitado substituirá o anterior.</p>
+                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na 99 usando o teclado numérico. Confirme para salvar.</p>
 
                     <h3 id="campo-ganhos-indriver">1.8. Ganhos Indriver</h3>
                     <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma Indriver no dia.</p>
@@ -761,14 +773,6 @@
                         <li><strong>Consumo (KM/L ou KM/m³):</strong> A eficiência do seu veículo (quantos quilômetros ele faz por litro de combustível ou por metro cúbico de GNV).</li>
                         <li><strong>Preço do Combustível (R$):</strong> O custo médio do combustível que você utiliza.</li>
                     </ul>
-                    <h3 id="secao-exportar-csv">1.20.1. Exportar Dados para CSV</h3>
-                    <p><strong>O que é:</strong> Permite exportar todos os seus dados de lançamentos diários e despesas fixas para um arquivo CSV (Comma Separated Values). Este arquivo pode ser aberto em programas de planilha como Excel, Google Sheets, ou LibreOffice Calc para análises personalizadas ou backup.</p>
-                    <p><strong>Como usar:</strong> No modal de Configurações, clique no botão "Exportar CSV". Um arquivo chamado <code>diario_de_bordo_data.csv</code> será baixado para o seu dispositivo. Este arquivo contém duas seções principais:</p>
-                    <ul>
-                        <li><strong>Entradas Diárias:</strong> Inclui Data, KM Inicial, KM Final, Hora Inicial, Hora Final, Ganhos (Uber, 99, Indriver, Ligacoop, Outros, Taxi) e Despesas (Gasolina, GNV, Eletroposto, Alimentação, Pedágio, Manutenção).</li>
-                        <li><strong>Despesas Fixas:</strong> Inclui ID, Nome, Tipo (Única, Recorrente, Parcelada), Valor, Número de Parcelas e Data de Início.</li>
-                    </ul>
-                    <p><strong>Importante:</strong> Atualmente, o aplicativo suporta apenas a exportação de dados para CSV. A funcionalidade de importação de dados via CSV não está disponível.</p>
                 </section>
 
                 <section id="parte-robusta">
@@ -883,11 +887,11 @@
         <div class="action-sheet-container">
             <div class="action-sheet-group">
                 <button id="action-sheet-edit" class="action-sheet-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
                     Editar Despesa
                 </button>
                 <button id="action-sheet-delete" class="action-sheet-btn danger">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14"x2="14" y1="11" y2="17"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
                     Excluir Despesa
                 </button>
             </div>
@@ -896,5 +900,5 @@
             </div>
         </div>
     </div>
-    </body>
-</html>
+    
+</body></html>
