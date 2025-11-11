@@ -221,9 +221,10 @@ button {
     background-color: var(--card-color);
     border-radius: 12px; /* Cantos arredondados padrão do iOS */
     padding: 0; /* O padding será nas células da lista */
-    margin-bottom: 20px;
+    margin-bottom: 30px; /* Aumentado para mais separação visual */
     border: none;
     overflow: hidden; /* Para os cantos arredondados funcionarem com a lista */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); /* Torna a sombra mais proeminente */
 }
 
 /* Cabeçalho do Card (seção da lista) */
@@ -305,37 +306,43 @@ button {
 .daily-summary-hero-content {
     padding: 20px;
     text-align: center;
-    border-bottom: 1px solid var(--border-color);
+    /* Removido border-bottom para melhor separação visual entre cards */
 }
 .daily-summary-hero-content .summary-value {
-    font-size: 40px;
+    font-size: 20px; /* Aumentado em 50% */
     font-weight: 700;
     line-height: 1.2;
     display: block;
-    margin-bottom: 16px;
+    margin-bottom: 8px;
 }
-.daily-summary-hero-content .summary-value.success { color: var(--accent-green); }
-.daily-summary-hero-content .summary-value.danger { color: var(--accent-red); }
-
 .hero-metrics {
     display: flex;
-    justify-content: space-around;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
     text-align: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 6px;
+    margin-top: 6px;
 }
 .hero-metric-item {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0px;
+    flex-basis: 0;
+    flex-grow: 1;
+    min-width: 70px; /* Reduzido */
+    padding: 0 1px; /* Reduzido */
+    margin-bottom: 2px;
 }
 .hero-metric-item .label {
-    font-size: 13px;
+    font-size: 6px; /* Reduzido em 30% */
     color: var(--text-secondary);
     font-weight: 500;
 }
 .hero-metric-item .value {
-    font-size: 16px;
+    font-size: 20px; /* Aumentado em 50% */
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* --- 7. Resumo da Semana --- */
@@ -771,13 +778,15 @@ input[readonly] {
 
 .summary-title.paid {
     color: var(--accent-green);
+    margin-top: 30px; /* Increased margin-top for separation */
+    padding-top: 15px; /* Add some padding above the border */
+    border-top: 1px solid var(--border-color); /* Add a top border as a separator line */
 }
 
 /* Container do item de despesa (LI) */
 .monthly-expense-item {
-    /* display: flex; */ /* REMOVIDO - Quebra o layout de swipe */
-    /* flex-direction: column; */ /* REMOVIDO */
-    padding: 0; /* Padding será interno */
+    position: relative; /* Necessário para o swipe */
+    overflow: hidden; /* Esconde o conteúdo que está fora */
     border-bottom: 1px solid var(--border-color);
     background-color: transparent;
 }
@@ -787,6 +796,49 @@ input[readonly] {
     border-bottom: none;
 }
 
+/* Ações de swipe (botões que aparecem ao arrastar) */
+.monthly-expense-item .swipe-actions {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: 100%;
+    display: flex;
+    z-index: 1; /* Fica atrás do conteúdo principal */
+}
+
+/* Botão "Pagar" dentro do swipe */
+.monthly-expense-item .swipe-btn-pay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 0;
+    color: white;
+    font-weight: 500;
+    font-size: 12px;
+    gap: 4px;
+    width: 60px; /* Largura do botão de swipe */
+    background-color: var(--accent-green); /* Cor para o botão Pagar */
+}
+.monthly-expense-item .swipe-btn-pay.paid {
+    background-color: var(--accent-red); /* Cor para o botão Paga (se for desfazer) */
+}
+
+/* Conteúdo principal que desliza */
+.monthly-expense-item .swipe-content-wrapper {
+    position: relative;
+    z-index: 2; /* Fica na frente das ações */
+    background-color: var(--card-color); /* Fundo do item */
+    transition: transform 0.3s ease-out;
+}
+
+/* Estado "aberto" do swipe */
+.monthly-expense-item .swipe-content-wrapper.is-swiped {
+    transform: translateX(-60px); /* 60px = largura do botão "Pagar" */
+}
+
+
 /* A área principal clicável (Collapsed View) */
 .monthly-expense-item .entry-info {
     display: flex;
@@ -795,6 +847,9 @@ input[readonly] {
     padding: 14px 20px;
     cursor: pointer;
     transition: background-color 0.2s ease;
+    flex-wrap: nowrap; /* Impede quebra de linha */
+    gap: 10px;
+    position: relative; /* Para posicionar o ícone de colapso */
 }
 
 .monthly-expense-item .entry-info:active {
@@ -807,8 +862,10 @@ input[readonly] {
     flex-direction: column;
     gap: 2px;
     flex-grow: 1;
-    padding-right: 10px;
-    min-width: 0; /* Permite que o 'ellipsis' funcione */
+    flex-shrink: 1;
+    flex-basis: auto;
+    padding-right: 5px;
+    min-width: 0;
 }
 
 .info-main .entry-title {
@@ -831,8 +888,9 @@ input[readonly] {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 2px;
+    gap: 0px;
     flex-shrink: 0;
+    flex-basis: auto;
 }
 
 .info-due .entry-value {
@@ -842,41 +900,108 @@ input[readonly] {
 }
 
 .info-due .entry-category {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 400;
     color: var(--text-secondary);
 }
 
-/* Área de Detalhes (Expanded View) */
-.expense-details {
-    /* display: none; */ /* Controlado por JS */
-    padding: 15px 20px;
-    background-color: rgba(0,0,0,0.1); /* Fundo sutilmente mais escuro */
-    border-top: 1px solid var(--border-color);
+/* Botão de arrastar (6 pontos) */
+.monthly-expense-item .btn-drag-handle {
+    margin-left: 10px;
+    flex-shrink: 0;
+}
+.monthly-expense-item .btn-drag-handle svg {
+    stroke: var(--text-tertiary);
 }
 
-.detail-item {
+/* Área de Detalhes (Expanded View) */
+.expense-details {
+    padding: 10px 20px; /* Increased vertical padding */
+    background-color: var(--bg-color); /* Darker background to differentiate */
+    border-top: 1px solid var(--border-color);
+    
+    max-height: 2000px; /* Valor alto para expandir */
+    overflow: hidden;
+    opacity: 1;
+    transform: translateY(0);
+    transition: 
+        max-height 0.4s cubic-bezier(0.1, 0.7, 0.1, 1), 
+        opacity 0.25s ease-out, 
+        transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
+}
+
+.expense-details.collapsed {
+    max-height: 0;
+    opacity: 0;
+    transform: translateY(-5px);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.expense-details .detail-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 4px 0;
+    padding: 8px 0; /* Increased vertical padding */
+    border-bottom: 1px dashed var(--border-color); /* Add a dashed border for separation */
 }
 
-.detail-label {
+.expense-details .detail-item:last-child {
+    border-bottom: none; /* No border for the last item */
+}
+
+.expense-details .detail-label {
     font-size: 14px;
     color: var(--text-secondary);
+    font-weight: 400; /* Slightly lighter font weight */
 }
 
-.detail-value {
-    font-size: 14px;
+.expense-details .detail-value {
+    font-size: 15px; /* Slightly larger font size */
     font-weight: 500;
-    color: var(--text-primary);
+    color: var(--text-primary); /* Default to primary text color */
+}
+
+/* Specific colors for detail values */
+.expense-details .detail-value.type {
+    color: var(--accent-teal); /* Teal for Type */
+}
+
+.expense-details .detail-value.value {
+    color: var(--accent-red); /* Red for Value */
+}
+
+.expense-details .detail-value.date {
+    color: var(--accent-orange); /* Orange for Dates */
+}
+
+/* Ícone de colapso no header */
+.monthly-expense-item .entry-info.collapsible-header .collapse-btn {
+    display: block; /* Mostra o botão de colapso */
+    background: none;
+    border: none;
+    padding: 5px;
+    cursor: pointer;
+    line-height: 0;
+    transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
+    margin-left: 5px; /* Espaçamento do drag handle */
+}
+
+.monthly-expense-item .entry-info.collapsible-header .collapse-btn svg {
+    stroke: var(--text-secondary);
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+}
+
+.monthly-expense-item .entry-info.collapsible-header.collapsed .collapse-btn {
+    transform: rotate(-90deg);
 }
 
 /* Área de Ações (Botões) */
 .monthly-expense-actions {
     display: flex;
-    justify-content: flex-end; /* Alinha botões à direita */
+    justify-content: flex-end;
     align-items: center;
     gap: 12px;
     padding: 8px 20px;
@@ -891,7 +1016,7 @@ input[readonly] {
 /* Oculta as ações no "Contas do Mês" e mostra o botão Pagar */
 #unpaid-expenses-list .monthly-expense-actions,
 #paid-expenses-list .monthly-expense-actions {
-    justify-content: center; /* Centraliza o botão "Pagar" */
+    justify-content: center;
 }
 
 /* Mostra apenas as ações de Ed/Del na lista de Despesas Salvas */
@@ -908,36 +1033,9 @@ input[readonly] {
 }
 
 
-/* Botão Pagar/Pago */
+/* Botão Pagar/Pago - REMOVIDO O ESTILO DIRETO, AGORA É VIA SWIPE */
 .btn-pay {
-    font-size: 14px;
-    font-weight: 600;
-    padding: 6px 14px; /* Ligeiramente menor para caber melhor */
-    border-radius: 20px;
-    border: 1px solid var(--accent-red);
-    color: var(--accent-red);
-    background-color: transparent;
-    /* flex-grow: 1; */ /* REMOVIDO - Esta era a causa do layout "horrível" */
-    text-align: center;
-    transition: background-color 0.2s ease, color 0.2s ease;
-    
-    /* ADICIONADO */
-    flex-shrink: 0; /* Impede que o botão encolha */
-    margin-left: 12px; /* Adiciona espaço entre ele e os valores */
-    white-space: nowrap; /* Garante que "Pagar" ou "Paga" fiquem em uma linha */
-}
-.btn-pay:active {
-    background-color: var(--accent-red);
-    color: var(--text-primary);
-}
-
-.btn-pay.paid {
-    border-color: var(--accent-green);
-    color: var(--accent-green);
-}
-.btn-pay.paid:active {
-    background-color: var(--accent-green);
-    color: var(--text-primary);
+    display: none; /* Esconde o botão original */
 }
 
 /* Botões de Ícone (Editar/Deletar) */
@@ -1052,12 +1150,12 @@ input[readonly] {
 .setting-item .setting-value.danger { color: var(--accent-red); }
 
 /* Cores para o Hero Card (Saldo do Dia) */
-.hero-metric-item .value.success { color: var(--accent-green); }
-.hero-metric-item .value.danger { color: var(--accent-red); }
-.hero-metric-item .value.metric-km { color: var(--accent-orange); }
+.hero-metric-item .summary-value.success { color: var(--accent-green) !important; }
+.hero-metric-item .summary-value.danger { color: var(--accent-red) !important; }
+.hero-metric-item .summary-value.metric-km { color: var(--accent-orange) !important; }
 
 /* Cor para o Saldo Líquido no Hero Card (Azul) */
-.daily-summary-hero-content .summary-value.info { color: var(--accent-blue); }
+.daily-summary-hero-content .summary-value.info { color: var(--accent-blue) !important; }
 
 /* --- 13. Aba Relatórios --- */
 /* (Estilos movidos para os componentes Padrão) */

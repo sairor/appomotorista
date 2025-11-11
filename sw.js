@@ -8,8 +8,8 @@ const CACHE_NAME = 'diario-de-bordo-v1.1';
 const urlsToCache = [
     '/',
     'index.html',
-    'style.css',
-    'app.js',
+    'css/style.css',
+    'js/app.js',
     'manifest.json',
     'icons/icon-192.png',
     'icons/icon-512.png',
@@ -23,7 +23,6 @@ self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
             .then(cache => {
-                console.log('Cache aberto. Adicionando URLs ao cache...');
                 return cache.addAll(urlsToCache);
             })
             .catch(err => {

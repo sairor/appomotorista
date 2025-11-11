@@ -1,6 +1,6 @@
 {
-    "name": "Diário de Bordo - Motorista",
-    "short_name": "Diário",
+    "name": "Direção Certa",
+    "short_name": "Direção",
     "description": "Aplicativo de gestão financeira para motoristas de aplicativo.",
     "start_url": "/",
     "display": "standalone",

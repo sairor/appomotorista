@@ -1,11 +1,20 @@
 // ARQUIVO: app.js
 // ====================================================== 
-// APP.JS - LÓGICA DO DIÁRIO DE BORDO PWA (Refatorado)
+// APP.JS - LÓGICA DO DIREÇÃO CERTA PWA (Refatorado)
 // ====================================================== 
 
 const formatDateForButton = (dateString) => {
     if (!dateString) return "--/--/----";
     const [year, month, day] = dateString.split('-');
+    return `${day}/${month}/${year}`;
+};
+
+const formatDateToDDMMYY = (dateString) => {
+    if (!dateString) return "--/--/----";
+    const date = new Date(dateString + 'T00:00:00');
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = String(date.getFullYear());
     return `${day}/${month}/${year}`;
 };
 
@@ -56,13 +65,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Firebase Auth State Listener ---
     auth.onAuthStateChanged(async user => { // Adicionado 'async' aqui
+        // Adicionado para forçar o logout a cada 8h.
+        const logoutMessage = sessionStorage.getItem('logoutMessage');
+        if (logoutMessage && typeof showNotification === 'function') {
+            showNotification(logoutMessage, 'info');
+            sessionStorage.removeItem('logoutMessage');
+        }
+
         if (user) {
+            const loginTimestamp = localStorage.getItem('loginTimestamp');
+            const eightHoursInMillis = 8 * 60 * 60 * 1000;
+            const now = new Date().getTime();
+
+            if (loginTimestamp && (now - loginTimestamp > eightHoursInMillis)) {
+                await auth.signOut();
+                sessionStorage.setItem('logoutMessage', 'Sua sessão de 8 horas expirou. Faça login novamente.');
+                return;
+            }
+
+            if (!loginTimestamp) {
+                localStorage.setItem('loginTimestamp', now);
+            }
+            // Fim da lógica de logout.
+
             state.userUid = user.uid;
             authContainer.style.display = 'none';
             appContent.style.display = 'block';
             await loadData(); // Aguarda o carregamento dos dados
             init(); // Inicia a aplicação principal APÓS o carregamento
         } else {
+            // O usuário está desconectado, limpa o timestamp.
+            localStorage.removeItem('loginTimestamp');
+            
             state.userUid = null;
             authContainer.style.display = 'flex';
             appContent.style.display = 'none';
@@ -78,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const provider = new firebase.auth.GoogleAuthProvider();
             try {
                 await auth.signInWithPopup(provider);
+                localStorage.setItem('loginTimestamp', new Date().getTime());
             } catch (error) {
                 console.error("Erro no login com Google:", error);
                 showNotification("Erro ao fazer login com Google.", "error");
@@ -100,12 +135,170 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     // --- Conteúdo de Informação para Modais ---
-    const INFO_CONTENT_META_DIARIA = `...`;
-    const INFO_CONTENT_KM_ESTIMADO_META = `...`;
+    const INFO_CONTENT_META_DIARIA = `
+        <h3>Meta Diária</h3>
+        <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
+        <p><strong>Fórmula Simplificada:</strong></p>
+        <div class="formula">
+            <code class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
+        </div>
+        <p>Esta meta ajuda a visualizar o objetivo diário necessário para cobrir custos e alcançar o lucro desejado.</p>
+    `;
+    const INFO_CONTENT_KM_ESTIMADO_META = `
+        <h3>KM Estimado para Meta</h3>
+        <p>O KM Estimado para Meta indica quantos quilômetros você precisa rodar no dia para atingir sua Meta de Ganhos Líquidos diária, considerando suas despesas fixas diárias, uma despesa fixa de alimentação e o lucro líquido por KM.</p>
+        <p><strong>Fórmula Simplificada:</strong></p>
+        <div class="formula">
+            <code class="code-block">(Meta Líquida Diária + Despesa Fixa Alimentação + Despesas Fixas Diárias) / Lucro Líquido por KM</code>
+        </div>
+        <p>Este valor ajuda a planejar a quantidade de trabalho necessária para alcançar o objetivo financeiro do dia.</p>
+    `;
+    const INFO_CONTENT_PONTO_EQUILIBRIO = `
+        <h3>Ponto de Equilíbrio</h3>
+        <p>O Ponto de Equilíbrio indica quantos dias de trabalho são necessários para que o lucro líquido médio diário cubra todas as despesas fixas do período selecionado.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Despesas Fixas Totais do Período / Lucro Líquido Diário Médio</code>
+        </div>
+        <p>Um valor menor é geralmente mais desejável, pois significa que você atinge o ponto de equilíbrio mais rapidamente.</p>
+    `;
+
+    const INFO_CONTENT_SALDO_DIA = `
+        <h3>Saldo do Dia</h3>
+        <p>Representa a diferença entre o total de receitas e o total de despesas variáveis do dia.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Total de Ganhos - Total de Despesas Variáveis</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_RECEITA_DIA = `
+        <h3>Receita do Dia</h3>
+        <p>É a soma de todos os ganhos brutos registrados para o dia atual.</p>
+    `;
+
+    const INFO_CONTENT_DESPESA_DIA = `
+        <h3>Despesa do Dia</h3>
+        <p>É a soma de todas as despesas variáveis (combustível, alimentação, pedágio, etc.) registradas para o dia atual.</p>
+    `;
+
+    const INFO_CONTENT_KM_DIA = `
+        <h3>KM Rodados no Dia</h3>
+        <p>Representa a distância total percorrida no dia, calculada como a diferença entre o KM Final e o KM Inicial.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">KM Final - KM Inicial</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_FATURAMENTO_TOTAL = `
+        <h3>Faturamento Total</h3>
+        <p>Soma de todos os ganhos brutos (receitas) acumulados no período selecionado.</p>
+    `;
+
+    const INFO_CONTENT_CUSTO_TOTAL = `
+        <h3>Custo Total (Variáveis + Fixas)</h3>
+        <p>Soma de todas as despesas, incluindo as variáveis (diárias como combustível, alimentação) e as fixas (aluguel, seguro, etc.) aplicadas ao período selecionado.</p>
+    `;
+
+    const INFO_CONTENT_SALDO_CUSTOS_VARIAVEIS = `
+        <h3>Saldo após Custos Variáveis</h3>
+        <p>O valor que resta do faturamento total após subtrair apenas os custos variáveis do período.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Faturamento Total - Despesas Variáveis</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_RESULTADO_LIQUIDO = `
+        <h3>Resultado Líquido (Lucro/Prejuízo)</h3>
+        <p>O resultado final do período, mostrando o lucro ou prejuízo após a dedução de todos os custos (variáveis e fixos) do faturamento total.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Faturamento Total - Custo Total</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_TOTAL_KM_RODADOS = `
+        <h3>Total KM Rodados</h3>
+        <p>A soma de todos os quilômetros rodados registrados nos dias trabalhados dentro do período selecionado.</p>
+    `;
+
+    const INFO_CONTENT_CUSTO_POR_KM = `
+        <h3>Custo por KM</h3>
+        <p>O custo médio por quilômetro rodado, considerando todas as despesas (variáveis e fixas) do período.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Custo Total / Total KM Rodados</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_LUCRO_POR_KM = `
+        <h3>Lucro por KM</h3>
+        <p>O lucro líquido médio gerado por cada quilômetro rodado no período.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Resultado Líquido / Total KM Rodados</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_RECEITA_POR_KM = `
+        <h3>Receita por KM</h3>
+        <p>O faturamento bruto médio gerado por cada quilômetro rodado, desconsiderando os custos fixos.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">(Faturamento Total - Custos Variáveis) / Total KM Rodados</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_LUCRO_POR_HORA = `
+        <h3>Lucro por Hora</h3>
+        <p>O ganho líquido médio por cada hora trabalhada no período.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Resultado Líquido / Total de Horas Trabalhadas</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_RECEITA_POR_HORA = `
+        <h3>Receita por Hora</h3>
+        <p>O faturamento bruto médio por cada hora trabalhada no período, sem descontar custos fixos.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">(Faturamento Total - Custos Variáveis) / Total de Horas Trabalhadas</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_RECEITA_DIARIA_MEDIA = `
+        <h3>Receita Diária Média</h3>
+        <p>A média do faturamento bruto por dia trabalhado no período selecionado.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Faturamento Total / Dias Trabalhados</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_LUCRO_DIARIO_MEDIO = `
+        <h3>Lucro Diário Médio</h3>
+        <p>A média do lucro líquido por dia trabalhado no período selecionado.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">Resultado Líquido / Dias Trabalhados</code>
+        </div>
+    `;
+
+    const INFO_CONTENT_TAXA_COMBUSTIVEL = `
+        <h3>Taxa de Combustível</h3>
+        <p>Representa a porcentagem do faturamento total que foi gasta com combustível no período.</p>
+        <p><strong>Fórmula:</strong></p>
+        <div class="formula">
+            <code class="code-block">(Despesa com Combustível / Faturamento Total) * 100</code>
+        </div>
+    `;
 
     // --- Mapeamento de Títulos ---
     const pageTitles = {
-        'diario': 'Dia a Dia',
+        'diario': 'Registro Diário',
         'cadastro': 'Despesas',
         'relatorios': 'Relatórios'
     };
@@ -156,9 +349,14 @@ document.addEventListener('DOMContentLoaded', () => {
             formElements: null
         };
 
+        homeManualModal = {
+            modal: document.getElementById('home-manual-modal'),
+            closeBtn: document.getElementById('home-manual-close')
+        };
+
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js')
-                .then(reg => console.log('Service Worker registrado.', reg))
+                .then(reg => {})
                 .catch(err => console.error('Erro ao registrar Service Worker:', err));
         }
 
@@ -176,7 +374,25 @@ document.addEventListener('DOMContentLoaded', () => {
             btnSettings.addEventListener('click', openSettingsModal);
         }
 
+        const btnHomeManual = document.getElementById('btn-home-manual');
+        if (btnHomeManual) {
+            btnHomeManual.addEventListener('click', openHomeManualModal);
+        }
+
         navigate(state.currentPage, true);
+    }
+
+    function openHomeManualModal() {
+        if (homeManualModal.modal) {
+            homeManualModal.modal.classList.add('show');
+            homeManualModal.closeBtn.onclick = closeHomeManualModal;
+        }
+    }
+
+    function closeHomeManualModal() {
+        if (homeManualModal.modal) {
+            homeManualModal.modal.classList.remove('show');
+        }
     }
 
     // ====================================================== 
@@ -210,12 +426,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const formatDateForDisplay = (dateString) => {
                 if (!dateString) return 'Carregando...';
                 const date = new Date(dateString + 'T00:00:00'); // Adiciona T00:00:00 para evitar problemas de fuso horário
-                return new Intl.DateTimeFormat('pt-BR', {
+
+                const options = {
                     weekday: 'long',
-                    day: 'numeric',
+                    day: '2-digit', // Use '2-digit' for leading zero
                     month: 'long',
                     year: 'numeric'
-                }).format(date);
+                };
+                let formattedDate = new Intl.DateTimeFormat('pt-BR', options).format(date);
+
+                // Capitalize the first letter of the weekday and remove the comma
+                formattedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+                formattedDate = formattedDate.replace(',', ''); // Remove the comma
+
+                return formattedDate;
             };
 
             dateDisplay.textContent = formatDateForDisplay(state.currentDate);
@@ -262,9 +486,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 settings: state.settings,
                 paidExpenses: state.paidExpenses
             };
-            console.log("saveData: state.entries BEFORE saving =", JSON.stringify(state.entries));
             await state.db.collection('users').doc(state.userUid).set(userData);
-            console.log("saveData: state.entries AFTER saving =", JSON.stringify(state.entries));
         } catch (error) {
             console.error("Erro ao salvar dados no Firestore:", error);
             showNotification("Erro ao salvar dados.", "error");
@@ -313,10 +535,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (userData.settings) {
                     state.settings = { ...state.settings, ...userData.settings };
                 }
-                console.log("loadData: state.entries loaded =", JSON.stringify(state.entries));
             } else {
                 await saveData(); 
-                console.log("loadData: No existing data, saved initial state.entries =", JSON.stringify(state.entries));
             }
             await loadFixedExpenses(); 
         } catch (error) {
@@ -446,10 +666,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         field.type === 'metric', 
                         field.type === 'time',
                                                 async (newValue) => { 
-                                                    console.log("saveCallback: entry[field.key] BEFORE update =", entry[field.key]);
                                                     let finalValue = newValue;
                                                     entry[field.key] = finalValue; // This should update the entry object
-                            console.log("saveCallback: entry[field.key] AFTER update =", entry[field.key]);
                             await saveData(); // This saves state.entries to Firestore
                             valEl.textContent = field.type === 'currency' ? formatCurrency(finalValue) : finalValue;
                             renderDailyHero(entry); // This re-renders the hero section
@@ -476,6 +694,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnKmEstimadoMeta) {
             btnKmEstimadoMeta.addEventListener('click', () => openInfoModal('KM Estimado p/ Meta', INFO_CONTENT_KM_ESTIMADO_META));
         }
+
+        const btnHeroSaldoDia = document.getElementById('btn-heroSaldoDia');
+        if (btnHeroSaldoDia) {
+            btnHeroSaldoDia.addEventListener('click', () => openInfoModal('Saldo do Dia', INFO_CONTENT_SALDO_DIA));
+        }
+        const btnHeroReceitaDia = document.getElementById('btn-heroReceitaDia');
+        if (btnHeroReceitaDia) {
+            btnHeroReceitaDia.addEventListener('click', () => openInfoModal('Receita do Dia', INFO_CONTENT_RECEITA_DIA));
+        }
+        const btnHeroDespesaDia = document.getElementById('btn-heroDespesaDia');
+        if (btnHeroDespesaDia) {
+            btnHeroDespesaDia.addEventListener('click', () => openInfoModal('Despesa do Dia', INFO_CONTENT_DESPESA_DIA));
+        }
+        const btnHeroKmDia = document.getElementById('btn-heroKmDia');
+        if (btnHeroKmDia) {
+            btnHeroKmDia.addEventListener('click', () => openInfoModal('KM Rodados no Dia', INFO_CONTENT_KM_DIA));
+        }
         renderDailyHero(entry);
         renderWeekSummary();
         setupCollapsibles();
@@ -487,10 +722,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalDespesas = despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0);
         const saldoDiario = totalGanhos - totalDespesas;
         const kmRodados = (entry.kmFinal || 0) - (entry.kmInicial || 0);
-        document.getElementById('hero-saldo-dia').textContent = formatCurrency(saldoDiario);
-        document.getElementById('hero-receita-dia').textContent = formatCurrency(totalGanhos);
-        document.getElementById('hero-despesa-dia').textContent = formatCurrency(totalDespesas);
-        document.getElementById('hero-km-dia').textContent = `${kmRodados > 0 ? kmRodados.toFixed(0) : 0} km`;
+
+        const heroSaldoDiaEl = document.getElementById('hero-saldo-dia');
+        const heroReceitaDiaEl = document.getElementById('hero-receita-dia');
+        const heroDespesaDiaEl = document.getElementById('hero-despesa-dia');
+        const heroKmDiaEl = document.getElementById('hero-km-dia');
+
+        if (heroSaldoDiaEl) {
+            heroSaldoDiaEl.textContent = formatCurrencyRounded(saldoDiario);
+        }
+        if (heroReceitaDiaEl) {
+            heroReceitaDiaEl.textContent = formatCurrencyRounded(totalGanhos);
+        }
+        if (heroDespesaDiaEl) {
+            heroDespesaDiaEl.textContent = formatCurrencyRounded(totalDespesas);
+        }
+        if (heroKmDiaEl) {
+            heroKmDiaEl.textContent = `${kmRodados > 0 ? kmRodados.toFixed(0) : 0} km`;
+        }
     }
 
     function setupWeekdayItemListeners(item) {
@@ -587,6 +836,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startOfWeek = new Date(today);
         startOfWeek.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
         const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+        let hasDataForWeek = false;
 
         for (let i = 0; i < 7; i++) {
             const day = new Date(startOfWeek);
@@ -596,6 +846,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const totalReceita = entry ? Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0) : 0;
             const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
             const totalDespesa = entry ? despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0) : 0;
+            
+            if (totalReceita > 0 || totalDespesa > 0) {
+                hasDataForWeek = true;
+            }
+
             const li = document.createElement('li');
             li.className = 'week-summary-item swipe-container';
             if (dateString === state.currentDate) {
@@ -617,11 +872,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="swipe-content-wrapper">
                     <div class="entry-info">
                         <div class="info-main">
-                            <span class="entry-category">${day.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                            <span class="entry-category">${weekdays[day.getDay()]} (${day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})</span>
                         </div>
                         <div class="week-summary-actions">
-                            <span class="entry-value success">${formatCurrency(totalReceita)}</span>
-                            <span class="entry-value danger">${formatCurrency(totalDespesa)}</span>
+                            <span class="entry-value success">${formatCurrencyRounded(totalReceita)}</span>
+                            <span class="entry-value danger">${formatCurrencyRounded(totalDespesa)}</span>
                         </div>
                         <button class="btn-icon btn-drag-handle">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical">
@@ -634,6 +889,10 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
             listEl.appendChild(li);
             setupWeekdayItemListeners(li);
+        }
+
+        if (!hasDataForWeek) {
+            listEl.innerHTML = '<li class="empty-state">Nenhum dado para esta semana.</li>';
         }
     }
 
@@ -676,6 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-export-csv').onclick = exportDataToCsv;
         document.getElementById('btn-logout').onclick = () => {
             auth.signOut();
+            localStorage.removeItem('loginTimestamp');
             closeSettingsModal();
             showNotification('Desconectado com sucesso!', 'info');
         };
@@ -713,6 +973,169 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.currentPage === 'diario') {
             renderDiario();
         }
+    }
+
+    function exportDataToJson() {
+        const data = {
+            entries: state.entries,
+            despesasFixas: state.despesasFixas,
+            paidExpenses: state.paidExpenses,
+            settings: state.settings
+        };
+        const dataStr = JSON.stringify(data, null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `direcao_certa_backup_${new Date().toISOString().split('T')[0]}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showNotification('Backup salvo com sucesso!', 'success');
+    }
+
+    function importDataFromJson() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'application/json';
+        input.onchange = async (e) => {
+            const file = e.target.files[0];
+            if (!file) {
+                showNotification('Nenhum arquivo selecionado.', 'info');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async (event) => {
+                try {
+                    const importedData = JSON.parse(event.target.result);
+                    // Merge or overwrite existing data
+                    state.entries = { ...state.entries, ...importedData.entries };
+                    state.despesasFixas = importedData.despesasFixas || [];
+                    state.paidExpenses = { ...state.paidExpenses, ...importedData.paidExpenses };
+                    state.settings = { ...state.settings, ...importedData.settings };
+
+                    await saveData();
+                    await saveFixedExpenses(); // Save fixed expenses separately as they are in a subcollection
+                    showNotification('Dados restaurados com sucesso!', 'success');
+                    closeSettingsModal();
+                    navigate(state.currentPage); // Reload current page to reflect changes
+                } catch (error) {
+                    console.error("Erro ao importar dados:", error);
+                    showNotification('Erro ao importar dados. Verifique se o arquivo é válido.', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+        input.click();
+    }
+
+    function exportDataToCsv() {
+        let csvContent = "Tipo de Registro,Data,Categoria,Tipo,Valor,KM Inicial,KM Final,Hora Inicial,Hora Final,Status Pagamento,Data Pagamento\n";
+
+        // Add settings
+        csvContent += `Configuração,,"Meta de Ganhos (Líquido)",,"${state.settings.goal}",,,,,\n`;
+        csvContent += `Configuração,,"Dias Trabalhados no Mês",,"${state.settings.workingDays}",,,,,\n`;
+        csvContent += `Configuração,,"Valor Mínimo por KM",,"${state.settings.pricePerKm}",,,,,\n`;
+        csvContent += `Configuração,,"Consumo (KM/L ou KM/m³)",,"${state.settings.fuelEfficiency}",,,,,\n`;
+        csvContent += `Configuração,,"Preço do Combustível",,"${state.settings.fuelPrice}",,,,,\n`;
+        csvContent += "\n"; // Add a blank line for separation
+
+        // Add daily entries
+        for (const dateString in state.entries) {
+            const entry = state.entries[dateString];
+            const commonFields = `${dateString},`;
+
+            // Ganhos
+            const ganhosKeys = ['ganhosUber', 'ganhosTaxi', 'ganhos99', 'ganhosIndriver', 'ganhosLigacoop', 'ganhosOutros'];
+            ganhosKeys.forEach(key => {
+                if (entry[key] > 0) {
+                    const category = key.replace('ganhos', 'Ganhos ').replace(/([A-Z])/g, ' $1').trim();
+                    csvContent += `${commonFields}"${category}","Receita",${entry[key]},,,,\n`;
+                }
+            });
+
+            // Despesas Variáveis
+            const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
+            despesaKeys.forEach(key => {
+                if (entry[key] > 0) {
+                    const category = key.charAt(0).toUpperCase() + key.slice(1);
+                    csvContent += `${commonFields}"${category}","Despesa Variável",${entry[key]},,,,\n`;
+                }
+            });
+
+            // KM e Horas (only once per day, if available)
+            if (entry.kmInicial || entry.kmFinal || entry.horaInicial !== "00:00" || entry.horaFinal !== "00:00") {
+                csvContent += `${commonFields}"Métricas Diárias","Info",0,${entry.kmInicial || 0},${entry.kmFinal || 0},"${entry.horaInicial || '00:00'}","${entry.horaFinal || '00:00'}"\n`;
+            }
+        }
+
+        // Add fixed expenses with paid status and date
+        state.despesasFixas.forEach(desp => {
+            const expenseStartDate = new Date(desp.dataInicio + 'T00:00:00');
+            
+            if (desp.tipo === 'recorrente') {
+                // For recurring expenses, generate a row for each month from its start date up to the current date + 1 year
+                // This provides a comprehensive view of all potential occurrences.
+                const today = new Date();
+                const oneYearFromNow = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+
+                let currentMonth = new Date(expenseStartDate.getFullYear(), expenseStartDate.getMonth(), 1);
+
+                while (currentMonth <= oneYearFromNow) { // Export for a year into the future
+                    const monthKey = `${currentMonth.getFullYear()}-${String(currentMonth.getMonth() + 1).padStart(2, '0')}`;
+                    const isPaid = state.paidExpenses[monthKey] && state.paidExpenses[monthKey][desp.id];
+                    const paidDate = isPaid ? state.paidExpenses[monthKey][desp.id].paidDate : '';
+                    const status = isPaid ? 'Pago' : 'Não Pago';
+                    
+                    const dueDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), expenseStartDate.getDate());
+                    if (dueDate.getMonth() !== currentMonth.getMonth()) { 
+                        dueDate.setDate(0); 
+                    }
+                    const formattedDueDate = dueDate.toISOString().split('T')[0];
+
+                    csvContent += `Despesa Fixa,${formattedDueDate},"Despesa Fixa: ${desp.nome}","Recorrente",${desp.valor.toFixed(2)},,,,${status},${paidDate}\n`;
+                    
+                    currentMonth.setMonth(currentMonth.getMonth() + 1);
+                }
+
+            } else if (desp.tipo === 'parcelada') {
+                // For installment expenses, generate a row for each installment
+                for (let i = 0; i < desp.parcelas; i++) {
+                    const installmentDate = new Date(expenseStartDate);
+                    installmentDate.setMonth(expenseStartDate.getMonth() + i);
+                    
+                    const monthKey = `${installmentDate.getFullYear()}-${String(installmentDate.getMonth() + 1).padStart(2, '0')}`;
+                    const isPaid = state.paidExpenses[monthKey] && state.paidExpenses[monthKey][desp.id];
+                    const paidDate = isPaid ? state.paidExpenses[monthKey][desp.id].paidDate : '';
+                    const status = isPaid ? 'Pago' : 'Não Pago';
+                    const formattedInstallmentDate = installmentDate.toISOString().split('T')[0];
+
+                    csvContent += `Despesa Fixa,${formattedInstallmentDate},"Despesa Fixa: ${desp.nome} (Parcela ${i + 1}/${desp.parcelas})","Parcelada",${desp.valor.toFixed(2)},,,,${status},${paidDate}\n`;
+                }
+            } else { // 'unica' type fixed expenses
+                // For unique expenses, just export one row
+                const monthKey = `${expenseStartDate.getFullYear()}-${String(expenseStartDate.getMonth() + 1).padStart(2, '0')}`;
+                const isPaid = state.paidExpenses[monthKey] && state.paidExpenses[monthKey][desp.id];
+                const paidDate = isPaid ? state.paidExpenses[monthKey][desp.id].paidDate : '';
+                const status = isPaid ? 'Pago' : 'Não Pago';
+                const formattedExpenseDate = expenseStartDate.toISOString().split('T')[0];
+
+                csvContent += `Despesa Fixa,${formattedExpenseDate},"Despesa Fixa: ${desp.nome}","Única",${desp.valor.toFixed(2)},,,,${status},${paidDate}\n`;
+            }
+        });
+
+
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `direcao_certa_relatorio_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showNotification('Relatório CSV exportado com sucesso!', 'success');
     }
 
     // ====================================================== 
@@ -795,7 +1218,7 @@ document.addEventListener('DOMContentLoaded', () => {
             input.addEventListener('click', () => {
                 openKeypad(formValues[typeKey].value, false, false, (newValue) => {
                     formValues[typeKey].value = newValue;
-                    input.value = formatCurrency(newValue);
+                    input.value = formatCurrencyRounded(newValue);
                 });
             });
         };
@@ -940,12 +1363,12 @@ document.addEventListener('DOMContentLoaded', () => {
             
             const valorFormatado = formatCurrencyRounded(desp.valor);
             const dataInicio = new Date(desp.dataInicio + 'T12:00:00');
-            const dataInicioLabel = dataInicio.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-            const dataVencimentoLabel = dataInicio.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            const dataInicioLabel = formatDateToDDMMYY(desp.dataInicio);
+            const dataVencimentoLabel = formatDateToDDMMYY(desp.dataInicio);
 
-            let contextoLabel = '', dataFimLabel = 'N/A', tipoLabelCompleto = '';
+            let contextoLabel = '', dataFimLabel = '', tipoLabelCompleto = '';
             if (desp.tipo === 'recorrente') {
-                contextoLabel = 'Recorrente'; tipoLabelCompleto = 'Recorrente';
+                contextoLabel = 'Recorrente'; tipoLabelCompleto = 'Recorrente'; dataFimLabel = 'Despesa Recorrente';
             } else if (desp.parcelas === 1) {
                 contextoLabel = 'Única'; tipoLabelCompleto = 'Única'; dataFimLabel = dataInicioLabel;
             } else {
@@ -958,7 +1381,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 tipoLabelCompleto = `Parcelada (${desp.parcelas}x)`;
                 const endDate = new Date(dataInicio);
                 endDate.setMonth(dataInicio.getMonth() + desp.parcelas - 1);
-                dataFimLabel = endDate.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                dataFimLabel = formatDateToDDMMYY(endDate.toISOString().split('T')[0]);
             }
 
             li.innerHTML = `
@@ -976,11 +1399,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="entry-info">
                         <div class="info-main">
                             <span class="entry-title">${desp.nome}</span>
-                            <span class="entry-category">${contextoLabel}</span>
+                            <span class="entry-category">Vencimento: ${dataVencimentoLabel}</span>
                         </div>
                         <div class="info-due">
                             <span class="entry-value danger">${valorFormatado}</span>
-                            <span class="entry-category">Início: ${dataVencimentoLabel}</span>
                         </div>
                         <button class="btn-icon btn-drag-handle">
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical">
@@ -989,22 +1411,22 @@ document.addEventListener('DOMContentLoaded', () => {
                             </svg>
                         </button>
                     </div>
-                    <div class="expense-details" style="display: none;">
+                    <div class="expense-details collapsible-content collapsed">
                         <div class="detail-item">
                             <span class="detail-label">Tipo</span>
-                            <span class="detail-value">${tipoLabelCompleto}</span>
+                            <span class="detail-value type">${tipoLabelCompleto}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Valor ${desp.tipo === 'parcelada' && desp.parcelas > 1 ? 'da Parcela' : ''}</span>
-                            <span class="detail-value">${formatCurrency(desp.valor)}</span>
+                            <span class="detail-value value">${formatCurrency(desp.valor)}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Primeiro Vencimento</span>
-                            <span class="detail-value">${dataInicioLabel}</span>
+                            <span class="detail-value date">${dataInicioLabel}</span>
                         </div>
                         <div class="detail-item">
                             <span class="detail-label">Último Vencimento</span>
-                            <span class="detail-value">${dataFimLabel}</span>
+                            <span class="detail-value date">${dataFimLabel}</span>
                         </div>
                     </div>
                 </div>
@@ -1049,16 +1471,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
-        const paidIds = state.paidExpenses[monthKey] || [];
+
+        const paidMonthDataOrArray = state.paidExpenses[monthKey] || {};
+        let paidMonthData = {};
+        if (Array.isArray(paidMonthDataOrArray)) {
+            paidMonthDataOrArray.forEach(id => {
+                paidMonthData[id] = { paidDate: '1970-01-01' }; // Placeholder for migration
+            });
+        } else {
+            paidMonthData = paidMonthDataOrArray;
+        }
+        const paidIds = Object.keys(paidMonthData);
+
         dueExpenses.sort((a, b) => a.dueDate - b.dueDate);
         let unpaidCount = 0, paidCount = 0;
         dueExpenses.forEach(desp => {
             const isPaid = paidIds.includes(desp.id);
             const li = document.createElement('li');
-            li.className = 'monthly-expense-item';
-            const valorFormatado = formatCurrencyRounded(desp.valor);
-            const formattedDate = desp.dueDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-            
+            li.className = 'monthly-expense-item swipe-container';
+            li.dataset.id = desp.id;
+            li.dataset.monthKey = monthKey;
+
             let contextoLabel = '';
             if (desp.tipo === 'recorrente') {
                 contextoLabel = 'Recorrente';
@@ -1067,42 +1500,165 @@ document.addEventListener('DOMContentLoaded', () => {
             } else { 
                 contextoLabel = `Parcela ${desp.currentInstallment}/${desp.parcelas}`;
             }
+            const valorFormatado = formatCurrencyRounded(desp.valor);
+            const formattedDate = desp.dueDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+            
+            let dateInfo;
+            if (isPaid) {
+                const paymentDate = paidMonthData[desp.id]?.paidDate;
+                if (paymentDate && paymentDate !== '1970-01-01') {
+                    const formattedPaymentDate = formatDateToDDMMYY(paymentDate);
+                    dateInfo = `<span class="entry-category">Pago em: ${formattedPaymentDate}</span>`;
+                } else {
+                    // For migrated items without a real date
+                    dateInfo = `<span class="entry-category">Pago (data não registrada)</span>`;
+                }
+            } else {
+                const formattedDueDateShort = desp.dueDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+                dateInfo = `<span class="entry-category">Vencimento: ${formattedDueDateShort}</span>`;
+            }
+
             li.innerHTML = `
-                <div class="entry-info">
-                    <div class="info-main">
-                        <span class="entry-title">${desp.nome}</span>
-                        <span class="entry-category">${contextoLabel}</span>
-                    </div>
-                    <div class="info-due">
-                        <span class="entry-value danger">${valorFormatado}</span>
-                        <span class="entry-category">Vence: ${formattedDate}</span>
-                    </div>
-                    
-                    <button class="btn-pay ${isPaid ? 'paid' : ''}" data-id="${desp.id}" data-month="${monthKey}">
+                <div class="swipe-actions">
+                    <button class="swipe-btn swipe-btn-pay ${isPaid ? 'paid' : ''}" data-id="${desp.id}" data-month="${monthKey}">
                         ${isPaid ? 'Paga' : 'Pagar'}
                     </button>
-                    
                 </div>
-                `;
+                <div class="swipe-content-wrapper">
+                    <div class="entry-info" data-target="monthly-expense-details-${desp.id}">
+                        <div class="info-main">
+                            <span class="entry-title">${desp.nome}</span>
+                            ${dateInfo}
+                        </div>
+                        <div class="info-due">
+                            <span class="entry-value danger">${valorFormatado}</span>
+                        </div>
+                        <button class="btn-icon btn-drag-handle">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical">
+                                <circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/>
+                                <circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="monthly-expense-details-${desp.id}" class="expense-details collapsible-content collapsed">
+                        <div class="detail-item">
+                            <span class="detail-label">Tipo</span>
+                            <span class="detail-value type">${contextoLabel}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Vencimento</span>
+                            <span class="detail-value date">${formattedDate}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
             if (isPaid) { paidList.appendChild(li); paidCount++; } 
             else { unpaidList.appendChild(li); unpaidCount++; }
+            setupMonthlyExpenseItemListeners(li, desp.id, monthKey);
         });
         if (unpaidCount === 0) unpaidList.innerHTML = '<li class="empty-state">Nenhuma despesa a pagar este mês.</li>';
         if (paidCount === 0) paidList.innerHTML = '<li class="empty-state">Nenhuma despesa paga este mês.</li>';
-        document.querySelectorAll('.btn-pay').forEach(button => {
-            button.onclick = async (e) => {
-                await toggleExpensePaidStatus(e.target.dataset.id, e.target.dataset.month);
-            };
+    }
+
+    // Nova função para configurar listeners de itens de despesa mensal
+    function setupMonthlyExpenseItemListeners(item, expenseId, monthKey) {
+        const contentWrapper = item.querySelector('.swipe-content-wrapper');
+        const entryInfo = item.querySelector('.entry-info');
+        const payButton = item.querySelector('.swipe-btn-pay');
+        const collapsibleContent = item.querySelector('.expense-details'); // Changed class here
+
+        payButton.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            closeActiveSwipeItem();
+            await toggleExpensePaidStatus(expenseId, monthKey);
+        });
+
+        entryInfo.addEventListener('click', (e) => {
+            if (state.activeSwipeItem === contentWrapper) {
+                closeActiveSwipeItem();
+            } else if (!e.target.closest('.btn-drag-handle')) { // Evita que o clique no drag handle expanda/colapse
+                // Toggle collapse/expand
+                collapsibleContent.classList.toggle('collapsed'); // Removed entryInfo.classList.toggle('collapsed');
+            }
+        });
+
+        let touchStartX = 0, touchCurrentX = 0, touchStartTime = 0;
+        let isSwiping = false;
+        const swipeThreshold = 50; 
+        const maxSwipePx = 60; // Apenas um botão "Pagar"
+
+        item.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.btn-drag-handle')) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartTime = Date.now();
+            isSwiping = false; 
+            contentWrapper.style.transition = 'none';
+            if (state.activeSwipeItem && state.activeSwipeItem !== contentWrapper) {
+                closeActiveSwipeItem();
+            }
+        }, { passive: true });
+
+        item.addEventListener('touchmove', (e) => {
+            touchCurrentX = e.touches[0].clientX;
+            let diffX = touchCurrentX - touchStartX;
+            if (Math.abs(diffX) > 10) isSwiping = true;
+            if (isSwiping) {
+                if (diffX > 0) diffX = 0; 
+                if (diffX < -maxSwipePx) diffX = -maxSwipePx;
+                contentWrapper.style.transform = `translateX(${diffX}px)`;
+            }
+        }, { passive: true });
+
+        item.addEventListener('touchend', (e) => {
+            if (!isSwiping) {
+                contentWrapper.style.transition = 'transform 0.3s ease-out';
+                return; 
+            }
+            const diffX = touchCurrentX - touchStartX;
+            const swipeDuration = Date.now() - touchStartTime;
+            const didSwipeOpen = (diffX < -swipeThreshold) || (diffX < -20 && swipeDuration < 250);
+            contentWrapper.style.transition = 'transform 0.3s ease-out';
+            if (didSwipeOpen) {
+                contentWrapper.style.transform = `translateX(-${maxSwipePx}px)`;
+                contentWrapper.classList.add('is-swiped');
+                state.activeSwipeItem = contentWrapper;
+            } else {
+                contentWrapper.style.transform = 'translateX(0px)';
+                contentWrapper.classList.remove('is-swiped');
+                state.activeSwipeItem = null;
+            }
         });
     }
+
     async function toggleExpensePaidStatus(expenseId, monthKey) {
-        if (!state.paidExpenses[monthKey]) state.paidExpenses[monthKey] = [];
-        const paidList = state.paidExpenses[monthKey];
-        const index = paidList.indexOf(expenseId);
-        if (index > -1) paidList.splice(index, 1);
-        else paidList.push(expenseId);
+        if (!state.paidExpenses[monthKey]) {
+            state.paidExpenses[monthKey] = {};
+        }
+
+        // Ad-hoc migration for a month's data if it's still an array
+        if (Array.isArray(state.paidExpenses[monthKey])) {
+            const oldArray = state.paidExpenses[monthKey];
+            state.paidExpenses[monthKey] = {};
+            oldArray.forEach(id => {
+                // For migrated items, we don't have a paid date, so we use a placeholder.
+                // When it's toggled off and on again, it will get a new date.
+                state.paidExpenses[monthKey][id] = { paidDate: '1970-01-01' }; // Placeholder for already paid items
+            });
+        }
+
+        const paidMonth = state.paidExpenses[monthKey];
+
+        if (paidMonth[expenseId]) {
+            // Is paid, so un-pay
+            delete paidMonth[expenseId];
+        } else {
+            // Is not paid, so pay
+            paidMonth[expenseId] = {
+                paidDate: new Date().toISOString().split('T')[0]
+            };
+        }
         await saveData();
-        renderMonthlySummary(); 
+        renderMonthlySummary();
     }
 
     // ====================================================== 
@@ -1146,7 +1702,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let receitaBruta = 0, despesasVariaveis = 0, despesasFixasPeriodo = 0, totalKm = 0, totalHoras = 0, despesaCombustivel = 0, daysWorked = 0;
         let expenseBreakdown = {}; 
         let earningsBreakdown = {};
-        let weekdayPerformance = { 0: {lucro:0, dias:0}, 1: {lucro:0, dias:0}, 2: {lucro:0, dias:0}, 3: {lucro:0, dias:0}, 4: {lucro:0, dias:0}, 5: {lucro:0, dias:0}, 6: {lucro:0, dias:0} };
+        let weekdayPerformanceReportPeriod = { 0: {lucro:0, dias:0}, 1: {lucro:0, dias:0}, 2: {lucro:0, dias:0}, 3: {lucro:0, dias:0}, 4: {lucro:0, dias:0}, 5: {lucro:0, dias:0}, 6: {lucro:0, dias:0} };
         for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
             const dateString = d.toISOString().split('T')[0];
             const entry = state.entries[dateString];
@@ -1174,8 +1730,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 earningsBreakdown['Outros'] = (earningsBreakdown['Outros'] || 0) + (entry.ganhosOutros || 0);
 
                 const dayOfWeek = d.getDay(); 
-                weekdayPerformance[dayOfWeek].lucro += (diaReceita - diaDespesaVariavel);
-                if (diaHoras > 0 || diaReceita > 0) weekdayPerformance[dayOfWeek].dias++;
+                weekdayPerformanceReportPeriod[dayOfWeek].lucro += (diaReceita - diaDespesaVariavel);
+                if (diaHoras > 0 || diaReceita > 0) weekdayPerformanceReportPeriod[dayOfWeek].dias++;
             }
         }
         state.despesasFixas.forEach(desp => {
@@ -1201,26 +1757,115 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
+
+        // Calculate weekdayPerformance for the current calendar week
+        let weekdayPerformanceCurrentWeek = { 0: {lucro:0, dias:0}, 1: {lucro:0, dias:0}, 2: {lucro:0, dias:0}, 3: {lucro:0, dias:0}, 4: {lucro:0, dias:0}, 5: {lucro:0, dias:0}, 6: {lucro:0, dias:0} };
+        const today = new Date(state.currentDate + 'T00:00:00');
+        const dayOfWeek = today.getDay(); // 0 for Sunday, 1 for Monday, etc.
+        const startOfCurrentWeek = new Date(today);
+        startOfCurrentWeek.setDate(today.getDate() - dayOfWeek); // Go back to Sunday
+
+        for (let i = 0; i < 7; i++) {
+            const day = new Date(startOfCurrentWeek);
+            day.setDate(startOfCurrentWeek.getDate() + i);
+            const dateString = day.toISOString().split('T')[0];
+            const entry = state.entries[dateString];
+
+            if (entry) {
+                const diaReceita = Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0);
+                const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
+                const diaDespesaVariavel = despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0);
+                const diaHoras = calculateHours(entry.horaInicial, entry.horaFinal);
+
+                const currentDayOfWeek = day.getDay(); // 0-6
+                weekdayPerformanceCurrentWeek[currentDayOfWeek].lucro += (diaReceita - diaDespesaVariavel);
+                if (diaHoras > 0 || diaReceita > 0) weekdayPerformanceCurrentWeek[currentDayOfWeek].dias++;
+            }
+        }
+
         const despesaTotal = despesasVariaveis + despesasFixasPeriodo;
         const lucroLiquido = receitaBruta - despesaTotal;
+        const ganhoBruto = receitaBruta - despesasVariaveis;
         const custoKm = totalKm > 0 ? despesaTotal / totalKm : 0;
         const lucroKm = totalKm > 0 ? lucroLiquido / totalKm : 0;
         const receitaKmSemFixas = totalKm > 0 ? (receitaBruta - despesasVariaveis) / totalKm : 0;
         const lucroHora = totalHoras > 0 ? lucroLiquido / totalHoras : 0;
+        const lucroHoraBruto = totalHoras > 0 ? ganhoBruto / totalHoras : 0;
+        const ganhoPorDia = daysWorked > 0 ? receitaBruta / daysWorked : 0;
+        const ganhoPorDiaLiquido = daysWorked > 0 ? lucroLiquido / daysWorked : 0;
         const taxaCombustivel = receitaBruta > 0 ? (despesaCombustivel / receitaBruta) * 100 : 0;
         const mediaLucroDiario = daysWorked > 0 ? lucroLiquido / daysWorked : 0;
         const pontoEquilibrio = mediaLucroDiario > 0 ? despesasFixasPeriodo / mediaLucroDiario : 0;
-        document.getElementById('report-receita-bruta').textContent = formatCurrency(receitaBruta);
-        document.getElementById('report-despesa-total').textContent = formatCurrency(despesaTotal);
-        document.getElementById('report-lucro-liquido').textContent = formatCurrency(lucroLiquido);
+        document.getElementById('report-receita-bruta').textContent = formatCurrencyRounded(receitaBruta);
+        document.getElementById('report-despesa-total').textContent = formatCurrencyRounded(despesaTotal);
+        document.getElementById('report-ganho-bruto').textContent = formatCurrencyRounded(ganhoBruto);
+        document.getElementById('report-lucro-liquido').textContent = formatCurrencyRounded(lucroLiquido);
         document.getElementById('report-total-km').textContent = `${totalKm.toFixed(0)} km`;
-        document.getElementById('report-custo-km').textContent = formatCurrency(custoKm);
-        document.getElementById('report-receita-km').textContent = formatCurrency(lucroKm);
-        document.getElementById('report-receita-km-sem-fixas').textContent = formatCurrency(receitaKmSemFixas);
-        document.getElementById('report-lucro-hora').textContent = `${formatCurrency(lucroHora)}/h`;
-        document.getElementById('report-taxa-combustivel').textContent = `${taxaCombustivel.toFixed(1)}%`;
-        document.getElementById('report-ponto-equilibrio').textContent = `${pontoEquilibrio.toFixed(1)} dias`;
-        renderWeekdayChart(weekdayPerformance);
+        document.getElementById('report-custo-km').textContent = formatCurrencyRounded(custoKm);
+        document.getElementById('report-receita-km').textContent = formatCurrencyRounded(lucroKm);
+        document.getElementById('report-receita-km-sem-fixas').textContent = formatCurrencyRounded(receitaKmSemFixas);
+        document.getElementById('report-lucro-hora').textContent = `${formatCurrencyRounded(lucroHora)}/h`;
+        document.getElementById('report-lucro-hora-bruto').textContent = `${formatCurrencyRounded(lucroHoraBruto)}/h`;
+        document.getElementById('report-ganho-dia').textContent = formatCurrencyRounded(ganhoPorDia);
+        document.getElementById('report-ganho-dia-liquido').textContent = formatCurrencyRounded(ganhoPorDiaLiquido);
+        const btnPontoEquilibrio = document.getElementById('btn-pontoEquilibrio');
+        if (btnPontoEquilibrio) {
+            btnPontoEquilibrio.addEventListener('click', () => openInfoModal('Ponto de Equilíbrio', INFO_CONTENT_PONTO_EQUILIBRIO));
+        }
+
+        const btnReportReceitaBruta = document.getElementById('btn-reportReceitaBruta');
+        if (btnReportReceitaBruta) {
+            btnReportReceitaBruta.addEventListener('click', () => openInfoModal('Faturamento Total', INFO_CONTENT_FATURAMENTO_TOTAL));
+        }
+        const btnReportDespesaTotal = document.getElementById('btn-reportDespesaTotal');
+        if (btnReportDespesaTotal) {
+            btnReportDespesaTotal.addEventListener('click', () => openInfoModal('Custo Total (Variáveis + Fixas)', INFO_CONTENT_CUSTO_TOTAL));
+        }
+        const btnReportGanhoBruto = document.getElementById('btn-reportGanhoBruto');
+        if (btnReportGanhoBruto) {
+            btnReportGanhoBruto.addEventListener('click', () => openInfoModal('Saldo após Custos Variáveis', INFO_CONTENT_SALDO_CUSTOS_VARIAVEIS));
+        }
+        const btnReportLucroLiquido = document.getElementById('btn-reportLucroLiquido');
+        if (btnReportLucroLiquido) {
+            btnReportLucroLiquido.addEventListener('click', () => openInfoModal('Resultado Líquido (Lucro/Prejuízo)', INFO_CONTENT_RESULTADO_LIQUIDO));
+        }
+        const btnReportTotalKm = document.getElementById('btn-reportTotalKm');
+        if (btnReportTotalKm) {
+            btnReportTotalKm.addEventListener('click', () => openInfoModal('Total KM Rodados', INFO_CONTENT_TOTAL_KM_RODADOS));
+        }
+        const btnReportCustoKm = document.getElementById('btn-reportCustoKm');
+        if (btnReportCustoKm) {
+            btnReportCustoKm.addEventListener('click', () => openInfoModal('Custo por KM', INFO_CONTENT_CUSTO_POR_KM));
+        }
+        const btnReportLucroKm = document.getElementById('btn-reportLucroKm');
+        if (btnReportLucroKm) {
+            btnReportLucroKm.addEventListener('click', () => openInfoModal('Lucro por KM', INFO_CONTENT_LUCRO_POR_KM));
+        }
+        const btnReportReceitaKm = document.getElementById('btn-reportReceitaKm');
+        if (btnReportReceitaKm) {
+            btnReportReceitaKm.addEventListener('click', () => openInfoModal('Receita por KM', INFO_CONTENT_RECEITA_POR_KM));
+        }
+        const btnReportLucroHora = document.getElementById('btn-reportLucroHora');
+        if (btnReportLucroHora) {
+            btnReportLucroHora.addEventListener('click', () => openInfoModal('Lucro por Hora', INFO_CONTENT_LUCRO_POR_HORA));
+        }
+        const btnReportReceitaHora = document.getElementById('btn-reportReceitaHora');
+        if (btnReportReceitaHora) {
+            btnReportReceitaHora.addEventListener('click', () => openInfoModal('Receita por Hora', INFO_CONTENT_RECEITA_POR_HORA));
+        }
+        const btnReportReceitaDiariaMedia = document.getElementById('btn-reportReceitaDiariaMedia');
+        if (btnReportReceitaDiariaMedia) {
+            btnReportReceitaDiariaMedia.addEventListener('click', () => openInfoModal('Receita Diária Média', INFO_CONTENT_RECEITA_DIARIA_MEDIA));
+        }
+        const btnReportLucroDiarioMedio = document.getElementById('btn-reportLucroDiarioMedio');
+        if (btnReportLucroDiarioMedio) {
+            btnReportLucroDiarioMedio.addEventListener('click', () => openInfoModal('Lucro Diário Médio', INFO_CONTENT_LUCRO_DIARIO_MEDIO));
+        }
+        const btnReportTaxaCombustivel = document.getElementById('btn-reportTaxaCombustivel');
+        if (btnReportTaxaCombustivel) {
+            btnReportTaxaCombustivel.addEventListener('click', () => openInfoModal('Taxa de Combustível', INFO_CONTENT_TAXA_COMBUSTIVEL));
+        }
+        renderWeekdayChart(weekdayPerformanceReportPeriod, weekdayPerformanceCurrentWeek);
         renderExpensePieChart(expenseBreakdown);
         renderEarningsChart(earningsBreakdown);
         setupCollapsibles();
@@ -1235,16 +1880,25 @@ document.addEventListener('DOMContentLoaded', () => {
             return diff > 0 ? diff / 60 : 0;
         } catch (e) { return 0; }
     }
-    function renderWeekdayChart(data) {
+    function renderWeekdayChart(weekdayPerformanceReportPeriod, weekdayPerformanceCurrentWeek) {
         const container = document.getElementById('report-weekday-chart-container');
         if (!container) return;
         container.innerHTML = '<canvas></canvas>';
         const ctx = container.querySelector('canvas').getContext('2d');
         if (state.chartInstances.weekdayChart) state.chartInstances.weekdayChart.destroy();
-        const labels = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-        const chartData = labels.map((_, i) => {
-            const day = data[i]; return day.dias > 0 ? day.lucro / day.dias : 0; 
+        const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']; // Reordered labels
+        const orderedDays = [1, 2, 3, 4, 5, 6, 0]; // Map to d.getDay() values: Mon (1) to Sun (0)
+
+        const chartDataReportPeriod = orderedDays.map(dayIndex => {
+            const day = weekdayPerformanceReportPeriod[dayIndex];
+            return day.dias > 0 ? day.lucro / day.dias : 0; 
         });
+
+        const chartDataCurrentWeek = orderedDays.map(dayIndex => {
+            const day = weekdayPerformanceCurrentWeek[dayIndex];
+            return day.dias > 0 ? day.lucro / day.dias : 0; 
+        });
+
         const primaryColor = getThemeColor('--accent-primary');
         const primaryColorTransparent = primaryColor + 'B3'; 
         const gridColor = 'rgba(112, 112, 112, 0.2)';
@@ -1253,7 +1907,27 @@ document.addEventListener('DOMContentLoaded', () => {
             type: 'bar',
             data: {
                 labels: labels,
-                datasets: [{ label: 'Média de Lucro por Dia', data: chartData, backgroundColor: primaryColorTransparent, borderColor: primaryColor, borderWidth: 1 }]
+                datasets: [
+                    {
+                        label: 'Média do Período', // Updated label
+                        data: chartDataReportPeriod,
+                        backgroundColor: primaryColorTransparent,
+                        borderColor: primaryColor,
+                        borderWidth: 1,
+                        barPercentage: 0.9,
+                        categoryPercentage: 0.8
+                    },
+                    {
+                        label: 'Semana Atual', // Updated label
+                        data: chartDataCurrentWeek,
+                        backgroundColor: 'yellow',
+                        borderColor: 'yellow',
+                        borderWidth: 0,
+                        barPercentage: 0.9,
+                        categoryPercentage: 0.8,
+                        barThickness: 2 // Thin line
+                    }
+                ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
@@ -1261,7 +1935,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
                     x: { ticks: { color: textColor }, grid: { display: false } }
                 },
-                plugins: { legend: { labels: { color: textColor } } }
+                plugins: { 
+                    legend: { 
+                        display: true, // Ensure legend is displayed
+                        labels: { 
+                            color: textColor,
+                            font: {
+                                size: 14
+                            }
+                        } 
+                    }
+                }
             }
         });
     }
@@ -1434,8 +2118,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                         } else if (key === 'add') {
                                             if (isCurrencyMode) {
                                                 const currentInputVal = (parseInt(keypad.currentValue, 10) || 0); // Já está em centavos
-                                                console.log("ADD button pressed: keypad.originalValue =", keypad.originalValue);
-                                                console.log("ADD button pressed: currentInputVal (cents) =", currentInputVal);
                                                 if (!keypad.isSumMode) { // Primeira vez que o '+' é pressionado
                                                     keypad.sumValues.push(Math.round(keypad.originalValue * 100)); // originalValue convertido para centavos
                                                     keypad.isSumMode = true;
@@ -1444,7 +2126,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                                     keypad.sumValues.push(currentInputVal);
                                                     showNotification(`${formatCurrency(currentInputVal / 100)} adicionado.`, 'info'); // Exibe formatado
                                                 }
-                                                console.log("ADD button pressed: keypad.sumValues =", keypad.sumValues);
                                                 keypad.currentValue = "0"; // Limpa a entrada para o próximo valor
                                             }
                                         } else if (!isNaN(parseInt(key))) { 
@@ -1478,8 +2159,6 @@ document.addEventListener('DOMContentLoaded', () => {
                                             const lastValue = (parseInt(keypad.currentValue, 10) || 0); // Valor em centavos
                                             if (lastValue > 0) keypad.sumValues.push(lastValue);
                                             finalValue = keypad.sumValues.reduce((a, b) => a + b, 0) / 100; // Divide por 100 para obter o valor em reais
-                                            console.log("CONFIRM button pressed (Sum Mode): keypad.sumValues =", keypad.sumValues);
-                                            console.log("CONFIRM button pressed (Sum Mode): finalValue =", finalValue);
                                         } else if (keypad.isMetric) {
                                             finalValue = parseFloat(keypad.currentValue) || 0;
                                         } else if (keypad.isTime) {
@@ -1501,8 +2180,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }            function openKeypad(initialValue, isMetric = false, isTime = false, saveCallback, allowSumMode = false) {
                 console.log("openKeypad: Valor de keypad.modal antes da verificação:", keypad.modal);
                             if (!keypad.modal) {
-                                console.error("Erro: keypad.modal é null. O elemento não foi encontrado no DOM.");
-                                showNotification("Erro interno: Teclado não disponível.", "error");
+                                console.error("Erro interno: Teclado não disponível.", "error");
                                 return;
                             }
                     
@@ -1609,14 +2287,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (sumDisplay) sumDisplay.style.display = 'none';
         } else { 
             const currentInputVal = (parseInt(keypad.currentValue, 10) || 0) / 100;
-            keypad.display.textContent = formatCurrency(currentInputVal);
+            keypad.display.textContent = formatCurrency(currentInputVal); // Changed to formatCurrency
             
             if (keypad.isSumMode && sumDisplay) {
                 const runningTotal = keypad.sumValues.reduce((a, b) => a + b, 0) + (parseInt(keypad.currentValue, 10) || 0); // runningTotal em centavos
-                sumDisplay.textContent = `Total: ${formatCurrency(runningTotal / 100)}`; 
+                sumDisplay.textContent = `Total: ${formatCurrency(runningTotal / 100)}`; // Changed to formatCurrency
                 sumDisplay.style.display = 'block'; 
             } else if (!keypad.isSumMode && sumDisplay) { // Modo de substituição
-                sumDisplay.textContent = `Total: ${formatCurrency(keypad.originalValue)}`;
+                sumDisplay.textContent = `Total: ${formatCurrency(keypad.originalValue)}`; // Changed to formatCurrency
                 sumDisplay.style.display = 'block';
             } else if (sumDisplay) {
                 sumDisplay.style.display = 'none'; 
@@ -1667,7 +2345,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entryInfo.addEventListener('click', () => {
             if (!contentWrapper.classList.contains('is-swiped')) {
                 const details = item.querySelector('.expense-details');
-                details.style.display = details.style.display === 'none' ? 'block' : 'none';
+                details.classList.toggle('collapsed');
             } else {
                 closeActiveSwipeItem();
             }
@@ -1760,18 +2438,6 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
     
-    // ====================================================== 
-    // 11. IMPORTAÇÃO E EXPORTAÇÃO E COLAPSO
-    // ====================================================== 
-    function exportDataToJson() {
-        // ... (código existente sem alterações)
-    }
-    async function importDataFromJson() {
-        // ... (código existente sem alterações)
-    }
-    function exportDataToCsv() {
-        // ... (código existente sem alterações)
-    }
     function setupCollapsibles() {
         const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
         collapsibleHeaders.forEach(header => {

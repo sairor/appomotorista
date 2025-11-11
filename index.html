@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="pt-br"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Diário de Bordo</title>
+    <title>Direção Certa</title>
 
     <meta name="theme-color" content="#000000">
     <link rel="manifest" href="manifest.json">
@@ -34,15 +34,51 @@
       firebase.initializeApp(firebaseConfig);
     </script>
 </head>
-<body>
-    <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center;">
-        <h1>Bem-vindo ao Diário de Bordo</h1>
+<body style="background-color: #000000; color: #F5F5F7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    
+    <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; text-align: center; padding: 20px; box-sizing: border-box;">
+        <h1>Bem-vindo ao Direção Certa</h1>
+        
+        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
+            Seu parceiro essencial para otimizar seus ganhos como motorista de aplicativo.
+            Monitore receitas, despesas e quilometragem para garantir que cada corrida valha a pena.
+        </p>
+        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
+            Sua jornada para uma gestão financeira inteligente começa aqui!
+        </p>
+
         <p>Faça login para continuar</p>
-        <button id="google-login-btn" style="background-color: #4285F4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">
+        <button id="google-login-btn" style="background-color: #4285F4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-bottom: 30px;">
             Login com Google
         </button>
-    </div>
 
+        <a href="https://www.instagram.com/ligacoopriodejaneiro/" target="_blank" rel="noopener noreferrer">
+            <img src="lc.png" alt="Banner Ligacoop" style="width: 225px; height: 225px; border-radius: 8px; margin-bottom: 15px;">
+        </a>
+        
+        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
+            Conheça a <strong>Ligacoop</strong>: uma cooperativa de motoristas que busca ganhos dignos e decisões coletivas.
+            Diferente de outros aplicativos, como cooperativa, a Ligacoop não pode ser vendida sem a autorização da maioria dos cooperados, garantindo a segurança e o futuro do seu trabalho.
+            Clique no banner e junte-se a nós para fortalecer a categoria!
+        </p>
+
+
+
+        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 10px;">
+                Este aplicativo é <strong>gratuito</strong> e desenvolvido para ajudar a comunidade de motoristas.
+                Se você gostou e quer apoiar o projeto, considere fazer uma doação via Pix!
+            </p>
+            <img src="pix.jpeg" alt="QR Code Pix" style="width: 150px; height: 150px; border-radius: 8px; margin-bottom: 10px;">
+            <p style="font-size: 14px; color: var(--text-secondary);">Chave Pix: sairo.madureira@outlook.com</p>
+            <p style="font-size: 14px; color: var(--text-secondary); margin-top: 15px;">
+                Sugestões ou erros? Entre em contato via WhatsApp: 
+                <a href="https://wa.me/5521959313916" target="_blank" style="color: var(--accent-primary); text-decoration: none;">(21) 95931-3916</a>
+            </p>
+        </div>
+
+        </div>
+    </div>
     <div id="app-content" style="display: none;">
     <header id="main-header">
         <div id="header-title-container">
@@ -57,6 +93,10 @@
             </div>
         </div>
         
+        <button id="btn-home-manual" class="header-button" style="right: auto; left: 16px;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-help-circle"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+        </button>
+
         <button id="btn-settings" class="header-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 7h-9"></path>
@@ -85,6 +125,50 @@
         </button>
     </nav>
 
+    <div id="home-manual-modal" class="keypad-overlay" style="display: none;">
+        <div class="keypad-container">
+            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Manual da Página Principal</div>
+            <div class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 80vh;">
+                <style>
+                    .manual-content h2 { font-size: 22px; color: #64B5F6; margin-top: 20px; margin-bottom: 10px; }
+                    .manual-content p { margin-bottom: 15px; line-height: 1.6; color: #d2d2d7; }
+                    .manual-content ul { list-style-position: inside; padding-left: 10px; margin-bottom: 15px; }
+                    .manual-content li { margin-bottom: 8px; }
+                    .manual-content strong { color: #FFD700; font-weight: 600; }
+                </style>
+                
+                <section>
+                    <h2>Visão Geral</h2>
+                    <p>A aba <strong>Dia a Dia</strong> é o coração do aplicativo, onde você registra suas atividades diárias para que o sistema calcule seu desempenho. O objetivo é simples: preencher os campos ao longo do seu dia de trabalho.</p>
+                </section>
+
+                <section>
+                    <h2>Como Usar</h2>
+                    <ul>
+                        <li><strong>Data:</strong> No topo, você pode selecionar a data que deseja visualizar ou editar. Por padrão, é sempre o dia de hoje.</li>
+                        <li><strong>Saldo do Dia:</strong> Este card mostra um resumo rápido de suas receitas, despesas e o saldo líquido do dia selecionado.</li>
+                        <li><strong>Métricas Principais:</strong> Aqui você insere os dados essenciais:
+                            <ul>
+                                <li><strong>KM Inicial e Final:</strong> Registre a quilometragem do seu veículo no início e no fim do dia.</li>
+                                <li><strong>Hora Inicial e Final:</strong> Marque o horário em que começou e terminou de trabalhar.</li>
+                            </ul>
+                        </li>
+                        <li><strong>Receitas do Dia:</strong> Toque em cada campo (Uber, 99, etc.) para adicionar os valores brutos que você ganhou em cada plataforma.</li>
+                        <li><strong>Despesas Diárias:</strong> Registre todos os seus gastos do dia, como <strong>combustível</strong>, <strong>alimentação</strong> e <strong>pedágio</strong>.</li>
+                        <li><strong>Resumo da Semana:</strong> Veja um resumo rápido dos seus ganhos e gastos dos últimos 7 dias. Você pode tocar em um dia para editá-lo ou deslizar para o lado para limpar os dados daquele dia.</li>
+                    </ul>
+                </section>
+                
+                <section>
+                    <p>Manter esses dados atualizados diariamente é a chave para ter relatórios precisos e entender a verdadeira rentabilidade do seu trabalho.</p>
+                </section>
+            </div>
+            <div class="keypad-actions">
+                <button id="home-manual-close" class="btn-primary">Fechar</button>
+            </div>
+        </div>
+    </div>
+
     <template id="template-diario">
         <div class="page-container">
 
@@ -93,24 +177,23 @@
                     <span class="header-title-text">Saldo do Dia</span>
                 </div>
                 <div id="saldo-do-dia-content" class="collapsible-content">
-                    <div class="daily-summary-hero-content">
+                    <div id="btn-heroSaldoDia" class="daily-summary-hero-content">
                         <span class="summary-value info" id="hero-saldo-dia">R$ 0,00</span>
                         
                         <div class="hero-metrics">
                             <div class="hero-metric-item">
-                                <span class="label">Receita</span>
-                                <span class="value success" id="hero-receita-dia">R$ 0,00</span>
+                                <span class="summary-label">Receita</span>
+                                <span class="summary-value success" id="hero-receita-dia">R$ 0,00</span>
                             </div>
                             <div class="hero-metric-item">
-                                <span class="label">Despesa</span>
-                                <span class="value danger" id="hero-despesa-dia">R$ 0,00</span>
+                                <span class="summary-label">Despesa</span>
+                                <span class="summary-value danger" id="hero-despesa-dia">R$ 0,00</span>
                             </div>
                             <div class="hero-metric-item">
-                                <span class="label">KM</span>
-                                <span class="value metric-km" id="hero-km-dia">0 km</span>
+                                <span class="summary-label">KM Rodados</span>
+                                <span class="summary-value metric-km" id="hero-km-dia">0 km</span>
                             </div>
                         </div>
-                    </div>
                 </div>
             </div>
 
@@ -405,23 +488,30 @@
                 </div>
                 <div id="summary-card-content" class="collapsible-content">
                     <div class="daily-entry-grid">
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportReceitaBruta">
                             <span class="entry-label">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                                Receita Bruta
+                                Faturamento Total
                             </span>
                             <span class="entry-value success" id="report-receita-bruta">R$ 0,00</span>
                         </div>
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportDespesaTotal">
                             <span class="entry-label">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-down"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>
-                                Despesas Totais
+                                Custo Total (Variáveis + Fixas)
                             </span>
                             <span class="entry-value danger" id="report-despesa-total">R$ 0,00</span>
                         </div>
-                        <div class="entry-item main"> <span class="entry-label">
+                        <div class="entry-item" id="btn-reportGanhoBruto">
+                            <span class="entry-label">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                                Lucro Líquido
+                                Saldo após Custos Variáveis
+                            </span>
+                            <span class="entry-value success" id="report-ganho-bruto">R$ 0,00</span>
+                        </div>
+                        <div class="entry-item main" id="btn-reportLucroLiquido"> <span class="entry-label">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                Resultado Líquido (Lucro/Prejuízo)
                             </span>
                             <span class="entry-value info" id="report-lucro-liquido">R$ 0,00</span>
                         </div>
@@ -438,31 +528,43 @@
                 </div>
                 <div id="metricas-desempenho-content" class="collapsible-content">
                     <div class="daily-entry-grid">
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportTotalKm">
                             <span class="entry-label">Total KM Rodados</span>
                             <span class="entry-value metric-km" id="report-total-km">0 km</span>
                         </div>
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportCustoKm">
                             <span class="entry-label">Custo por KM</span>
                             <span class="entry-value danger" id="report-custo-km">R$ 0,00</span>
                         </div>
-                        <div class="entry-item">
-                            <span class="entry-label">Receita por KM</span>
+                        <div class="entry-item" id="btn-reportLucroKm">
+                            <span class="entry-label">Lucro por KM</span>
                             <span class="entry-value success" id="report-receita-km">R$ 0,00</span>
                         </div>
-                        <div class="entry-item">
-                            <span class="entry-label">Receita por KM (sem fixas)</span>
+                        <div class="entry-item" id="btn-reportReceitaKm">
+                            <span class="entry-label">Receita por KM</span>
                             <span class="entry-value success" id="report-receita-km-sem-fixas">R$ 0,00</span>
                         </div>
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportLucroHora">
                             <span class="entry-label">Lucro por Hora</span>
                             <span class="entry-value info" id="report-lucro-hora">R$ 0,00/h</span>
                         </div>
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-reportReceitaHora">
+                            <span class="entry-label">Receita por Hora</span>
+                            <span class="entry-value info" id="report-lucro-hora-bruto">R$ 0,00/h</span>
+                        </div>
+                        <div class="entry-item" id="btn-reportReceitaDiariaMedia">
+                            <span class="entry-label">Receita Diária Média</span>
+                            <span class="entry-value success" id="report-ganho-dia">R$ 0,00</span>
+                        </div>
+                        <div class="entry-item" id="btn-reportLucroDiarioMedio">
+                            <span class="entry-label">Lucro Diário Médio</span>
+                            <span class="entry-value info" id="report-ganho-dia-liquido">R$ 0,00</span>
+                        </div>
+                        <div class="entry-item" id="btn-reportTaxaCombustivel">
                             <span class="entry-label">Taxa de Combustível</span>
                             <span class="entry-value danger" id="report-taxa-combustivel">0%</span>
                         </div>
-                        <div class="entry-item">
+                        <div class="entry-item" id="btn-pontoEquilibrio">
                             <span class="entry-label">Ponto de Equilíbrio</span>
                             <span class="entry-value metric-meta" id="report-ponto-equilibrio">0 dias</span>
                         </div>
@@ -574,7 +676,10 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
                     Restaurar Backup
                 </button>
-                <button id="btn-export-csv" class="btn-secondary">Exportar CSV</button>
+                <button id="btn-export-csv" class="btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                    Exportar CSV
+                </button>
                 <button id="btn-logout" class="btn-secondary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
                     Sair
@@ -593,240 +698,331 @@
             <div class="card-header">Manual de Uso e Cálculos</div>
             <div class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 80vh;">
                 <style>
-                    .manual-content h2, .manual-content h3 {
-                        color: #0056b3;
-                        margin-top: 20px;
+                    .manual-content {
+                        color: #f5f5f7;
+                        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                    }
+                    .manual-content h2 {
+                        font-size: 24px;
+                        color: #64B5F6; /* Light Blue */
+                        margin-top: 25px;
                         margin-bottom: 10px;
+                        border-bottom: 1px solid #424245;
+                        padding-bottom: 8px;
+                    }
+                    .manual-content h3 {
+                        font-size: 18px;
+                        color: #B0B0B0; /* Lighter Gray */
                     }
                     .manual-content ul {
-                        list-style-type: disc;
-                        margin-left: 20px;
+                        list-style-type: none;
+                        padding-left: 0;
                         margin-bottom: 10px;
                     }
                     .manual-content ul li a {
                         text-decoration: none;
-                        color: #007bff;
+                        color: #0A84FF;
+                        font-weight: 500;
                     }
                     .manual-content p {
-                        margin-bottom: 10px;
+                        margin-bottom: 15px;
+                        line-height: 1.6;
+                        color: #d2d2d7;
                     }
                     .manual-content code {
-                        background-color: #e9e9e9;
-                        color: #333; /* Adicionado para garantir visibilidade */
-                        padding: 2px 4px;
-                        border-radius: 4px;
-                        font-family: 'Courier New', Courier, monospace;
+                        background-color: #2c2c2e;
+                        color: #f5f5f7;
+                        padding: 4px 8px;
+                        border-radius: 8px;
+                        font-family: 'SF Mono', 'Courier New', Courier, monospace;
+                        font-size: 14px;
                     }
-                    .manual-content code.metric-km { color: var(--accent-orange); }
-                    .manual-content code.metric-time { color: var(--accent-indigo); }
-                    .manual-content code.success { color: var(--accent-green); }
-                    .manual-content code.danger { color: var(--accent-red); }
-                    .manual-content code.info { color: var(--accent-blue); }
-                    .manual-content code.metric-meta { color: var(--accent-teal); }
+                    .manual-content .formula {
+                        background-color: #1c1c1e;
+                        padding: 15px;
+                        border-radius: 12px;
+                        margin: 15px 0;
+                        border: 1px solid #81C784; /* Light Green */
+                    }
+                    .manual-content .formula code {
+                        background: none;
+                        padding: 0;
+                    }
+                    .manual-content strong {
+                        color: #FFD700; /* Yellow */
+                        font-weight: 600;
+                    }
+                    .manual-content .code-block {
+                        display: block;
+                        white-space: pre-wrap;
+                        word-wrap: break-word;
+                        color: #4FC3F7; /* Light Blue */
+                    }
                     .manual-content section {
                         margin-bottom: 20px;
                         padding-bottom: 15px;
-                        border-bottom: 1px solid #eee;
+                        border-bottom: 1px solid #3a3a3c;
                     }
                     .manual-content section:last-of-type {
                         border-bottom: none;
+                    }
+                    .manual-content nav ul li {
+                        margin-bottom: 8px;
+                    }
+                    .manual-content .objetivo-p {
+                        background-color: rgba(129, 199, 132, 0.1);
+                        padding: 10px;
+                        border-radius: 8px;
+                        border-left: 4px solid #81C784;
+                    }
+                    .manual-content .objetivo-p strong {
+                        color: #81C784; /* Light Green */
                     }
                 </style>
 
                 <nav>
                     <h2>Índice</h2>
                     <ul>
-                        <li><a href="#parte-simples">1. Guia de Uso Simples</a>
-                            <ul>
-                                <li><a href="#campo-km-inicial">1.1. KM Inicial</a></li>
-                                <li><a href="#campo-km-final">1.2. KM Final</a></li>
-                                <li><a href="#campo-hora-inicial">1.3. Hora Inicial</a></li>
-                                <li><a href="#campo-hora-final">1.4. Hora Final</a></li>
-                                <li><a href="#campo-meta-diaria">1.5. Meta Diária</a></li>
-                                <li><a href="#campo-km-estimado-meta">1.6. KM Estimado p/ Meta</a></li>
-                                <li><a href="#campo-ganhos-uber">1.7. Ganhos Uber</a></li>
-                                <li><a href="#campo-ganhos-99">1.8. Ganhos 99</a></li>
-                                <li><a href="#campo-ganhos-indriver">1.9. Ganhos Indriver</a></li>
-                                <li><a href="#campo-ganhos-ligacoop">1.10. Ganhos Ligacoop</a></li>
-                                <li><a href="#campo-ganhos-outros">1.11. Outros Ganhos</a></li>
-                                <li><a href="#campo-gasolina">1.12. Gasolina</a></li>
-                                <li><a href="#campo-gnv">1.13. GNV</a></li>
-                                <li><a href="#campo-eletroposto">1.14. Eletroposto</a></li>
-                                <li><a href="#campo-alimentacao">1.15. Alimentação</a></li>
-                                <li><a href="#campo-pedagio">1.16. Pedágio</a></li>
-                                <li><a href="#campo-manutencao">1.17. Manutenção</a></li>
-                                <li><a href="#secao-resumo-semana">1.18. Resumo da Semana</a></li>
-                                <li><a href="#secao-despesas-fixas">1.19. Despesas Fixas (Aba Despesas)</a></li>
-                                <li><a href="#secao-relatorios">1.20. Relatórios (Aba Relatórios)</a></li>
-                                <li><a href="#secao-configuracoes">1.21. Configurações do Aplicativo</a></li>
-                            </ul>
-                        </li>
-                        <li><a href="#parte-robusta">2. Detalhamento dos Cálculos</a>
-                            <ul>
-                                <li><a href="#calculo-km-rodados">2.1. KM Rodados</a></li>
-                                <li><a href="#calculo-horas-trabalhadas">2.2. Horas Trabalhadas</a></li>
-                                <li><a href="#calculo-total-ganhos">2.3. Total de Ganhos Diários</a></li>
-                                <li><a href="#calculo-total-despesas">2.4. Total de Despesas Diárias</a></li>
-                                <li><a href="#calculo-saldo-diario">2.5. Saldo Diário</a></li>
-                                <li><a href="#calculo-meta-diaria">2.6. Meta Diária</a></li>
-                                <li><a href="#calculo-custo-km">2.7. Custo por KM</a></li>
-                                <li><a href="#calculo-receita-km">2.8. Receita por KM</a></li>
-                                <li><a href="#calculo-lucro-hora">2.9. Lucro por Hora</a></li>
-                                <li><a href="#calculo-taxa-combustivel">2.10. Taxa de Combustível</a></li>
-                                <li><a href="#calculo-ponto-equilibrio">2.11. Ponto de Equilíbrio (Despesas Fixas)</a></li>
-                            </ul>
-                        </li>
+                        <li><a href="#guia-rapido">1. Guia Rápido</a></li>
+                        <li><a href="#detalhe-calculos">2. Detalhamento dos Cálculos</a></li>
+                        <li><a href="#campos-dia-a-dia">3. Campos da Aba "Dia a Dia"</a></li>
+                        <li><a href="#campos-configuracoes">4. Campos do Menu de Opções (Configurações)</a></li>
+                        <li><a href="#campos-despesas">5. Campos da Aba "Despesas"</a></li>
                     </ul>
                 </nav>
 
-                <section id="parte-simples">
-                    <h2>1. Guia de Uso Simples</h2>
-                    <p>Esta seção explica como utilizar a página principal (Dia a Dia) e o propósito de cada campo de forma clara e direta.</p>
+                <section id="guia-rapido">
+                    <h2>1. Guia Rápido</h2>
+                    <p>Esta seção explica o propósito de cada campo nas telas de <strong>Dia a Dia</strong> e <strong>Relatórios</strong>.</p>
 
-                    <h3 id="campo-km-inicial">1.1. KM Inicial</h3>
-                    <p><strong>O que é:</strong> Quilometragem registrada no odômetro do veículo no início do seu dia de trabalho.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor da quilometragem inicial usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-km-final">1.2. KM Final</h3>
-                    <p><strong>O que é:</strong> Quilometragem registrada no odômetro do veículo no final do seu dia de trabalho.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor da quilometragem final usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-hora-inicial">1.3. Hora Inicial</h3>
-                    <p><strong>O que é:</strong> Horário em que você começou a trabalhar no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira a hora inicial usando o teclado de horas. Confirme para salvar.</p>
-
-                    <h3 id="campo-hora-final">1.4. Hora Final</h3>
-                    <p><strong>O que é:</strong> Horário em que você encerrou o trabalho no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira a hora final usando o teclado de horas. Confirme para salvar.</p>
-
-                    <h3 id="campo-meta-diaria">1.5. Meta Diária</h3>
-                    <p><strong>O que é:</strong> Valor de faturamento que você almeja alcançar no dia. É calculada automaticamente com base na sua Meta de Ganhos e Dias Trabalhados nas Configurações.</p>
-                    <p><strong>Como usar:</strong> Este campo é apenas para visualização. Para alterar a meta, ajuste as "Configurações".</p>
-
-                    <h3 id="campo-km-estimado-meta">1.6. KM Estimado p/ Meta</h3>
-                    <p><strong>O que é:</strong> Uma estimativa de quantos quilômetros você precisará dirigir para atingir sua Meta Diária. Leva em consideração a alimentação fixa diária (R$ 25,00), o consumo do seu veículo, o preço do combustível e o valor mínimo por KM que você aceita.</p>
-                    <p><strong>Como usar:</strong> Este campo é apenas para visualização. Ele serve como um guia para o seu dia de trabalho.</p>
-
-                    <h3 id="campo-ganhos-uber">1.6. Ganhos Uber</h3>
-                    <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma Uber no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na Uber usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-ganhos-99">1.7. Ganhos 99</h3>
-                    <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma 99 no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na 99 usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-ganhos-indriver">1.8. Ganhos Indriver</h3>
-                    <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma Indriver no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na Indriver usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-ganhos-ligacoop">1.9. Ganhos Ligacoop</h3>
-                    <p><strong>O que é:</strong> Total de ganhos brutos obtidos através da plataforma Ligacoop no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total dos seus ganhos na Ligacoop usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-ganhos-outros">1.10. Outros Ganhos</h3>
-                    <p><strong>O que é:</strong> Total de outros ganhos brutos não categorizados pelas plataformas acima (ex: corridas particulares, gorjetas).</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor total de outros ganhos usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-gasolina">1.11. Gasolina</h3>
-                    <p><strong>O que é:</strong> Valor gasto com abastecimento de gasolina no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-gnv">1.12. GNV</h3>
-                    <p><strong>O que é:</strong> Valor gasto com abastecimento de GNV no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-eletroposto">1.13. Eletroposto</h3>
-                    <p><strong>O que é:</strong> Valor gasto com recarga em eletropostos no dia (para veículos elétricos/híbridos).</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-alimentacao">1.14. Alimentação</h3>
-                    <p><strong>O que é:</strong> Valor gasto com alimentação durante o período de trabalho no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-pedagio">1.15. Pedágio</h3>
-                    <p><strong>O que é:</strong> Valor gasto com pedágios no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="campo-manutencao">1.16. Manutenção</h3>
-                    <p><strong>O que é:</strong> Valor gasto com pequenas manutenções ou imprevistos no veículo no dia.</p>
-                    <p><strong>Como usar:</strong> Clique no campo e insira o valor gasto usando o teclado numérico. Confirme para salvar.</p>
-
-                    <h3 id="secao-resumo-semana">1.17. Resumo da Semana</h3>
-                    <p><strong>O que é:</strong> Exibe um resumo consolidado de suas receitas e despesas ao longo da semana atual, ajudando a acompanhar seu desempenho semanal.</p>
-                    <p><strong>Como usar:</strong> Apenas para visualização. Os dados são atualizados automaticamente conforme você registra seus lançamentos diários.</p>
-
-<h3 id="secao-despesas-fixas">1.18. Despesas Fixas (Aba Despesas)</h3>
-                    <p><strong>O que é:</strong> Nesta aba, você pode cadastrar despesas que se repetem (recorrentes), são únicas ou parceladas, como aluguel do carro, IPVA, seguro, etc.</p>
-                    <p><strong>Como usar:</strong> Navegue até a aba "Despesas" na barra inferior. Preencha os campos de descrição, tipo (Única, Recorrente, Parcelada), valor e data. Clique em "Salvar Despesa".</p>
-
-                    <h3 id="secao-relatorios">1.19. Relatórios (Aba Relatórios)</h3>
-                    <p><strong>O que é:</strong> Oferece uma visão detalhada do seu desempenho financeiro em um período selecionado, com métricas e gráficos.</p>
-                    <p><strong>Como usar:</strong> Navegue até a aba "Relatórios". Por padrão, as datas "Data Inicial" e "Data Final" virão pré-selecionadas para o primeiro e último dia do mês atual, respectivamente. Você pode ajustar essas datas conforme desejar. O aplicativo calculará e exibirá automaticamente o resumo do período, métricas de desempenho e gráficos.</p>
-
-                    <h3 id="secao-configuracoes">1.20. Configurações do Aplicativo</h3>
-                    <p><strong>O que é:</strong> Permite personalizar parâmetros que afetam os cálculos e metas do aplicativo.</p>
-                    <p><strong>Como usar:</strong> Clique no ícone de engrenagem no canto superior direito da tela inicial para abrir o modal de configurações. Ajuste os valores dos campos e clique em "Salvar" para aplicar as mudanças.</p>
+                    <h3>Resumo do Período (Aba Relatórios)</h3>
                     <ul>
-                        <li><strong>Meta de Ganhos (R$):</strong> Seu objetivo de ganhos líquidos mensais.</li>
-                        <li><strong>Dias Trabalhados no Mês:</strong> Quantos dias você planeja trabalhar no mês.</li>
-                        <li><strong>Valor Mínimo por KM (R$):</strong> O valor mínimo por quilômetro que você considera aceitável para realizar uma corrida. Este é um valor de referência para o cálculo da sua meta diária e outras métricas.</li>
-                        <li><strong>Consumo (KM/L ou KM/m³):</strong> A eficiência do seu veículo (quantos quilômetros ele faz por litro de combustível ou por metro cúbico de GNV).</li>
-                        <li><strong>Preço do Combustível (R$):</strong> O custo médio do combustível que você utiliza.</li>
+                        <li><strong>Faturamento Total:</strong> Soma de todos os ganhos brutos no período selecionado.</li>
+<p class="objetivo-p"><strong>Objetivo:</strong> Ter uma visão clara do total de dinheiro que entrou antes de qualquer desconto. Isso ajuda a entender o volume de trabalho e o potencial de ganho.</p>
+                        <li><strong>Custo Total (Variáveis + Fixas):</strong> Soma de todas as despesas, incluindo as diárias (combustível, etc.) e as fixas (aluguel, seguro, etc.).</li>
+                        <p class="objetivo-p"><strong>Objetivo:
+                        <li><strong>Saldo após Custos Variáveis:</strong> O que sobra do faturamento após subtrair apenas os custos variáveis (diários).</li>
+                        <p class="objetivo-p"><strong>Objetivo:</strong> Mostrar o dinheiro que você gera para pagar suas contas fixas (como aluguel do carro e seguro) e o que sobra é o seu lucro. Ajuda a ver se as corridas do dia a dia estão sendo rentáveis.</p>
+                        <li><strong>Resultado Líquido (Lucro/Prejuízo):</strong> O resultado final, mostrando seu lucro ou prejuízo após todos os custos.</li>
+                        <p><strong>Objetivo:</strong> Este é o número mais importante para a sua saúde financeira. Ele diz, no final das contas, quanto dinheiro você realmente ganhou ou perdeu no período.</p>
+                    </ul>
+
+                    <h3>Métricas de Desempenho (Aba Relatórios)</h3>
+                    <ul>
+                        <li><strong>Total KM Rodados:</strong> A distância total percorrida no período selecionado.</li>
+                        <p><strong>Objetivo:</strong> Ter uma visão geral do quanto você dirigiu. Este valor é a base para calcular a maioria das outras métricas de desempenho por quilômetro.</p>
+                        <li><strong>Custo por KM:</strong> O custo total (fixo + variável) para cada quilômetro rodado.</li>
+                        <p><strong>Objetivo:</strong> Saber exatamente quanto cada quilômetro rodado custa para você. Essa métrica é essencial para avaliar se o valor pago pelas corridas cobre seus custos e gera lucro.</p>
+                        <li><strong>Lucro por KM:</strong> Quanto você lucrou, de fato, por cada quilômetro rodado.</li>
+                        <p><strong>Objetivo:</strong> Entender a rentabilidade real de cada quilômetro que você dirige. Com esse número, você pode decidir se uma corrida vale a pena ou se está pagando para trabalhar.</p>
+                        <li><strong>Receita por KM:</strong> Quanto você faturou (bruto) por cada quilômetro rodado.</li>
+                        <p><strong>Objetivo:</strong> Medir o quanto cada quilômetro rodado gera de receita bruta. É útil para comparar o desempenho entre diferentes dias, semanas ou aplicativos.</p>
+                        <li><strong>Lucro por Hora:</strong> Seu ganho líquido por hora trabalhada.</li>
+                        <p><strong>Objetivo:</strong> Saber quanto você realmente ganha por hora de trabalho. Ajuda a valorizar seu tempo e a decidir se as horas dedicadas estão sendo bem recompensadas.</p>
+                        <li><strong>Receita por Hora:</strong> Seu faturamento bruto por hora trabalhada.</li>
+                        <p><strong>Objetivo:</strong> Indicar o seu faturamento por hora, sem descontar os custos. É um bom indicador para saber quais horários ou dias da semana são mais lucrativos.</p>
+                        <li><strong>Receita Diária Média:</strong> Média do seu faturamento bruto por dia trabalhado.</li>
+                        <p><strong>Objetivo:</strong> Ter uma estimativa de quanto você fatura por dia. Ajuda a criar metas realistas e a prever seus ganhos futuros.</p>
+                        <li><strong>Lucro Diário Médio:</strong> Média do seu lucro líquido por dia trabalhado.</li>
+                        <p><strong>Objetivo:</strong> Saber, em média, quanto dinheiro limpo você leva para casa por dia. É fundamental para o seu planejamento financeiro pessoal.</p>
+                        <li><strong>Taxa de Combustível:</strong> A porcentagem do seu faturamento que foi gasta com combustível.</li>
+                        <p><strong>Objetivo:</strong> Monitorar o peso do combustível nos seus ganhos. Se essa taxa estiver muito alta, pode ser um sinal de que o preço do combustível subiu ou que seu veículo está com um consumo elevado.</p>
+                        <li><strong>Ponto de Equilíbrio:</strong> Número de dias de trabalho necessários para cobrir todas as despesas fixas do período.</li>
+                        <p><strong>Objetivo:</strong> Mostrar quantos dias você precisa trabalhar no mês apenas para pagar suas contas fixas. Depois disso, todo o lucro é seu. Isso ajuda a organizar sua escala de trabalho.</p>
                     </ul>
                 </section>
 
-                <section id="parte-robusta">
+                <section id="detalhe-calculos">
                     <h2>2. Detalhamento dos Cálculos</h2>
-                    <p>Esta seção fornece uma explicação aprofundada de como cada campo calculado chega ao seu resultado, incluindo as fórmulas utilizadas.</p>
+                    <p>Esta seção detalha as fórmulas usadas para obter cada métrica na aba <strong>Relatórios</strong>.</p>
 
-                    <h3 id="calculo-km-rodados">2.1. KM Rodados</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A distância total percorrida no dia é a diferença between a quilometragem final e a inicial.</p>
-                    <p><strong>Fórmula:</strong> <code><span class="metric-km">KM Rodados</span> = <span class="metric-km">KM Final</span> - <span class="metric-km">KM Inicial</span></code></p>
-                    <p><strong>Exemplo Prático:</strong> Se KM Inicial = 10000 e KM Final = 10150, então KM Rodados = 10150 - 10000 = 150 KM.</p>
+                    <div class="formula">
+                        <h3>Custo por KM</h3>
+                        <code class="code-block">Custo Total / Total KM Rodados</code>
+                        <p>Calcula o custo total (variáveis + fixas) por cada quilômetro rodado.</p>
+                        <p><strong>Objetivo:</strong> Fornecer um valor exato de quanto custa para você rodar cada quilômetro. É uma métrica crucial para a tomada de decisões financeiras.</p>
+                    </div>
 
-                    <h3 id="calculo-horas-trabalhadas">2.2. Horas Trabalhadas</h3>
-                    <p><strong>Descrição do Cálculo:</strong> O tempo total trabalhado é a diferença between a hora final e a hora inicial.</p>
-                    <p><strong>Fórmula:</strong> <code><span class="metric-time">Horas Trabalhadas</span> = <span class="metric-time">Hora Final</span> - <span class="metric-time">Hora Inicial</span></code></p>
-                    <p><strong>Exemplo Prático:</strong> Se Hora Inicial = 08:00 e Hora Final = 17:00, então Horas Trabalhadas = 9 horas.</p>
+                    <div class="formula">
+                        <h3>Lucro por KM</h3>
+                        <code class="code-block">(Faturamento Total - Custo Total) / Total KM Rodados</code>
+                        <p>Mostra o lucro real por quilômetro, considerando todos os custos.</p>
+                        <p><strong>Objetivo:</strong> Avaliar a rentabilidade líquida de cada quilômetro rodado. Com essa informação, você pode, por exemplo, evitar corridas longas que pagam pouco e não cobrem seus custos.</p>
+                    </div>
 
-                    <h3 id="calculo-total-ganhos">2.3. Total de Ganhos Diários</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A soma de todos os ganhos brutos registrados nas diferentes plataformas e outros ganhos.</p>
-                    <p><strong>Fórmula:</strong> <code><span class="success">Total Ganhos</span> = <span class="success">Ganhos Uber</span> + <span class="success">Ganhos 99</span> + <span class="success">Ganhos Indriver</span> + <span class="success">Ganhos Ligacoop</span> + <span class="success">Outros Ganhos</span></code></p>
+                    <div class="formula">
+                        <h3>Receita por KM</h3>
+                        <code class="code-block">(Faturamento Total - Custos Variáveis) / Total KM Rodados</code>
+                        <p>Mostra o faturamento por quilômetro, desconsiderando os custos fixos.</p>
+                        <p><strong>Objetivo:</strong> Medir a eficiência do faturamento por quilômetro. É útil para comparar o desempenho entre diferentes aplicativos e entender qual paga melhor por km rodado.</p>
+                    </div>
 
-                    <h3 id="calculo-total-despesas">2.4. Total de Despesas Diárias</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A soma de todas as despesas registradas para o dia.</p>
-                    <p><strong>Fórmula:</strong> <code><span class="danger">Total Despesas</span> = <span class="danger">Gasolina</span> + <span class="danger">GNV</span> + <span class="danger">Eletroposto</span> + <span class="danger">Alimentação</span> + <span class="danger">Pedágio</span> + <span class="danger">Manutenção</span></code></p>
+                    <div class="formula">
+                        <h3>Lucro por Hora</h3>
+                        <code class="code-block">(Faturamento Total - Custo Total) / Total de Horas Trabalhadas</code>
+                        <p>O valor líquido que você ganhou por cada hora de trabalho.</p>
+                        <p><strong>Objetivo:</strong> Analisar a rentabilidade do seu tempo. Se o seu lucro por hora for muito baixo, talvez seja a hora de repensar suas estratégias, horários ou locais de trabalho.</p>
+                    </div>
 
-                    <h3 id="calculo-saldo-diario">2.5. Saldo Diário</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A diferença between o total de ganhos e o total de despesas do dia.</p>
-                    <p><strong>Fórmula:</strong> <code class="info"><span class="info">Saldo Diário</span> = <span class="success">Total Ganhos</span> - <span class="danger">Total Despesas</span></code></p>
+                    <div class="formula">
+                        <h3>Receita por Hora</h3>
+                        <code class="code-block">(Faturamento Total - Custos Variáveis) / Total de Horas Trabalhadas</code>
+                        <p>O faturamento bruto por hora, sem descontar custos fixos.</p>
+                        <p><strong>Objetivo:</strong> Indicar o faturamento bruto gerado por hora. Ajuda a identificar os horários de pico e a focar seus esforços nos momentos de maior demanda.</p>
+                    </div>
 
-                    <h3 id="calculo-meta-diaria">2.6. Meta Diária</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A meta de ganhos diários é calculada dividindo a "Meta de Ganhos" mensal pelo número de "Dias Trabalhados no Mês" definidos nas configurações.</p>
-                    <p><strong>Fórmula:</strong> <code><span class="metric-meta">Meta Diária</span> = <span class="metric-meta">Meta de Ganhos (Config)</span> / <span>Dias Trabalhados no Mês (Config)</span></code></p>
+                    <div class="formula">
+                        <h3>Receita Diária Média</h3>
+                        <code class="code-block">Faturamento Total / Dias Trabalhados</code>
+                        <p>A média de faturamento que você teve nos dias em que trabalhou.</p>
+                        <p><strong>Objetivo:</strong> Fornecer uma base para o seu planejamento financeiro, permitindo que você preveja seus ganhos mensais com mais segurança.</p>
+                    </div>
 
-                    <h3 id="calculo-custo-km">2.7. Custo por KM</h3>
-                    <p><strong>Descrição do Cálculo:</strong> O custo médio por quilômetro rodado, considerando *todas as despesas* (variáveis e fixas) que foram pagas ou tiveram vencimento de alguma prestação no período calculado, dividido pela quilometragem total percorrida no mesmo período.</p>
-                    <p><strong>Fórmula:</strong> <code class="danger"><span class="danger">Custo por KM</span> = (<span class="danger">Total de Despesas no Período</span> / <span class="metric-km">KM Rodados no Período</span>)</code></p>
-                    <p><strong>Nota:</strong> O "Total de Despesas no Período" inclui todas as despesas diárias (combustível, alimentação, pedágio, manutenção) e as despesas fixas aplicáveis (pagas ou com parcelas vencidas) dentro do intervalo de datas.</p>
+                    <div class="formula">
+                        <h3>Lucro Diário Médio</h3>
+                        <code class="code-block">Resultado Líquido / Dias Trabalhados</code>
+                        <p>A média de lucro líquido que você teve nos dias em que trabalhou.</p>
+                        <p><strong>Objetivo:</strong> Entender quanto, em média, você está realmente ganhando por dia. É um indicador chave para saber se o seu trabalho está sendo financeiramente sustentável.</p>
+                    </div>
 
-                    <h3 id="calculo-receita-km">2.8. Receita por KM</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A receita líquida média gerada por quilômetro rodado, considerando o total de ganhos menos o total de despesas no período.</p>
-                    <p><strong>Fórmula:</strong> <code class="success"><span class="success">Receita por KM</span> = (<span class="success">Total Ganhos</span> - <span class="danger">Total Despesas</span>) / <span class="metric-km">KM Rodados</span></code></p>
-                    <p><strong>Nota:</strong> Este cálculo representa o lucro por quilômetro rodado.</p>
+                    <div class="formula">
+                        <h3>Taxa de Combustível</h3>
+                        <code class="code-block">(Total Gasto com Combustível / Faturamento Total) * 100</code>
+                        <p>Calcula qual porcentagem do seu faturamento foi destinada a cobrir os custos com combustível.</p>
+                        <p><strong>Objetivo:</strong> Ajudar a visualizar o impacto do custo do combustível sobre seus ganhos. Uma taxa alta pode indicar a necessidade de otimizar rotas ou considerar veículos mais eficientes.</p>
+                    </div>
 
-                    <h3 id="calculo-lucro-hora">2.9. Lucro por Hora</h3>
-                    <p><strong>Descrição do Cálculo:</strong> O lucro líquido gerado por hora trabalhada.</p>
-                    <p><strong>Fórmula:</strong> <code class="success"><span class="success">Lucro por Hora</span> = <span class="info">Saldo Diário</span> / <span class="metric-time">Horas Trabalhadas</span></code></p>
+                    <div class="formula">
+                        <h3>Ponto de Equilíbrio</h3>
+                        <code class="code-block">Despesas Fixas Totais do Período / Lucro Líquido Diário Médio</code>
+                        <p>Indica quantos dias de trabalho são necessários para que o lucro líquido médio diário cubra todas as despesas fixas do período selecionado. Um valor menor é geralmente mais desejável.</p>
+                        <p><strong>Objetivo:</strong> Saber a partir de que dia do mês você começa a ter lucro de verdade. Isso pode motivá-lo e ajudar a organizar suas finanças, sabendo que o dinheiro ganho após essa data é seu.</p>
+                    </div>
+                </section>
 
-                    <h3 id="calculo-taxa-combustivel">2.10. Taxa de Combustível</h3>
-                    <p><strong>Descrição do Cálculo:</strong> A porcentagem das despesas totais que é representada pelos gastos com combustível.</p>
-                    <p><strong>Fórmula:</strong> <code class="danger"><span class="danger">Taxa de Combustível</span> = (<span class="danger">Despesas de Combustível</span> / <span class="danger">Total Despesas</span>) * 100</code></p>
+                <section id="campos-dia-a-dia">
+                    <h2>3. Campos da Aba "Dia a Dia"</h2>
+                    <p>Esta seção descreve os campos de entrada e exibição na aba "Dia a Dia".</p>
 
-                    <h3 id="calculo-ponto-equilibrio">2.11. Ponto de Equilíbrio (Despesas Fixas)</h3>
-                    <p><strong>Descrição do Cálculo:</strong> O número de dias de trabalho necessários para cobrir as despesas fixas mensais, com base no saldo diário médio.</p>
-                    <p><strong>Fórmula:</strong> <code class="metric-meta"><span class="metric-meta">Ponto de Equilíbrio</span> = <span class="danger">Total Despesas Fixas Mensais</span> / <span class="info">Saldo Diário Médio</span></code></p>
-                    <p><strong>Nota:</strong> O "Saldo Diário Médio" é calculado a partir dos seus lançamentos diários.</p>
+                    <h3>Saldo do Dia</h3>
+                    <p>Representa a diferença entre o total de receitas e o total de despesas variáveis do dia.</p>
+                    <p><strong>Objetivo:</strong> Ter um resumo rápido do seu resultado no dia. Assim, você sabe se o dia foi positivo e quanto sobrou para pagar as contas fixas e gerar lucro.</p>
+                    <div class="formula">
+                        <code class="code-block">Total de Ganhos - Total de Despesas Variáveis</code>
+                    </div>
+
+                    <h3>Receita do Dia</h3>
+                    <p>É a soma de todos os ganhos brutos registrados para o dia atual.</p>
+                    <p><strong>Objetivo:</strong> Acompanhar em tempo real o quanto você já faturou no dia, ajudando a saber se você está perto de bater sua meta.</p>
+
+                    <h3>Despesa do Dia</h3>
+                    <p>É a soma de todas as despesas variáveis (combustível, alimentação, pedágio, etc.) registradas para o dia atual.</p>
+                    <p><strong>Objetivo:</strong> Manter o controle dos seus gastos diários para não ter surpresas no final do mês e garantir que suas despesas não saiam do controle.</p>
+
+                    <h3>KM Rodados no Dia</h3>
+                    <p>Representa a distância total percorrida no dia, calculada como a diferença entre o KM Final e o KM Inicial.</p>
+                    <p><strong>Objetivo:</strong> Registrar a quilometragem é fundamental para calcular métricas importantes como o custo por km e o lucro por km, ajudando a entender a eficiência do seu trabalho.</p>
+                    <div class="formula">
+                        <code class="code-block">KM Final - KM Inicial</code>
+                    </div>
+
+                    <h3>KM Inicial</h3>
+                    <p>Quilometragem registrada no início do seu dia de trabalho.</p>
+                    <p><strong>Objetivo:</strong> Marcar o ponto de partida para o cálculo preciso de quantos quilômetros você rodou no dia. É importante para a confiabilidade dos seus relatórios.</p>
+
+                    <h3>KM Final</h3>
+                    <p>Quilometragem registrada no final do seu dia de trabalho.</p>
+                    <p><strong>Objetivo:</strong> Marcar o ponto final para o cálculo dos quilômetros rodados. Sem ele, o aplicativo não consegue calcular suas métricas de desempenho baseadas em distância.</p>
+
+                    <h3>Hora Inicial</h3>
+                    <p>Horário de início do seu dia de trabalho.</p>
+                    <p><strong>Objetivo:</strong> Registrar o início da sua jornada para que o aplicativo calcule o total de horas trabalhadas, permitindo análises como o ganho por hora.</p>
+
+                    <h3>Hora Final</h3>
+                    <p>Horário de término do seu dia de trabalho.</p>
+                    <p><strong>Objetivo:</strong> Registrar o fim da sua jornada para calcular o tempo total de trabalho e, a partir daí, sua rentabilidade por hora.</p>
+
+                    <h3>Meta Diária</h3>
+                    <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
+                    <p><strong>Objetivo:</strong> Dar a você um alvo claro de faturamento para cada dia de trabalho. Saber quanto você precisa ganhar ajuda a manter o foco e a motivação para alcançar seu objetivo de lucro mensal.</p>
+                    <div class="formula">
+                        <code class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
+                    </div>
+
+                    <h3>KM Estimado para Meta</h3>
+                    <p>O KM Estimado para Meta indica quantos quilômetros você precisa rodar no dia para atingir sua Meta de Ganhos Líquidos diária, considerando suas despesas fixas diárias, uma despesa fixa de alimentação e o lucro líquido por KM.</p>
+                    <p><strong>Objetivo:</strong> Permitir que o motorista se programe e saiba que, para bater a meta daquele dia, ele vai ter que andar aproximadamente essa quantidade de quilômetros. Isso ajuda a planejar o dia e a ter uma ideia do esforço necessário.</p>
+                    <div class="formula">
+                        <code class="code-block">(Meta Líquida Diária + Despesa Fixa Alimentação + Despesas Fixas Diárias) / Lucro Líquido por KM</code>
+                    </div>
+
+                    <h3>Ganhos (Uber, Taxi, 99, Indriver, Ligacoop, Outros)</h3>
+                    <p>Campos para registrar os valores brutos recebidos de cada plataforma ou outras fontes de ganho no dia.</p>
+                    <p><strong>Objetivo:</strong> Detalhar de onde vem seu dinheiro. Isso permite que você analise qual aplicativo ou fonte de renda é mais vantajosa e onde vale a pena concentrar seus esforços.</p>
+
+                    <h3>Despesas (Gasolina, GNV, Eletroposto, Alimentação, Pedágio, Manutenção)</h3>
+                    <p>Campos para registrar os valores gastos com cada tipo de despesa variável no dia.</p>
+                    <p><strong>Objetivo:</strong> Entender para onde seu dinheiro está indo. Categorizar as despesas ajuda a identificar onde é possível economizar e a ter um controle financeiro mais preciso.</p>
+                </section>
+
+                <section id="campos-configuracoes">
+                    <h2>4. Campos do Menu de Opções (Configurações)</h2>
+                    <p>Esta seção descreve os campos configuráveis que afetam os cálculos do aplicativo.</p>
+
+                    <h3>Meta de Ganhos (Líquido)</h3>
+                    <p>Sua meta de lucro líquido mensal. Usada para calcular a Meta Diária e o KM Estimado para Meta.</p>
+                    <p><strong>Objetivo:</strong> Definir um objetivo financeiro claro para o seu trabalho. Ter uma meta de lucro ajuda a manter a disciplina e a medir seu sucesso no final do mês.</p>
+
+                    <h3>Dias Trabalhados no Mês</h3>
+                    <p>O número de dias que você planeja trabalhar no mês. Usado para ratear a meta mensal e as despesas fixas diárias.</p>
+                    <p><strong>Objetivo:</strong> Personalizar os cálculos do aplicativo de acordo com a sua rotina. Isso garante que as metas diárias e as despesas sejam calculadas de forma realista, com base no seu tempo de trabalho.</p>
+
+                    <h3>Valor Mínimo por KM</h3>
+                    <p>O valor mínimo que você considera aceitável ganhar por quilômetro rodado. Usado em cálculos de rentabilidade.</p>
+                    <p><strong>Objetivo:</strong> Estabelecer um padrão de qualidade para as suas corridas. Com esse valor, você pode rapidamente avaliar se uma viagem é vantajosa ou se é melhor recusá-la, garantindo que você não perca dinheiro.</p>
+
+                    <h3>Consumo (KM/L ou KM/m³)</h3>
+                    <p>O consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico de GNV). Essencial para calcular o custo de combustível por KM.</p>
+                    <p><strong>Objetivo:</strong> Calcular com precisão um dos seus maiores custos: o combustível. Informar o consumo correto do seu carro é fundamental para que o aplicativo estime seus gastos e sua lucratividade real.</p>
+
+                    <h3>Preço do Combustível</h3>
+                    <p>O preço atual do combustível que você utiliza. Usado em conjunto com o consumo para determinar o custo de combustível por KM.</p>
+                    <p><strong>Objetivo:</strong> Manter seus cálculos de custo sempre atualizados. Como o preço do combustível varia muito, atualizar esse valor garante que suas métricas de custo e lucro por KM sejam sempre precisas.</p>
+                </section>
+
+                <section id="campos-despesas">
+                    <h2>5. Campos da Aba "Despesas"</h2>
+                    <p>Esta seção descreve os campos para adicionar uma nova despesa.</p>
+
+                    <h3>Descrição</h3>
+                    <p>Um nome para identificar a despesa. Ex: IPVA, Aluguel do carro.</p>
+                    <p><strong>Objetivo:</strong> Organizar suas despesas e saber exatamente com o que você gastou.</p>
+
+                    <h3>Tipo de Despesa</h3>
+                    <p>Define a natureza da despesa, que pode ser Única, Recorrente ou Parcelada.</p>
+                    <p><strong>Objetivo:</strong> Classificar corretamente suas despesas para que o aplicativo possa calcular seu impacto financeiro ao longo do tempo.</p>
+
+                    <h4>Única</h4>
+                    <p>Uma despesa que ocorre apenas uma vez.</p>
+                    <ul>
+                        <li><strong>Valor Total:</strong> O custo total da despesa.</li>
+                        <li><strong>Data de Pagamento:</strong> O dia em que a despesa foi paga.</li>
+                    </ul>
+
+                    <h4>Recorrente</h4>
+                    <p>Uma despesa que se repete mensalmente, como um aluguel ou seguro.</p>
+                    <ul>
+                        <li><strong>Valor Mensal:</strong> O custo que se repete a cada mês.</li>
+                        <li><strong>Data de Início da Cobrança:</strong> O dia em que a primeira cobrança foi feita.</li>
+                    </ul>
+
+                    <h4>Parcelada</h4>
+                    <p>Uma despesa dividida em um número fixo de pagamentos.</p>
+                    <ul>
+                        <li><strong>Valor da Parcela ou Valor Total:</strong> Você pode informar o valor de cada parcela ou o valor total da compra, e o app calculará o outro.</li>
+                        <li><strong>Nº de Parcelas:</strong> O número total de parcelas.</li>
+                        <li><strong>Data da 1ª Parcela:</strong> O dia em que a primeira parcela foi paga.</li>
+                    </ul>
                 </section>
             </div>
             <div class="keypad-actions">
