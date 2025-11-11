@@ -129,18 +129,35 @@ document.addEventListener('DOMContentLoaded', () => {
     const tCadastro = document.getElementById('template-cadastro');
     const tRelatorios = document.getElementById('template-relatorios');
     
-    // --- Modal do Teclado ---
-    let keypad = {};
-
-    // --- (NOVO) Modal de Informação ---
-    let infoModal = {};
-
-    // --- (NOVO) Modal de Ações (Action Sheet) ---
-    let actionSheet = {}; // Declarado aqui, preenchido no init()
-
-
-    // --- Conteúdo de Informação para Modais ---
-    const INFO_CONTENT_META_DIARIA = `
+        // --- Modal do Teclado ---
+    
+        let keypad = {};
+    
+    
+    
+        // --- (NOVO) Modal de Informação ---
+    
+        let infoModal = {};
+    
+    
+    
+        // --- (NOVO) Modal de Ações (Action Sheet) ---
+    
+        let actionSheet = {}; // Declarado aqui, preenchido no init()
+    
+    
+    
+        // --- (NOVO) Modal do Manual da Página Inicial ---
+    
+        let homeManualModal = {}; // Declare here
+    
+    
+    
+    
+    
+        // --- Conteúdo de Informação para Modais ---
+    
+        const INFO_CONTENT_META_DIARIA = `
         <h3>Meta Diária</h3>
         <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
         <p><strong>Fórmula Simplificada:</strong></p>
