@@ -103,6 +103,11 @@ document.addEventListener('DOMContentLoaded', () => {
             state.entries = {};
             state.despesasFixas = [];
             state.paidExpenses = {};
+
+            const openHomeManualFromAuthBtn = document.getElementById('open-home-manual-from-auth');
+            if (openHomeManualFromAuthBtn) {
+                openHomeManualFromAuthBtn.addEventListener('click', openHomeManualModal);
+            }
         }
     });
 
