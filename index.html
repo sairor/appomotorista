@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/version.js"></script>
     <script src="js/app.js" defer=""></script>
 
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -35,6 +36,7 @@
     </script>
 </head>
 <body style="background-color: #000000; color: #F5F5F7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <div id="watermark" class="watermark"></div>
     
     <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; text-align: center; padding: 20px; box-sizing: border-box;">
         <h1>Bem-vindo ao Direção Certa</h1>
@@ -62,13 +64,85 @@
             Clique no banner e junte-se a nós para fortalecer a categoria!
         </p>
 
-        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);"></div>
+        <div style="height: 1px; background-color: var(--text-secondary); margin: 20px 0;"></div>
         <p style="margin-bottom: 15px; max-width: 400px; color: var(--text-secondary);">
             Novo por aqui? Entenda como o Direção Certa pode te ajudar a organizar suas finanças.
         </p>
         <button id="open-home-manual-from-auth" style="background-color: var(--accent-primary); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-bottom: 30px;">
-            Abrir Manual
+            Manual Simplificado
         </button>
+
+        <div id="manual-content-section" class="manual-content-collapsible" style="display: none;">
+            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Manual Simplificado</div>
+            <div class="manual-content-inner" style="padding: 15px; overflow-y: auto;">
+                <style>
+                    .manual-content-inner h2 { font-size: 22px; color: #64B5F6; margin-top: 20px; margin-bottom: 10px; }
+                    .manual-content-inner h3 { font-size: 18px; color: #FFD700; margin-top: 15px; margin-bottom: 8px; }
+                    .manual-content-inner p { margin-bottom: 15px; line-height: 1.6; color: #d2d2d7; }
+                    .manual-content-inner ul { list-style-position: inside; padding-left: 10px; margin-bottom: 15px; }
+                    .manual-content-inner li { margin-bottom: 8px; }
+                    .manual-content-inner strong { color: #FFD700; font-weight: 600; }
+                </style>
+
+                <section>
+                    <h2>1. Configurações Iniciais</h2>
+                    <p>Antes de começar a usar o aplicativo, é importante configurar alguns parâmetros essenciais que influenciarão todos os cálculos e relatórios. Acesse as configurações clicando no ícone de engrenagem no canto superior direito da tela principal.</p>
+                    <h3>Meta de Ganhos (Líquido)</h3>
+                    <p>Defina o valor líquido que você deseja alcançar mensalmente. Esta meta é usada para calcular a sua meta diária e o KM estimado para atingi-la.</p>
+                    <h3>Dias Trabalhados no Mês</h3>
+                    <p>Informe quantos dias por mês você planeja trabalhar. Este valor ajuda a distribuir sua meta mensal e despesas fixas de forma mais realista.</p>
+                    <h3>Valor Mínimo por KM</h3>
+                    <p>Estabeleça o valor mínimo que você considera aceitável ganhar por quilômetro rodado. Essencial para avaliar a rentabilidade das corridas.</p>
+                    <h3>Consumo (KM/L ou KM/m³)</h3>
+                    <p>Insira o consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico de GNV). Fundamental para o cálculo preciso dos custos com combustível.</p>
+                    <h3>Preço do Combustível</h3>
+                    <p>Mantenha o preço atual do combustível atualizado para garantir que os cálculos de custo e lucro por KM sejam precisos.</p>
+                </section>
+
+                <section>
+                    <h2>2. Aba "Dia a Dia"</h2>
+                    <p>Esta é a tela principal para registrar suas atividades diárias e acompanhar seu desempenho em tempo real.</p>
+                    <h3>Objetivo</h3>
+                    <p>Registrar detalhadamente suas receitas, despesas e quilometragem diária para que o aplicativo possa calcular seu saldo, métricas de desempenho e progresso em relação às suas metas.</p>
+                    <h3>O que você pode fazer aqui:</h3>
+                    <ul>
+                        <li><strong>Selecionar Data:</strong> Visualize ou edite dados de dias anteriores ou futuros.</li>
+                        <li><strong>Saldo do Dia:</strong> Veja um resumo rápido de receitas, despesas e saldo líquido do dia.</li>
+                        <li><strong>Métricas Principais:</strong> Registre KM Inicial/Final e Hora Inicial/Final para calcular KM rodados e horas trabalhadas.</li>
+                        <li><strong>Receitas do Dia:</strong> Adicione os ganhos brutos de cada plataforma (Uber, 99, etc.) e outras fontes.</li>
+                        <li><strong>Despesas Diárias:</strong> Registre todos os gastos variáveis do dia (combustível, alimentação, pedágio, manutenção).</li>
+                        <li><strong>Resumo da Semana:</strong> Acompanhe um resumo dos seus ganhos e gastos dos últimos 7 dias, com opções para editar ou limpar dados.</li>
+                    </ul>
+                </section>
+
+                <section>
+                    <h2>3. Aba "Despesas"</h2>
+                    <p>Gerencie suas despesas fixas e recorrentes para ter uma visão completa dos seus custos.</p>
+                    <h3>Objetivo</h3>
+                    <p>Cadastrar e acompanhar despesas que não são diárias, como aluguel de carro, seguro, parcelas, etc., garantindo que todos os custos sejam considerados nos relatórios.</p>
+                    <h3>Tipos de Despesas:</h3>
+                    <ul>
+                        <li><strong>Única:</strong> Despesas que ocorrem uma única vez.</li>
+                        <li><strong>Recorrente:</strong> Despesas que se repetem mensalmente (ex: aluguel).</li>
+                        <li><strong>Parcelada:</strong> Despesas divididas em um número fixo de pagamentos.</li>
+                    </ul>
+                    <p>Você pode registrar o nome, valor e data de cada despesa, e o aplicativo ajudará a gerenciar os pagamentos mensais.</p>
+                </section>
+
+                <section>
+                    <h2>4. Aba "Relatórios"</h2>
+                    <p>Analise seu desempenho financeiro detalhado em qualquer período selecionado.</p>
+                    <h3>Objetivo</h3>
+                    <p>Obter uma análise aprofundada dos seus ganhos, custos e lucratividade, com métricas chave e gráficos visuais para auxiliar na tomada de decisões.</p>
+                    <h3>O que você pode encontrar aqui:</h3>
+                    <ul>
+                        <li><strong>Resumo do Período:</strong> Faturamento Total, Custo Total, Saldo após Custos Variáveis e Resultado Líquido (Lucro/Prejuízo).</li>
+                        <li><strong>Métricas de Desempenho:</strong> Total KM Rodados, Custo por KM, Lucro por KM, Receita por KM, Lucro por Hora, Receita por Hora, Receita Diária Média, Lucro Diário Médio, Taxa de Combustível e Ponto de Equilíbrio.</li>
+                        <li><strong>Gráficos:</strong> Desempenho por Dia da Semana, Análise de Despesas e Análise de Ganhos para uma visualização clara dos dados.</li>
+                    </ul>
+                </section>
+            </div>
+        </div>
 
         <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
             <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 10px;">
@@ -99,10 +173,6 @@
             </div>
         </div>
         
-        <button id="btn-home-manual" class="header-button" style="right: auto; left: 16px;">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-help-circle"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
-        </button>
-
         <button id="btn-settings" class="header-button">
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 7h-9"></path>
@@ -131,49 +201,7 @@
         </button>
     </nav>
 
-    <div id="home-manual-modal" class="keypad-overlay" style="display: none;">
-        <div class="keypad-container">
-            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Manual da Página Principal</div>
-            <div class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 80vh;">
-                <style>
-                    .manual-content h2 { font-size: 22px; color: #64B5F6; margin-top: 20px; margin-bottom: 10px; }
-                    .manual-content p { margin-bottom: 15px; line-height: 1.6; color: #d2d2d7; }
-                    .manual-content ul { list-style-position: inside; padding-left: 10px; margin-bottom: 15px; }
-                    .manual-content li { margin-bottom: 8px; }
-                    .manual-content strong { color: #FFD700; font-weight: 600; }
-                </style>
-                
-                <section>
-                    <h2>Visão Geral</h2>
-                    <p>A aba <strong>Dia a Dia</strong> é o coração do aplicativo, onde você registra suas atividades diárias para que o sistema calcule seu desempenho. O objetivo é simples: preencher os campos ao longo do seu dia de trabalho.</p>
-                </section>
 
-                <section>
-                    <h2>Como Usar</h2>
-                    <ul>
-                        <li><strong>Data:</strong> No topo, você pode selecionar a data que deseja visualizar ou editar. Por padrão, é sempre o dia de hoje.</li>
-                        <li><strong>Saldo do Dia:</strong> Este card mostra um resumo rápido de suas receitas, despesas e o saldo líquido do dia selecionado.</li>
-                        <li><strong>Métricas Principais:</strong> Aqui você insere os dados essenciais:
-                            <ul>
-                                <li><strong>KM Inicial e Final:</strong> Registre a quilometragem do seu veículo no início e no fim do dia.</li>
-                                <li><strong>Hora Inicial e Final:</strong> Marque o horário em que começou e terminou de trabalhar.</li>
-                            </ul>
-                        </li>
-                        <li><strong>Receitas do Dia:</strong> Toque em cada campo (Uber, 99, etc.) para adicionar os valores brutos que você ganhou em cada plataforma.</li>
-                        <li><strong>Despesas Diárias:</strong> Registre todos os seus gastos do dia, como <strong>combustível</strong>, <strong>alimentação</strong> e <strong>pedágio</strong>.</li>
-                        <li><strong>Resumo da Semana:</strong> Veja um resumo rápido dos seus ganhos e gastos dos últimos 7 dias. Você pode tocar em um dia para editá-lo ou deslizar para o lado para limpar os dados daquele dia.</li>
-                    </ul>
-                </section>
-                
-                <section>
-                    <p>Manter esses dados atualizados diariamente é a chave para ter relatórios precisos e entender a verdadeira rentabilidade do seu trabalho.</p>
-                </section>
-            </div>
-            <div class="keypad-actions">
-                <button id="home-manual-close" class="btn-primary">Fechar</button>
-            </div>
-        </div>
-    </div>
 
     <template id="template-diario">
         <div class="page-container">
@@ -620,7 +648,7 @@
         </div>
     </template>
 
-    <div id="settings-modal" class="keypad-overlay" style="display: none;">
+    <div id="settings-modal" class="keypad-overlay">
         <div class="keypad-container">
             
             <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Configurações</div>
@@ -682,6 +710,10 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
                     Restaurar Backup
                 </button>
+                <button id="btn-check-update" class="btn-secondary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M3 21v-5h5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path></svg>
+                    Verificar Atualizações
+                </button>
                 <button id="btn-export-csv" class="btn-secondary">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
                     Exportar CSV
@@ -699,7 +731,7 @@
             </div>
         </div>
     </div>
-    </div><div id="manual-modal" class="keypad-overlay" style="display: none;">
+    </div><div id="manual-modal" class="keypad-overlay">
         <div class="keypad-container">
             <div class="card-header">Manual de Uso e Cálculos</div>
             <div class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 80vh;">
@@ -1037,7 +1069,7 @@
         </div>
     </div>
 
-    <div id="info-modal" class="keypad-overlay" style="display: none;">
+    <div id="info-modal" class="keypad-overlay">
         <div class="keypad-container">
             <div id="info-modal-title" class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">
                 Título da Informação
@@ -1049,7 +1081,7 @@
         </div>
     </div>
 
-    <div id="keypad-modal" class="keypad-overlay" style="display: none;">
+    <div id="keypad-modal" class="keypad-overlay">
         <div class="keypad-container">
             
             
@@ -1084,7 +1116,7 @@
     
     <div id="notification" class="notification"></div>
     
-    <div id="action-sheet-modal" class="keypad-overlay" style="display: none; justify-content: flex-end;">
+    <div id="action-sheet-modal" class="keypad-overlay" style="justify-content: flex-end;">
         <div id="action-sheet-backdrop" class="action-sheet-backdrop"></div>
         <div class="action-sheet-container">
             <div class="action-sheet-group">
@@ -1103,4 +1135,15 @@
         </div>
     </div>
     
+    <div id="update-modal" class="keypad-overlay" style="display: none;">
+        <div class="keypad-container">
+            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Nova Versão Disponível</div>
+            <div class="manual-content" style="padding: 15px; text-align: center;">
+                <p>Uma nova versão do aplicativo está pronta. Recarregue para usar os recursos mais recentes!</p>
+            </div>
+            <div class="keypad-actions">
+                <button id="update-reload-button" class="btn-primary">Recarregar Agora</button>
+            </div>
+        </div>
+    </div>
 </body></html>

@@ -4,12 +4,15 @@
 // Responsável pela funcionalidade offline (PWA)
 // ======================================================
 
-const CACHE_NAME = 'diario-de-bordo-v1.1';
+importScripts('js/version.js');
+
+const CACHE_NAME = 'diario-de-bordo-v' + APP_VERSION;
 const urlsToCache = [
     '/',
     'index.html',
     'css/style.css',
     'js/app.js',
+    'js/version.js',
     'manifest.json',
     'icons/icon-192.png',
     'icons/icon-512.png',
@@ -83,10 +86,16 @@ self.addEventListener('fetch', event => {
                         return networkResponse;
                     })
                     .catch(() => {
-                        // Se falhar (offline e não está no cache)
-                        // Você pode retornar uma página offline padrão aqui, se tiver uma.
-                        console.warn('Fetch falhou. O usuário está offline e o recurso não está em cache.');
+                        // Em caso de falha na rede e sem cache, pode-se retornar uma página offline padrão
+                        // return caches.match('offline.html');
                     });
             })
     );
+});
+
+// 4. Listener para a ação 'skipWaiting'
+self.addEventListener('message', event => {
+    if (event.data && event.data.action === 'skipWaiting') {
+        self.skipWaiting();
+    }
 });

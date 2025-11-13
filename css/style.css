@@ -1502,3 +1502,14 @@ input[readonly] {
 .page-container {
     animation: fadeIn 0.25s ease-out;
 }
+
+.watermark {
+    position: fixed;
+    top: 5px;
+    left: 5px;
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    font-weight: bold;
+    z-index: 9999;
+    pointer-events: none;
+}

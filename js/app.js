@@ -19,6 +19,12 @@ const formatDateToDDMMYY = (dateString) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Define a marca d'água dinamicamente
+    const watermarkElement = document.getElementById('watermark');
+    if (watermarkElement && typeof APP_VERSION !== 'undefined') {
+        watermarkElement.textContent = `alpha ${APP_VERSION}`;
+    }
+
     // Inicializa Firebase Auth e Firestore
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -64,6 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Firebase Auth State Listener ---
+    // Trata o resultado do redirecionamento do login
     auth.onAuthStateChanged(async user => { // Adicionado 'async' aqui
         // Adicionado para forçar o logout a cada 8h.
         const logoutMessage = sessionStorage.getItem('logoutMessage');
@@ -105,8 +112,17 @@ document.addEventListener('DOMContentLoaded', () => {
             state.paidExpenses = {};
 
             const openHomeManualFromAuthBtn = document.getElementById('open-home-manual-from-auth');
-            if (openHomeManualFromAuthBtn) {
-                openHomeManualFromAuthBtn.addEventListener('click', openHomeManualModal);
+            const manualContentSection = document.getElementById('manual-content-section');
+            if (openHomeManualFromAuthBtn && manualContentSection) {
+                openHomeManualFromAuthBtn.addEventListener('click', () => {
+                    if (manualContentSection.style.display === 'none') {
+                        manualContentSection.style.display = 'block';
+                        openHomeManualFromAuthBtn.textContent = 'Fechar Manual'; // Optional: change button text
+                    } else {
+                        manualContentSection.style.display = 'none';
+                        openHomeManualFromAuthBtn.textContent = 'Manual Simplificado'; // Optional: change button text
+                    }
+                });
             }
         }
     });
@@ -117,10 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const provider = new firebase.auth.GoogleAuthProvider();
             try {
                 await auth.signInWithPopup(provider);
-                localStorage.setItem('loginTimestamp', new Date().getTime());
             } catch (error) {
-                console.error("Erro no login com Google:", error);
-                showNotification("Erro ao fazer login com Google.", "error");
+                console.error("Erro ao iniciar o login com Google via popup:", error);
+                showNotification("Erro ao iniciar o login com Google.", "error");
             }
         });
     }
@@ -147,9 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     
     
-        // --- (NOVO) Modal do Manual da Página Inicial ---
-    
-        let homeManualModal = {}; // Declare here
+
     
     
     
@@ -378,7 +391,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js')
-                .then(reg => {})
+                .then(reg => {
+                    reg.addEventListener('updatefound', () => {
+                        const newWorker = reg.installing;
+                        newWorker.addEventListener('statechange', () => {
+                            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                const updateModal = document.getElementById('update-modal');
+                                const reloadButton = document.getElementById('update-reload-button');
+                                
+                                if (updateModal && reloadButton) {
+                                    reloadButton.onclick = () => {
+                                        newWorker.postMessage({ action: 'skipWaiting' });
+                                        // Adicionado um pequeno atraso para dar tempo ao SW para assumir o controle
+                                        setTimeout(() => {
+                                            window.location.reload();
+                                        }, 100);
+                                    };
+                                    updateModal.style.display = 'flex';
+                                }
+                            }
+                        });
+                    });
+                })
                 .catch(err => console.error('Erro ao registrar Service Worker:', err));
         }
 
@@ -404,18 +438,7 @@ document.addEventListener('DOMContentLoaded', () => {
         navigate(state.currentPage, true);
     }
 
-    function openHomeManualModal() {
-        if (homeManualModal.modal) {
-            homeManualModal.modal.classList.add('show');
-            homeManualModal.closeBtn.onclick = closeHomeManualModal;
-        }
-    }
 
-    function closeHomeManualModal() {
-        if (homeManualModal.modal) {
-            homeManualModal.modal.classList.remove('show');
-        }
-    }
 
     // ====================================================== 
     // 2. NAVEGAÇÃO
@@ -451,15 +474,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const options = {
                     weekday: 'long',
-                    day: '2-digit', // Use '2-digit' for leading zero
+                    day: 'numeric',
                     month: 'long',
                     year: 'numeric'
                 };
                 let formattedDate = new Intl.DateTimeFormat('pt-BR', options).format(date);
-
-                // Capitalize the first letter of the weekday and remove the comma
-                formattedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
-                formattedDate = formattedDate.replace(',', ''); // Remove the comma
 
                 return formattedDate;
             };
@@ -561,15 +580,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 await saveData(); 
             }
             await loadFixedExpenses(); 
-        } catch (error) {
-            console.error("Erro ao carregar dados do Firestore:", error);
-            showNotification("Erro ao carregar dados.", "error");
-        }
-        navigate(state.currentPage, true);
-    }
-
-    async function loadFixedExpenses() {
-        if (!state.userUid) { return; }
+                    } catch (error) {
+                        console.error("Erro ao carregar dados do Firestore:", error);
+                        showNotification("Erro ao carregar dados.", "error");
+                    }
+                }
+                
+                async function loadFixedExpenses() {        if (!state.userUid) { return; }
         try {
             const querySnapshot = await state.db.collection('users').doc(state.userUid).collection('despesasFixas').get();
             state.despesasFixas = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -894,7 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="swipe-content-wrapper">
                     <div class="entry-info">
                         <div class="info-main">
-                            <span class="entry-category">${weekdays[day.getDay()]} (${day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})</span>
+                            <span class="entry-category">${weekdays[(day.getDay() + 6) % 7]} (${day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})</span>
                         </div>
                         <div class="week-summary-actions">
                             <span class="entry-value success">${formatCurrencyRounded(totalReceita)}</span>
@@ -955,6 +972,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-export-json').onclick = exportDataToJson;
         document.getElementById('btn-import-json').onclick = importDataFromJson;
         document.getElementById('btn-export-csv').onclick = exportDataToCsv;
+        document.getElementById('btn-check-update').onclick = () => {
+            showNotification('Verificando atualizações...', 'info');
+            forceUpdate();
+        };
         document.getElementById('btn-logout').onclick = () => {
             auth.signOut();
             localStorage.removeItem('loginTimestamp');
@@ -963,6 +984,31 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         modal.classList.add('show');
     }
+
+    async function forceUpdate() {
+        try {
+            // 1. Desregistrar todos os service workers
+            const registrations = await navigator.serviceWorker.getRegistrations();
+            for (const registration of registrations) {
+                await registration.unregister();
+            }
+
+            // 2. Limpar todos os caches
+            const keys = await caches.keys();
+            await Promise.all(keys.map(key => caches.delete(key)));
+
+            // 3. Notificar o usuário e recarregar
+            showNotification('Aplicativo será recarregado para aplicar a atualização.', 'success');
+            setTimeout(() => {
+                window.location.reload(true);
+            }, 1500);
+
+        } catch (error) {
+            console.error('Erro ao forçar a atualização:', error);
+            showNotification('Falha ao tentar forçar a atualização.', 'error');
+        }
+    }
+
     function openManualModal() {
         const modal = document.getElementById('manual-modal');
         if (modal) {
@@ -1785,7 +1831,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const today = new Date(state.currentDate + 'T00:00:00');
         const dayOfWeek = today.getDay(); // 0 for Sunday, 1 for Monday, etc.
         const startOfCurrentWeek = new Date(today);
-        startOfCurrentWeek.setDate(today.getDate() - dayOfWeek); // Go back to Sunday
+        startOfCurrentWeek.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1)); // Starts on Monday
 
         for (let i = 0; i < 7; i++) {
             const day = new Date(startOfCurrentWeek);
