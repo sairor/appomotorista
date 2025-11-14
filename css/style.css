@@ -1144,11 +1144,6 @@ input[readonly] {
     color: var(--text-secondary);
 }
 
-/* Cores para o novo resumo de texto contínuo */
-#resumo-semana-detalhes-content .summary-value.metric-km { color: var(--accent-orange); }
-#resumo-semana-detalhes-content .summary-value.success { color: var(--accent-green); }
-#resumo-semana-detalhes-content .summary-value.danger { color: var(--accent-red); }
-#resumo-semana-detalhes-content .summary-value.info { color: var(--accent-blue); }
 /* ====================================================== */
 /* NOVAS CLASSES DE COR SEMÂNTICA (Adicionar)           */
 /* ====================================================== */
