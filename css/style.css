@@ -356,16 +356,6 @@ button {
     padding: 0 1px; /* Reduzido */
     margin-bottom: 2px;
 }
-.hero-metric-item .label {
-    font-size: 6px; /* Reduzido em 30% */
-    color: var(--text-secondary);
-    font-weight: 500;
-}
-.hero-metric-item .value {
-    font-size: 20px; /* Aumentado em 50% */
-    color: var(--text-primary);
-    font-weight: 700;
-}
 
 /* --- 7. Resumo da Semana --- */
 .entry-list {
