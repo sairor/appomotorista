@@ -35,7 +35,7 @@
       firebase.initializeApp(firebaseConfig);
     </script>
 </head>
-<body style="background-color: #000000; color: #F5F5F7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+<body>
     <div id="watermark" class="watermark"></div>
     
     <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; text-align: center; padding: 20px; box-sizing: border-box;">
@@ -206,6 +206,8 @@
     <template id="template-diario">
         <div class="page-container">
 
+
+
             <div class="card">
                 <div class="card-header collapsible-header" data-target="saldo-do-dia-content">
                     <span class="header-title-text">Saldo do Dia</span>
@@ -357,6 +359,8 @@
                     </div>
                 </div>
             </div>
+
+
 
         </div>
     </template>
@@ -655,7 +659,24 @@
             
             <div class="settings-list">
                 
-                <h2>Metas</h2>
+                <h2>Aparência</h2>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <span>Tema</span>
+                    </div>
+                    <div class="toggle-container" id="theme-toggle-container" style="width: 120px;">
+                        <label class="toggle-label">
+                            <input type="radio" name="theme" value="light">
+                            <span class="toggle-button">Claro</span>
+                        </label>
+                        <label class="toggle-label">
+                            <input type="radio" name="theme" value="dark" checked="">
+                            <span class="toggle-button">Escuro</span>
+                        </label>
+                    </div>
+                </div>
+
+                <h2>Metas e Cálculos</h2>
                 <div class="setting-item" id="setting-btn-goal">
                     <div class="setting-label">
                         <span>Meta de Ganhos (Líquido)</span>
@@ -670,8 +691,6 @@
                     </div>
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
                 </div>
-
-                <h2>Base de Cálculo</h2>
                 <div class="setting-item" id="setting-btn-price-km">
                     <div class="setting-label">
                         <span>Valor Mínimo por KM</span>
@@ -981,10 +1000,10 @@
                     <p><strong>Objetivo:</strong> Registrar o fim da sua jornada para calcular o tempo total de trabalho e, a partir daí, sua rentabilidade por hora.</p>
 
                     <h3>Meta Diária</h3>
-                    <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
+                    <p>A Meta Diária representa o faturamento bruto que você precisa alcançar em cada dia de trabalho para atingir sua meta de lucro líquido mensal, após cobrir todas as suas despesas fixas.</p>
                     <p><strong>Objetivo:</strong> Dar a você um alvo claro de faturamento para cada dia de trabalho. Saber quanto você precisa ganhar ajuda a manter o foco e a motivação para alcançar seu objetivo de lucro mensal.</p>
                     <div class="formula">
-                        <code class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
+                        <code class="code-block">(Meta Líquida Mensal + Total Despesas Fixas) / Dias de Trabalho no Mês</code>
                     </div>
 
                     <h3>KM Estimado para Meta</h3>

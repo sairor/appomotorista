@@ -19,6 +19,10 @@ const formatDateToDDMMYY = (dateString) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Apply saved theme
+    const savedTheme = localStorage.getItem('theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
     // Define a marca d'água dinamicamente
     const watermarkElement = document.getElementById('watermark');
     if (watermarkElement && typeof APP_VERSION !== 'undefined') {
@@ -172,12 +176,12 @@ document.addEventListener('DOMContentLoaded', () => {
     
         const INFO_CONTENT_META_DIARIA = `
         <h3>Meta Diária</h3>
-        <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
-        <p><strong>Fórmula Simplificada:</strong></p>
+        <p>A Meta Diária representa o faturamento bruto que você precisa alcançar em cada dia de trabalho para atingir sua meta de lucro líquido mensal, após cobrir todas as suas despesas fixas.</p>
+        <p><strong>Fórmula:</strong></p>
         <div class="formula">
-            <code class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
+            <code class="code-block">(Meta Líquida Mensal + Total Despesas Fixas) / Dias de Trabalho no Mês</code>
         </div>
-        <p>Esta meta ajuda a visualizar o objetivo diário necessário para cobrir custos e alcançar o lucro desejado.</p>
+        <p>Esta meta é o seu alvo de faturamento diário para garantir que, ao final do mês, você atinja o lucro desejado.</p>
     `;
     const INFO_CONTENT_KM_ESTIMADO_META = `
         <h3>KM Estimado para Meta</h3>
@@ -614,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
     async function renderDiario() {
         const settings = state.settings;
         const workingDays = settings.workingDays || 21; 
-        const netGoal = (settings.goal || 0) / workingDays;
+        const netGoal = (settings.goal || 0); // Meta líquida mensal
         let totalMonthlyFixedExpenses = 0;
         const today = new Date(state.currentDate + 'T00:00:00');
         const currentMonth = today.getMonth();
@@ -623,7 +627,10 @@ document.addEventListener('DOMContentLoaded', () => {
         state.despesasFixas.forEach(desp => {
             const startDate = new Date(desp.dataInicio + 'T00:00:00');
             if (desp.tipo === 'recorrente') {
-                if (startDate <= today) {
+                const startYear = startDate.getFullYear();
+                const startMonth = startDate.getMonth();
+                // Check if the expense is active for the current month
+                if (startYear < currentYear || (startYear === currentYear && startMonth <= currentMonth)) {
                     totalMonthlyFixedExpenses += desp.valor;
                 }
             }
@@ -639,27 +646,29 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        const dailyFixedExpenses = totalMonthlyFixedExpenses / workingDays;
-        const fuelEfficiency = settings.fuelEfficiency || 1; 
-        const fuelCostPerKm = (settings.fuelPrice || 0) / fuelEfficiency;
-        const pricePerKm = settings.pricePerKm || 0;
-        let grossGoal = 0;
-        const profitMargin = 1 - (fuelCostPerKm / pricePerKm);
-        if (pricePerKm > 0 && profitMargin > 0) {
-            grossGoal = (netGoal + dailyFixedExpenses) / profitMargin;
-        }
+        // Nova lógica de cálculo da meta diária
+        const grossGoalMonthly = netGoal + totalMonthlyFixedExpenses;
+        const grossGoal = workingDays > 0 ? grossGoalMonthly / workingDays : 0;
+
         const valMetaDiaria = document.getElementById('val-metaDiaria');
         if(valMetaDiaria) {
             valMetaDiaria.textContent = formatCurrency(grossGoal);
-            valMetaDiaria.classList.toggle('danger', grossGoal <= 0 && pricePerKm > 0);
-            valMetaDiaria.classList.toggle('success', !(grossGoal <= 0 && pricePerKm > 0));
+            valMetaDiaria.classList.toggle('danger', grossGoal <= 0);
+            valMetaDiaria.classList.toggle('success', grossGoal > 0);
         }
+
+        // Manter cálculos para KM Estimado, mas usando as variáveis já calculadas
+        const dailyFixedExpenses = totalMonthlyFixedExpenses / workingDays;
+        const dailyNetGoal = netGoal / workingDays;
+        const fuelEfficiency = settings.fuelEfficiency || 1; 
+        const fuelCostPerKm = (settings.fuelPrice || 0) / fuelEfficiency;
+        const pricePerKm = settings.pricePerKm || 0;
 
         const fixedFoodExpense = 25; 
         let estimatedKmForGoal = 0;
         const netProfitPerKm = pricePerKm - fuelCostPerKm;
         if (netProfitPerKm > 0) {
-            estimatedKmForGoal = (netGoal + fixedFoodExpense + dailyFixedExpenses) / netProfitPerKm;
+            estimatedKmForGoal = (dailyNetGoal + fixedFoodExpense + dailyFixedExpenses) / netProfitPerKm;
         }
         const valKmEstimadoMeta = document.getElementById('val-kmEstimadoMeta');
         if (valKmEstimadoMeta) {
@@ -933,6 +942,89 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!hasDataForWeek) {
             listEl.innerHTML = '<li class="empty-state">Nenhum dado para esta semana.</li>';
         }
+
+        // Calculate and render details for the new "Resumo da Semana (Detalhes)" card
+        let totalKmWeek = 0;
+        let totalDaysWorkedWeek = 0;
+        let totalRevenueWeek = 0;
+        let totalExpensesWeek = 0;
+
+        for (let i = 0; i < 7; i++) {
+            const day = new Date(startOfWeek);
+            day.setDate(startOfWeek.getDate() + i);
+            const dateString = day.toISOString().split('T')[0];
+            const entry = state.entries[dateString];
+
+            if (entry) {
+                const diaReceita = Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0);
+                const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
+                const diaDespesa = despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0);
+                const diaKm = (entry.kmFinal || 0) - (entry.kmInicial || 0);
+
+                if (diaKm > 0 || diaReceita > 0 || diaDespesa > 0) {
+                    totalDaysWorkedWeek++;
+                }
+                totalKmWeek += diaKm;
+                totalRevenueWeek += diaReceita;
+                totalExpensesWeek += diaDespesa;
+            }
+        }
+
+        const avgKmPerDayWeek = totalDaysWorkedWeek > 0 ? totalKmWeek / totalDaysWorkedWeek : 0;
+        const avgRevenuePerDayWeek = totalDaysWorkedWeek > 0 ? totalRevenueWeek / totalDaysWorkedWeek : 0;
+        const avgExpensesPerDayWeek = totalDaysWorkedWeek > 0 ? totalExpensesWeek / totalDaysWorkedWeek : 0;
+        const grossProfitWeek = totalRevenueWeek - totalExpensesWeek;
+
+        // Corrected logic for weekly goal percentage
+        const monthlyNetGoal = state.settings.goal || 0;
+        const monthlyWorkingDays = state.settings.workingDays || 21;
+
+        // 1. Calculate proportional fixed expenses for the week
+        let totalMonthlyFixedExpenses = 0;
+        const monthForGoal = new Date(state.currentDate + 'T12:00:00');
+        const currentMonth = monthForGoal.getMonth();
+        const currentYear = monthForGoal.getFullYear();
+
+        state.despesasFixas.forEach(desp => {
+            const startDate = new Date(desp.dataInicio + 'T12:00:00');
+            if (desp.tipo === 'recorrente') {
+                const startYear = startDate.getFullYear();
+                const startMonth = startDate.getMonth();
+                if (startYear < currentYear || (startYear === currentYear && startMonth <= currentMonth)) {
+                    totalMonthlyFixedExpenses += desp.valor;
+                }
+            } else if (desp.tipo === 'parcelada') {
+                for (let i = 0; i < desp.parcelas; i++) {
+                    const installmentDate = new Date(startDate);
+                    installmentDate.setMonth(startDate.getMonth() + i);
+                    if (installmentDate.getMonth() === currentMonth && installmentDate.getFullYear() === currentYear) {
+                        totalMonthlyFixedExpenses += desp.valor;
+                        break;
+                    }
+                }
+            }
+        });
+        
+        const dailyFixedExpenses = monthlyWorkingDays > 0 ? totalMonthlyFixedExpenses / monthlyWorkingDays : 0;
+        const proportionalWeeklyFixedExpenses = dailyFixedExpenses * totalDaysWorkedWeek;
+
+        // 2. Calculate real net profit for the week
+        const realNetProfitWeek = grossProfitWeek - proportionalWeeklyFixedExpenses;
+
+        // 3. Calculate the gross revenue goal for the week
+        const weeklyGrossGoal = (monthlyNetGoal + totalMonthlyFixedExpenses) > 0 ? (monthlyNetGoal + totalMonthlyFixedExpenses) / 4.3 : 0;
+
+        // Removed: weeklyGoalPercentage calculation
+
+        // Update UI elements for the new summary structure
+        // ... (other UI updates) ...
+
+        const weekGrossGoalEl = document.getElementById('week-gross-goal');
+        if (weekGrossGoalEl) weekGrossGoalEl.textContent = formatCurrencyRounded(weeklyGrossGoal);
+        const weekNetGoalTargetEl = document.getElementById('week-net-goal-target');
+        if (weekNetGoalTargetEl) weekNetGoalTargetEl.textContent = formatCurrencyRounded(weeklyNetGoalTarget);
+        
+        // Removed: weekGoalPercentageEl update
     }
 
 
@@ -949,23 +1041,38 @@ document.addEventListener('DOMContentLoaded', () => {
             fuelEfficiency: { btn: 'setting-btn-fuel-efficiency', val: 'setting-val-fuel-efficiency', key: 'fuelEfficiency', isMetric: true, format: (v) => v },
             fuelPrice: { btn: 'setting-btn-fuel-price', val: 'setting-val-fuel-price', key: 'fuelPrice', isMetric: false, format: formatCurrency }
         };
-        for (const el in elements) {
-            const config = elements[el];
-            const valueEl = document.getElementById(config.val);
-            const buttonEl = document.getElementById(config.btn);
-            const currentValue = state.settings[config.key];
-            if (valueEl) valueEl.textContent = config.format(currentValue);
-            if (buttonEl) {
-                buttonEl.onclick = () => {
-                    openKeypad(currentValue, config.isMetric, false, (newValue) => {
-                        state.settings[config.key] = newValue;
-                        if (valueEl) valueEl.textContent = config.format(newValue);
-                    });
-                };
+            for (const el in elements) {
+                const config = elements[el];
+                const valueEl = document.getElementById(config.val);
+                const buttonEl = document.getElementById(config.btn);
+                const currentValue = state.settings[config.key];
+                if (valueEl) valueEl.textContent = config.format(currentValue);
+                if (buttonEl) {
+                    buttonEl.onclick = () => {
+                        openKeypad(currentValue, config.isMetric, false, (newValue) => {
+                            state.settings[config.key] = newValue;
+                            if (valueEl) valueEl.textContent = config.format(newValue);
+                        });
+                    };
+                }
             }
-        }
-        document.getElementById('settings-confirm').onclick = saveSettings;
-        document.getElementById('settings-cancel').onclick = closeSettingsModal;
+        
+            const themeToggle = document.getElementById('theme-toggle-container');
+            if (themeToggle) {
+                const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+                const themeRadio = themeToggle.querySelector(`input[value="${currentTheme}"]`);
+                if (themeRadio) {
+                    themeRadio.checked = true;
+                }
+        
+                themeToggle.addEventListener('change', (e) => {
+                    const newTheme = e.target.value;
+                    document.documentElement.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                });
+            }
+        
+            document.getElementById('settings-confirm').onclick = saveSettings;        document.getElementById('settings-cancel').onclick = closeSettingsModal;
         document.getElementById('settings-manual').onclick = () => {
             closeSettingsModal(); openManualModal();
         };
@@ -1997,25 +2104,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 ]
             },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                scales: { 
-                    y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
-                    x: { ticks: { color: textColor }, grid: { display: false } }
-                },
-                plugins: { 
-                    legend: { 
-                        display: true, // Ensure legend is displayed
-                        labels: { 
-                            color: textColor,
-                            font: {
-                                size: 14
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
+                                }
                             }
-                        } 
-                    }
-                }
-            }
-        });
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    callback: function(value, index, values) {
+                                        return 'R$ ' + value.toFixed(2);
+                                    },
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
+                                },
+                                grid: {
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim()
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
+                                },
+                                grid: {
+                                    color: getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim()
+                                }
+                            }
+                        }
+                    }        });
     }
     function renderExpensePieChart(data) {
         const container = document.getElementById('report-expense-pie-chart-container');
@@ -2052,44 +2173,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     borderWidth: 2
                 }] 
             },
-            options: { 
-                responsive: true, 
-                maintainAspectRatio: false,
-                plugins: { 
-                    legend: { 
-                        position: 'bottom', 
-                        labels: { 
-                            color: textColor,
-                            padding: 20,
-                            font: {
-                                size: 14
-                            }
-                        } 
-                    },
-                    title: {
-                        display: true,
-                        text: 'Análise de Despesas',
-                        color: getThemeColor('--text-primary'),
-                        font: {
-                            size: 18,
-                            weight: 'bold'
-                        },
-                        padding: {
-                            bottom: 20
-                        }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.raw || 0;
-                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                                return `${label}: ${formatCurrency(value)} (${percentage}%)`;
-                            }
-                        }
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
                     }
                 }
             }
+        }
         });
     }
 
@@ -2132,7 +2227,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     legend: { 
                         position: 'bottom', 
                         labels: { 
-                            color: textColor,
+                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim(),
                             padding: 20,
                             font: {
                                 size: 14
@@ -2140,7 +2235,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         } 
                     },
                     title: {
-                        display: true,
+                        display: false,
                         text: 'Análise de Ganhos',
                         color: getThemeColor('--text-primary'),
                         font: {

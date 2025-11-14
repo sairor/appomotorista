@@ -10,7 +10,7 @@
     --border-color: #38383A;    /* Cinza Sistema 4 (Separadores de Lista) */
 
     /* Textos (iOS Dark) */
-    --text-primary: #FFFFFF;    /* Label Primário (Branco) */
+    --text-primary: #F5F5F7;    /* Label Primário (Branco Suave) */
     --text-secondary: #EBEBF599;/* Label Secundário (Branco 60%) */
     --text-tertiary: #EBEBF54D; /* Label Terciário (Branco 30%) */
     --text-placeholder: #EBEBF54D;
@@ -28,6 +28,28 @@
     
     /* Tipografia (Já está correto no seu projeto) */
     --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+[data-theme="light"] {
+    /* Fundos (iOS Light) */
+    --bg-color: #F2F2F7;
+    --card-color: #FFFFFF;
+    --modal-color: #F9F9F9;
+    --border-color: #D1D1D6;
+
+    /* Textos (iOS Light) */
+    --text-primary: #000000;
+    --text-secondary: #6D6D72;
+    --text-tertiary: #8E8E93;
+    --text-placeholder: #C7C7CC;
+
+    /* Acentos de Ação (iOS Light) */
+    --accent-primary: #007AFF;
+    --accent-green: #34C759;
+    --accent-red: #FF3B30;
+    --accent-orange: #FF9500;
+    --accent-indigo: #5856D6;
+    --accent-teal: #5AC8FA;
 }
 
 /* ====================================================== */
@@ -1135,6 +1157,12 @@ input[readonly] {
     font-size: 12px;
     color: var(--text-secondary);
 }
+
+/* Cores para o novo resumo de texto contínuo */
+#resumo-semana-detalhes-content .summary-value.metric-km { color: var(--accent-orange); }
+#resumo-semana-detalhes-content .summary-value.success { color: var(--accent-green); }
+#resumo-semana-detalhes-content .summary-value.danger { color: var(--accent-red); }
+#resumo-semana-detalhes-content .summary-value.info { color: var(--accent-blue); }
 /* ====================================================== */
 /* NOVAS CLASSES DE COR SEMÂNTICA (Adicionar)           */
 /* ====================================================== */
