@@ -156,24 +156,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
         // --- (NOVO) Modal de Informação ---
     
-        let infoModal = {};
-    
-    
-    
-        // --- (NOVO) Modal de Ações (Action Sheet) ---
-    
-        let actionSheet = {}; // Declarado aqui, preenchido no init()
-    
-    
-    
-
-    
-    
-    
-    
-    
-        // --- Conteúdo de Informação para Modais ---
-    
+            let infoModal = {};
+        
+            // --- Conteúdo de Informação para Modais ---    
         const INFO_CONTENT_META_DIARIA = `
         <h3>Meta Diária</h3>
         <p>A Meta Diária representa o faturamento bruto que você precisa alcançar em cada dia de trabalho para atingir sua meta de lucro líquido mensal, após cobrir todas as suas despesas fixas.</p>
@@ -361,7 +346,6 @@ document.addEventListener('DOMContentLoaded', () => {
             btnConfirm: document.getElementById('keypad-confirm'),
             btnCancel: document.getElementById('keypad-cancel'),
             grid: document.querySelector('.keypad-grid'),
-            decimalBtn: document.getElementById('keypad-decimal'),
             currentValue: "0",
             targetInput: null,
             isMetric: false,
@@ -377,20 +361,6 @@ document.addEventListener('DOMContentLoaded', () => {
             title: document.getElementById('info-modal-title'),
             content: document.getElementById('info-modal-content'),
             closeBtn: document.getElementById('info-modal-close')
-        };
-
-        actionSheet = {
-            modal: document.getElementById('action-sheet-modal'),
-            backdrop: document.getElementById('action-sheet-backdrop'),
-            btnEdit: document.getElementById('action-sheet-edit'),
-            btnDelete: document.getElementById('action-sheet-delete'),
-            btnCancel: document.getElementById('action-sheet-cancel'),
-            formElements: null
-        };
-
-        homeManualModal = {
-            modal: document.getElementById('home-manual-modal'),
-            closeBtn: document.getElementById('home-manual-close')
         };
 
         if ('serviceWorker' in navigator) {
@@ -427,16 +397,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         
         setupKeypadListeners();
-        setupActionSheetListeners();
         
         const btnSettings = document.getElementById('btn-settings');
         if (btnSettings) {
             btnSettings.addEventListener('click', openSettingsModal);
-        }
-
-        const btnHomeManual = document.getElementById('btn-home-manual');
-        if (btnHomeManual) {
-            btnHomeManual.addEventListener('click', openHomeManualModal);
         }
 
         navigate(state.currentPage, true);
@@ -1116,17 +1080,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function openManualModal() {
-        const modal = document.getElementById('manual-modal');
-        if (modal) {
-            modal.classList.add('show');
-            document.getElementById('manual-close').onclick = closeManualModal;
-        }
-    }
-    function closeManualModal() {
-        const modal = document.getElementById('manual-modal');
-        if (modal) modal.classList.remove('show');
-    }
     function openInfoModal(title, contentHtml) {
         if (!infoModal.modal) return;
         infoModal.title.textContent = title;
@@ -2570,37 +2523,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function openActionSheet(expenseId, formElements) {
-        state.currentActionExpenseId = expenseId;
-        actionSheet.formElements = formElements;
-        if(actionSheet.modal) actionSheet.modal.classList.add('show');
-    }
-
-    function closeActionSheet() {
-        state.currentActionExpenseId = null;
-        if(actionSheet.modal) actionSheet.modal.classList.remove('show');
-    }
-
-    function setupActionSheetListeners() {
-        if (!actionSheet.modal) return;
-        actionSheet.backdrop.onclick = closeActionSheet;
-        actionSheet.btnCancel.onclick = closeActionSheet;
-        actionSheet.btnEdit.onclick = () => {
-            if (state.currentActionExpenseId && actionSheet.formElements) {
-                populateFormForEdit(state.currentActionExpenseId, actionSheet.formElements);
-                closeActionSheet();
-            }
-        };
-        actionSheet.btnDelete.onclick = () => {
-            if (state.currentActionExpenseId) {
-                if (confirm(`Tem certeza que deseja excluir esta despesa?`)) {
-                    deleteFixedExpense(state.currentActionExpenseId);
-                }
-                closeActionSheet();
-            }
-        };
-    }
-    
     function setupCollapsibles() {
         const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
         collapsibleHeaders.forEach(header => {

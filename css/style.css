@@ -693,11 +693,7 @@ button {
 .btn-icon:active {
     opacity: 0.6;
 }
-.btn-edit-day svg {
-    stroke: var(--text-secondary);
-    width: 20px;
-    height: 20px;
-}
+
 .week-summary-item.active .btn-edit-day svg {
     stroke: var(--accent-primary);
 }
@@ -1218,34 +1214,6 @@ input[readonly] {
     cursor: pointer;
 }
 
-/* Styling for Rolldate picker to match dark theme */
-.rolldate-wrapper,
-.rolldate-panel {
-    background-color: var(--modal-color) !important;
-    color: var(--text-primary) !important;
-}
-
-.rolldate-item {
-    color: var(--text-primary) !important;
-}
-
-.rolldate-active {
-    background-color: var(--accent-primary) !important;
-    color: var(--text-primary) !important;
-}
-
-.rolldate-btns {
-    background-color: var(--modal-color) !important;
-    border-top: 1px solid var(--border-color) !important;
-}
-
-.rolldate-btn {
-    color: var(--accent-primary) !important;
-}
-
-.rolldate-title {
-    color: var(--text-primary) !important;
-}
 /* ====================================================== */
 /* 2A. ESTILOS DO NOVO ACTION SHEET (MENU DE CONTEXTO)    */
 /* ====================================================== */
@@ -1338,23 +1306,6 @@ input[readonly] {
 /* Adiciona o botão "..." apenas na lista de Despesas Salvas */
 #fixed-expense-saved-list .entry-info {
     position: relative; /* Necessário para o botão "..." */
-}
-
-.btn-more-options {
-    background: none;
-    border: none;
-    color: var(--text-secondary);
-    padding: 10px; /* Aumenta a área de toque */
-    margin-right: -10px; /* Compensa o padding */
-    cursor: pointer;
-    flex-shrink: 0;
-    margin-left: 10px;
-}
-.btn-more-options:active {
-    opacity: 0.6;
-}
-.btn-more-options svg {
-    stroke: var(--text-secondary);
 }
 
 
