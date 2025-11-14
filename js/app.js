@@ -685,18 +685,12 @@ document.addEventListener('DOMContentLoaded', () => {
                             renderDailyHero(entry); // This re-renders the hero section
                             renderWeekSummary(); // This re-renders the week summary
                             showNotification(`${valEl.previousElementSibling?.textContent || 'Valor'} salvo!`, 'success');
-                            renderDiario(); // Re-render the entire diario page to update closures
-                        }
-                    );
-                });
-                // Remove o botão add-btn se ele ainda existir no cache do DOM
-                const addBtn = btn.querySelector('.add-btn');
-                if (addBtn) {
-                    addBtn.remove();
-                }
-            }
-        });
-        // --- FIM DA MUDANÇA ---
+                                                renderDiario(); // Re-render the entire diario page to update closures
+                                            }
+                                        );
+                                    });
+                                }
+                            });        // --- FIM DA MUDANÇA ---
         
         const btnMetaDiaria = document.getElementById('btn-metaDiaria');
         if (btnMetaDiaria) {
