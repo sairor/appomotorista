@@ -1,4 +1,4 @@
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.6';
 const CACHE_NAME = `direcao-certa-v${APP_VERSION}`;
 const ASSETS_TO_CACHE = [
     '/',

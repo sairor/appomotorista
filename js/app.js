@@ -1052,9 +1052,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="timeline-value danger">${formatCurrencyRounded(despesaDia)}</span>
                         </div>
                          ${kmDia > 0 || horasDia > 0 ? `
-                        <div class="timeline-row" style="margin-top: 8px;">
-                             ${kmDia > 0 ? `<span class="timeline-label" style="font-size: 12px">KM: ${Math.max(0, kmDia).toFixed(0)}</span>` : ''}
-                             ${horasDia > 0 ? `<span class="timeline-label" style="font-size: 12px; margin-left: auto;">${formatHours(horasDia)}</span>` : ''}
+                        <div class="timeline-row" style="margin-top: 8px; justify-content: flex-start; gap: 15px;">
+                             ${kmDia > 0 ? `<span class="metric-km" style="font-size: 13px; font-weight: 600;">KM: ${Math.max(0, kmDia).toFixed(0)}</span>` : ''}
+                             ${horasDia > 0 ? `<span class="metric-time" style="font-size: 13px; font-weight: 600; margin-left: auto;">${formatHours(horasDia)}</span>` : ''}
                         </div>
                         ` : ''}
                 `;
@@ -1081,7 +1081,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="timeline-date-small">${fullDate}</span>
                             <span class="timeline-day-name">${dayName}</span>
                         </div>
-                        <span class="timeline-profit" style="color: ${hasData ? (lucroDia >= 0 ? 'var(--accent-green)' : 'var(--accent-red)') : 'var(--text-secondary)'}">
+                        <span class="timeline-profit ${hasData ? (lucroDia >= 0 ? 'info' : 'danger') : ''}" style="color: ${!hasData ? 'var(--text-secondary)' : ''}">
                             ${hasData ? formatCurrencyRounded(lucroDia) : '-'}
                         </span>
                     </div>
@@ -1584,7 +1584,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="timeline-date-small">${startStr} - ${endStr}</span>
                             <span class="timeline-day-name">Semana ${week.weekIndex}</span>
                         </div>
-                        <span class="timeline-profit" style="color: ${week.lucro >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                        <span class="timeline-profit ${week.lucro >= 0 ? 'info' : 'danger'}">
                             ${fmt(week.lucro)}
                         </span>
                     </div>
@@ -1601,9 +1601,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="timeline-value danger">${fmt(week.despesa)}</span>
                         </div>
                          ${week.km > 0 || week.horas > 0 ? `
-                        <div class="timeline-row" style="margin-top: 8px;">
-                             ${week.km > 0 ? `<span class="timeline-label" style="font-size: 12px">KM: ${Math.max(0, week.km).toFixed(0)}</span>` : ''}
-                             ${week.horas > 0 ? `<span class="timeline-label" style="font-size: 12px; margin-left: auto;">${formatHours(week.horas)}</span>` : ''}
+                        <div class="timeline-row" style="margin-top: 8px; justify-content: flex-start; gap: 15px;">
+                             ${week.km > 0 ? `<span class="metric-km" style="font-size: 13px; font-weight: 600;">${Math.max(0, week.km).toFixed(0)} km</span>` : ''}
+                             ${week.horas > 0 ? `<span class="metric-time" style="font-size: 13px; font-weight: 600; margin-left: auto;">${formatHours(week.horas)}</span>` : ''}
                         </div>
                         ` : ''}
                     </div>
@@ -1674,7 +1674,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     Dias trabalhados: <strong>${diasTrabalhados}</strong>.<br>
                     Média de lucro diário: <strong class="info">${fmt(avgLucroDia)}</strong>.<br>
-                    Total rodado: <strong>${somaKm.toFixed(0)} km</strong>.
+                    Total rodado: <strong class="metric-km">${somaKm.toFixed(0)} km</strong>.
                  `;
             }
         }
@@ -2510,12 +2510,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const endDateInput = document.getElementById('report-end-date');
         const startDateBtn = document.getElementById('report-start-date-btn');
         const endDateBtn = document.getElementById('report-end-date-btn');
-        const formatDateLocal = (date) => date.toISOString().split('T')[0];
+        const formatDateLocal = (date) => {
+            const offset = date.getTimezoneOffset() * 60000;
+            return new Date(date - offset).toISOString().split('T')[0];
+        };
         const today = new Date();
-        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-        const initialStartDate = formatDateLocal(firstDayOfMonth);
-        const initialEndDate = formatDateLocal(lastDayOfMonth);
+        const past30Days = new Date(today);
+        past30Days.setDate(today.getDate() - 30);
+
+        const initialStartDate = formatDateLocal(past30Days);
+        const initialEndDate = formatDateLocal(today);
         startDateInput.value = initialStartDate; endDateInput.value = initialEndDate;
         startDateBtn.textContent = formatDateForButton(initialStartDate);
         endDateBtn.textContent = formatDateForButton(initialEndDate);
@@ -3466,33 +3470,37 @@ document.addEventListener('DOMContentLoaded', () => {
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        // Registro normal (mantido para atualizações)
-        navigator.serviceWorker.register('/sw.js');
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (refreshing) return;
+            refreshing = true;
+            window.location.reload();
+        });
 
-        // Maneira robusta de pegar a versão: esperar o SW estar PRONTO
-        navigator.serviceWorker.ready.then((registration) => {
-            console.log('ServiceWorker is ready:', registration);
-
-            const askVersion = () => {
-                // Tenta enviar para o ativo
-                if (registration.active) {
-                    registration.active.postMessage({ type: 'GET_VERSION' });
-                }
-            };
-
-            askVersion();
-
-            // Tenta atualização automática para garantir que temos a versão mais recente
+        navigator.serviceWorker.register('/sw.js').then(registration => {
+            // Check for updates on load
             registration.update();
 
-            // Fallback apenas indica que não houve resposta, sem mentir a versão
-            setTimeout(() => {
-                const vEl = document.getElementById('app-version');
-                if (vEl && vEl.textContent.includes('Carregando')) {
-                    console.warn('SW notification timed out.');
-                    vEl.textContent = 'Alpha (Verificando...)';
-                }
-            }, 3000);
+            // Listen for new workers
+            registration.onupdatefound = () => {
+                const newWorker = registration.installing;
+                newWorker.onstatechange = () => {
+                    if (newWorker.state === 'installed') {
+                        if (navigator.serviceWorker.controller) {
+                            // New version available!
+                            showUpdateNotification(newWorker);
+                        } else {
+                            // Content cached for offline use.
+                            console.log('Content is cached for offline use.');
+                        }
+                    }
+                };
+            };
+
+            // Version check
+            if (registration.active) {
+                registration.active.postMessage({ type: 'GET_VERSION' });
+            }
         });
     });
 
@@ -3501,5 +3509,60 @@ if ('serviceWorker' in navigator) {
             const vEl = document.getElementById('app-version');
             if (vEl) vEl.textContent = `Alpha ${event.data.version}`;
         }
+    });
+}
+
+function showUpdateNotification(worker) {
+    // Create notification element
+    const notif = document.createElement('div');
+    notif.className = 'update-notification';
+    notif.innerHTML = `
+        <div style="flex: 1;">
+            <strong>Nova versão disponível!</strong>
+            <div style="font-size: 12px; opacity: 0.8;">Atualize para acessar as novidades.</div>
+        </div>
+        <button id="update-btn" style="background: white; color: var(--accent-primary); border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;">
+            Atualizar
+        </button>
+    `;
+
+    // Style
+    Object.assign(notif.style, {
+        position: 'fixed',
+        bottom: '80px', // Above navbar
+        left: '50%',
+        transform: 'translateX(-50%)',
+        backgroundColor: 'var(--accent-primary)',
+        color: 'white',
+        padding: '12px 20px',
+        borderRadius: '12px',
+        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+        zIndex: '9999',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '15px',
+        width: '90%',
+        maxWidth: '400px',
+        animation: 'slideUp 0.3s ease-out'
+    });
+
+    // Add keyframes if not exists
+    if (!document.getElementById('anim-style')) {
+        const style = document.createElement('style');
+        style.id = 'anim-style';
+        style.innerHTML = `
+            @keyframes slideUp {
+                from { transform: translate(-50%, 100%); opacity: 0; }
+                to { transform: translate(-50%, 0); opacity: 1; }
+            }
+         `;
+        document.head.appendChild(style);
+    }
+
+    document.body.appendChild(notif);
+
+    document.getElementById('update-btn').addEventListener('click', () => {
+        worker.postMessage({ type: 'SKIP_WAITING' });
+        notif.remove();
     });
 }

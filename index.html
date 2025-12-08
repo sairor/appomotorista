@@ -692,22 +692,20 @@
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">
                                     Lucro/Hora</div>
-                                <div id="kpi-profit-hour"
-                                    style="font-size: 14px; font-weight: 700; color: var(--accent-indigo);">--</div>
+                                <div id="kpi-profit-hour" class="info" style="font-size: 14px; font-weight: 700;">--
+                                </div>
                             </div>
                             <div class="kpi-card"
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Lucro/KM
                                 </div>
-                                <div id="kpi-profit-km"
-                                    style="font-size: 14px; font-weight: 700; color: var(--accent-green);">--</div>
+                                <div id="kpi-profit-km" class="info" style="font-size: 14px; font-weight: 700;">--</div>
                             </div>
                             <div class="kpi-card"
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Rec/KM
                                 </div>
-                                <div id="kpi-rev-km"
-                                    style="font-size: 14px; font-weight: 700; color: var(--text-primary);">--</div>
+                                <div id="kpi-rev-km" class="success" style="font-size: 14px; font-weight: 700;">--</div>
                             </div>
                         </div>
 
@@ -791,22 +789,22 @@
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">
                                     Lucro/Hora</div>
-                                <div id="month-kpi-profit-hour"
-                                    style="font-size: 14px; font-weight: 700; color: var(--accent-indigo);">--</div>
+                                <div id="month-kpi-profit-hour" class="info" style="font-size: 14px; font-weight: 700;">
+                                    --</div>
                             </div>
                             <div class="kpi-card"
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Lucro/KM
                                 </div>
-                                <div id="month-kpi-profit-km"
-                                    style="font-size: 14px; font-weight: 700; color: var(--accent-green);">--</div>
+                                <div id="month-kpi-profit-km" class="info" style="font-size: 14px; font-weight: 700;">--
+                                </div>
                             </div>
                             <div class="kpi-card"
                                 style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
                                 <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Rec/KM
                                 </div>
-                                <div id="month-kpi-rev-km"
-                                    style="font-size: 14px; font-weight: 700; color: var(--text-primary);">--</div>
+                                <div id="month-kpi-rev-km" class="success" style="font-size: 14px; font-weight: 700;">--
+                                </div>
                             </div>
                         </div>
 
@@ -1050,7 +1048,7 @@
                                     </svg>
                                     Saldo após Custos Variáveis
                                 </span>
-                                <span class="entry-value success" id="report-ganho-bruto">R$ 0,00</span>
+                                <span class="entry-value info" id="report-ganho-bruto">R$ 0,00</span>
                             </div>
                             <div class="entry-item main" id="btn-reportLucroLiquido"> <span class="entry-label">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
@@ -1090,11 +1088,11 @@
                             </div>
                             <div class="entry-item" id="btn-reportLucroKm">
                                 <span class="entry-label">Lucro por KM</span>
-                                <span class="entry-value success" id="report-lucro-km">R$ 0,00</span>
+                                <span class="entry-value info" id="report-receita-km">R$ 0,00</span>
                             </div>
                             <div class="entry-item" id="btn-reportReceitaKm">
                                 <span class="entry-label">Receita por KM</span>
-                                <span class="entry-value success" id="report-receita-km">R$ 0,00</span>
+                                <span class="entry-value success" id="report-receita-km-sem-fixas">R$ 0,00</span>
                             </div>
                             <div class="entry-item" id="btn-reportLucroHora">
                                 <span class="entry-label">Lucro por Hora</span>
@@ -1102,7 +1100,7 @@
                             </div>
                             <div class="entry-item" id="btn-reportReceitaHora">
                                 <span class="entry-label">Receita por Hora</span>
-                                <span class="entry-value info" id="report-receita-hora">R$ 0,00/h</span>
+                                <span class="entry-value success" id="report-lucro-hora-bruto">R$ 0,00/h</span>
                             </div>
                             <div class="entry-item" id="btn-reportReceitaDiariaMedia">
                                 <span class="entry-label">Receita Diária Média</span>
