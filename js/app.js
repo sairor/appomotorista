@@ -1774,6 +1774,37 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-export-json').onclick = exportDataToJson;
         document.getElementById('btn-import-json').onclick = importDataFromJson;
         document.getElementById('btn-export-csv').onclick = exportDataToCsv;
+
+        const btnForceUpdate = document.getElementById('btn-force-update');
+        if (btnForceUpdate) {
+            btnForceUpdate.onclick = async () => {
+                if (confirm('Isso irá buscar a versão mais recente e limpar dados temporários. Continuar?')) {
+                    showNotification('Atualizando sistema...', 'info');
+
+                    // 1. Unregister Service Workers
+                    if ('serviceWorker' in navigator) {
+                        try {
+                            const registrations = await navigator.serviceWorker.getRegistrations();
+                            for (const registration of registrations) {
+                                await registration.unregister();
+                            }
+                        } catch (e) { console.error('SW Unregister Error:', e); }
+                    }
+
+                    // 2. Clear Caches
+                    if ('caches' in window) {
+                        try {
+                            const keys = await caches.keys();
+                            await Promise.all(keys.map(key => caches.delete(key)));
+                        } catch (e) { console.error('Cache Clear Error:', e); }
+                    }
+
+                    // 3. Reload
+                    setTimeout(() => window.location.reload(true), 500);
+                }
+            };
+        }
+
         document.getElementById('btn-logout').onclick = () => {
             auth.signOut();
             localStorage.removeItem('loginTimestamp');

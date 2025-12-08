@@ -634,6 +634,9 @@ button {
     padding: 16px;
     padding-bottom: calc(16px + env(safe-area-inset-bottom));
     /* iOS Safe Area */
+    max-height: 90vh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
 }
 
 /* Display do Teclado */
@@ -2459,12 +2462,32 @@ input[style*="display: none"] {
 .clt-explanation-content li {
     margin-bottom: 6px;
 }
+
 /* ====================================================== */
 /* UTILITY CLASSES (Cores do Tema) */
 /* ====================================================== */
-.success { color: var(--accent-green) !important; }
-.danger { color: var(--accent-red) !important; }
-.info { color: var(--accent-primary) !important; } /* Azul para Lucro/Médias */
-.metric-km { color: var(--accent-purple) !important; } /* Roxo para KM */
-.metric-meta { color: var(--accent-orange) !important; }
-.metric-time { color: var(--text-secondary) !important; }
+.success {
+    color: var(--accent-green) !important;
+}
+
+.danger {
+    color: var(--accent-red) !important;
+}
+
+.info {
+    color: var(--accent-primary) !important;
+}
+
+/* Azul para Lucro/Médias */
+.metric-km {
+    color: var(--accent-purple) !important;
+}
+
+/* Roxo para KM */
+.metric-meta {
+    color: var(--accent-orange) !important;
+}
+
+.metric-time {
+    color: var(--text-secondary) !important;
+}
