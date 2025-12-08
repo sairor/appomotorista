@@ -1,117 +1,164 @@
-<!DOCTYPE html><html lang="pt-br"><head>
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Direção Certa</title>
+    <title>Direção Certa - Gestão Financeira para Motoristas</title>
+    <meta name="description"
+        content="O App definitivo para motoristas de aplicativo. Controle seus ganhos (Uber, 99, Indriver), calcule despesas e lucros reais por KM. 100% Gratuito.">
+    <meta name="keywords"
+        content="motorista, uber, 99, indriver, gestão financeira, controle de gastos, lucro por km, planilha motorista">
+    <meta name="author" content="Direção Certa">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://appomotorista.web.app/">
+    <meta property="og:title" content="Direção Certa - Gestão para Motoristas">
+    <meta property="og:description" content="Controle total dos seus ganhos e gastos. Saiba seu lucro real por KM.">
+    <meta property="og:image" content="https://appomotorista.web.app/lc.png">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://appomotorista.web.app/">
+    <meta property="twitter:title" content="Direção Certa - Gestão para Motoristas">
+    <meta property="twitter:description"
+        content="Controle total dos seus ganhos e gastos. Saiba seu lucro real por KM.">
+    <meta property="twitter:image" content="https://appomotorista.web.app/lc.png">
 
     <meta name="theme-color" content="#000000">
     <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <link rel="canonical" href="https://appomotorista.web.app/">
+    <link rel="apple-touch-icon" href="https://appomotorista.web.app/images/icon-192.png">
 
     <link rel="stylesheet" href="css/style.css">
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="js/version.js"></script>
-    <script src="js/app.js" defer=""></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="js/app.js" defer></script>
 
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
     <script>
-      const firebaseConfig = {
-        apiKey: "AIzaSyAFEnLFDE3KIhsNETYarn7FfK4wOR1SZZg",
-        authDomain: "appomotorista.firebaseapp.com",
-        projectId: "appomotorista",
-        storageBucket: "appomotorista.firebasestorage.app",
-        messagingSenderId: "404752357067",
-        appId: "1:404752357067:web:bd9b39e7e7651d29f66d4e",
-        measurementId: "G-L6VY2B6NX8"
-      };
+        const firebaseConfig = {
+            apiKey: "AIzaSyAFEnLFDE3KIhsNETYarn7FfK4wOR1SZZg",
+            authDomain: "appomotorista.firebaseapp.com",
+            projectId: "appomotorista",
+            storageBucket: "appomotorista.firebasestorage.app",
+            messagingSenderId: "404752357067",
+            appId: "1:404752357067:web:bd9b39e7e7651d29f66d4e",
+            measurementId: "G-L6VY2B6NX8"
+        };
 
-      // Initialize Firebase
-      firebase.initializeApp(firebaseConfig);
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
     </script>
 </head>
+
 <body>
-    <div id="watermark" class="watermark"></div>
-    
-    <div id="auth-container" style="display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 100vh; text-align: center; padding: 20px; box-sizing: border-box;">
+    <div class="watermark" id="app-version">Alpha Carregando...</div>
+
+    <div id="auth-container" class="auth-container">
         <h1>Bem-vindo ao Direção Certa</h1>
-        
-        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
+
+        <p class="auth-description">
             Seu parceiro essencial para otimizar seus ganhos como motorista de aplicativo.
             Monitore receitas, despesas e quilometragem para garantir que cada corrida valha a pena.
         </p>
-        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
+        <p class="auth-description">
             Sua jornada para uma gestão financeira inteligente começa aqui!
         </p>
 
         <p>Faça login para continuar</p>
-        <button id="google-login-btn" style="background-color: #4285F4; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-bottom: 30px;">
+        <button id="google-login-btn" class="google-login-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                <path
+                    d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .533 5.333.533 12S5.867 24 12.48 24c3.44 0 6.013-1.147 8.027-3.24 2.053-2.053 2.627-5.053 2.627-7.36 0-.52-.053-1.04-.147-1.48h-10.507z" />
+            </svg>
             Login com Google
         </button>
 
         <a href="https://www.instagram.com/ligacoopriodejaneiro/" target="_blank" rel="noopener noreferrer">
-            <img src="lc.png" alt="Banner Ligacoop" style="width: 225px; height: 225px; border-radius: 8px; margin-bottom: 15px;">
+            <img src="lc.png" alt="Banner Ligacoop" class="banner-img">
         </a>
-        
-        <p style="margin-bottom: 20px; max-width: 400px; color: var(--text-secondary);">
-            Conheça a <strong>Ligacoop</strong>: uma cooperativa de motoristas que busca ganhos dignos e decisões coletivas.
-            Diferente de outros aplicativos, como cooperativa, a Ligacoop não pode ser vendida sem a autorização da maioria dos cooperados, garantindo a segurança e o futuro do seu trabalho.
+
+        <p class="auth-description">
+            Conheça a <strong>Ligacoop</strong>: uma cooperativa de motoristas que busca ganhos dignos e decisões
+            coletivas.
+            Diferente de outros aplicativos, como cooperativa, a Ligacoop não pode ser vendida sem a autorização da
+            maioria dos cooperados, garantindo a segurança e o futuro do seu trabalho.
             Clique no banner e junte-se a nós para fortalecer a categoria!
         </p>
 
-        <div style="height: 1px; background-color: var(--text-secondary); margin: 20px 0;"></div>
-        <p style="margin-bottom: 15px; max-width: 400px; color: var(--text-secondary);">
+        <div class="auth-divider"></div>
+        <p class="auth-description">
             Novo por aqui? Entenda como o Direção Certa pode te ajudar a organizar suas finanças.
         </p>
-        <button id="open-home-manual-from-auth" style="background-color: var(--accent-primary); color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; margin-bottom: 30px;">
+        <button id="open-home-manual-from-auth" class="manual-btn">
             Manual Simplificado
         </button>
 
-        <div id="manual-content-section" style="display: none;">
-            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Manual Simplificado</div>
-            <div class="manual-content-inner" style="padding: 15px; overflow-y: auto;">
-                <style>
-                    .manual-content-inner h2 { font-size: 22px; color: #64B5F6; margin-top: 20px; margin-bottom: 10px; }
-                    .manual-content-inner h3 { font-size: 18px; color: #FFD700; margin-top: 15px; margin-bottom: 8px; }
-                    .manual-content-inner p { margin-bottom: 15px; line-height: 1.6; color: #d2d2d7; }
-                    .manual-content-inner ul { list-style-position: inside; padding-left: 10px; margin-bottom: 15px; }
-                    .manual-content-inner li { margin-bottom: 8px; }
-                    .manual-content-inner strong { color: #FFD700; font-weight: 600; }
-                </style>
+        <div id="manual-content-section" class="manual-content-collapsible hidden">
+            <div class="card-header"
+                style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Manual
+                Simplificado</div>
+            <div class="manual-content-inner">
 
                 <section>
                     <h2>1. Configurações Iniciais</h2>
-                    <p>Antes de começar a usar o aplicativo, é importante configurar alguns parâmetros essenciais que influenciarão todos os cálculos e relatórios. Acesse as configurações clicando no ícone de engrenagem no canto superior direito da tela principal.</p>
+                    <p>Antes de começar a usar o aplicativo, é importante configurar alguns parâmetros essenciais que
+                        influenciarão todos os cálculos e relatórios. Acesse as configurações clicando no ícone de
+                        engrenagem no canto superior direito da tela principal.</p>
                     <h3>Meta de Ganhos (Líquido)</h3>
-                    <p>Defina o valor líquido que você deseja alcançar mensalmente. Esta meta é usada para calcular a sua meta diária e o KM estimado para atingi-la.</p>
+                    <p>Defina o valor líquido que você deseja alcançar mensalmente. Esta meta é usada para calcular a
+                        sua meta diária e o KM estimado para atingi-la.</p>
                     <h3>Dias Trabalhados no Mês</h3>
-                    <p>Informe quantos dias por mês você planeja trabalhar. Este valor ajuda a distribuir sua meta mensal e despesas fixas de forma mais realista.</p>
+                    <p>Informe quantos dias por mês você planeja trabalhar. Este valor ajuda a distribuir sua meta
+                        mensal e despesas fixas de forma mais realista.</p>
                     <h3>Valor Mínimo por KM</h3>
-                    <p>Estabeleça o valor mínimo que você considera aceitável ganhar por quilômetro rodado. Essencial para avaliar a rentabilidade das corridas.</p>
+                    <p>Estabeleça o valor mínimo que você considera aceitável ganhar por quilômetro rodado. Essencial
+                        para avaliar a rentabilidade das corridas.</p>
                     <h3>Consumo (KM/L ou KM/m³)</h3>
-                    <p>Insira o consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico de GNV). Fundamental para o cálculo preciso dos custos com combustível.</p>
+                    <p>Insira o consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico
+                        de GNV). Fundamental para o cálculo preciso dos custos com combustível.</p>
                     <h3>Preço do Combustível</h3>
-                    <p>Mantenha o preço atual do combustível atualizado para garantir que os cálculos de custo e lucro por KM sejam precisos.</p>
+                    <p>Mantenha o preço atual do combustível atualizado para garantir que os cálculos de custo e lucro
+                        por KM sejam precisos.</p>
                 </section>
 
                 <section>
                     <h2>2. Aba "Dia a Dia"</h2>
-                    <p>Esta é a tela principal para registrar suas atividades diárias e acompanhar seu desempenho em tempo real.</p>
+                    <p>Esta é a tela principal para registrar suas atividades diárias e acompanhar seu desempenho em
+                        tempo real.</p>
                     <h3>Objetivo</h3>
-                    <p>Registrar detalhadamente suas receitas, despesas e quilometragem diária para que o aplicativo possa calcular seu saldo, métricas de desempenho e progresso em relação às suas metas.</p>
+                    <p>Registrar detalhadamente suas receitas, despesas e quilometragem diária para que o aplicativo
+                        possa calcular seu saldo, métricas de desempenho e progresso em relação às suas metas.</p>
                     <h3>O que você pode fazer aqui:</h3>
                     <ul>
-                        <li><strong>Selecionar Data:</strong> Visualize ou edite dados de dias anteriores ou futuros.</li>
-                        <li><strong>Saldo do Dia:</strong> Veja um resumo rápido de receitas, despesas e saldo líquido do dia.</li>
-                        <li><strong>Métricas Principais:</strong> Registre KM Inicial/Final e Hora Inicial/Final para calcular KM rodados e horas trabalhadas.</li>
-                        <li><strong>Receitas do Dia:</strong> Adicione os ganhos brutos de cada plataforma (Uber, 99, etc.) e outras fontes.</li>
-                        <li><strong>Despesas Diárias:</strong> Registre todos os gastos variáveis do dia (combustível, alimentação, pedágio, manutenção).</li>
-                        <li><strong>Resumo da Semana:</strong> Acompanhe um resumo dos seus ganhos e gastos dos últimos 7 dias, com opções para editar ou limpar dados.</li>
+                        <section>
+                            <h2>6. Resumo Semanal e Análise CLT</h2>
+                            <p>Entenda seu desempenho na semana com a nova visualização.</p>
+                            <h3>Linha do Tempo</h3>
+                            <p>Veja seus ganhos dia a dia. Dias sem registro aparecem como "Folga".</p>
+                            <h3>Cartão CLT (PEA)</h3>
+                            <p>Compara seu lucro por hora com um salário mínimo CLT (R$ 20/h). Se estiver abaixo, o
+                                cartão fica vermelho (Atenção). Se acima, verde (Saudável).</p>
+                        </section>
+                        <li><strong>Saldo do Dia:</strong> Veja um resumo rápido de receitas, despesas e saldo líquido
+                            do dia.</li>
+                        <li><strong>Métricas Principais:</strong> Registre KM Inicial/Final e Hora Inicial/Final para
+                            calcular KM rodados e horas trabalhadas.</li>
+                        <li><strong>Receitas do Dia:</strong> Adicione os ganhos brutos de cada plataforma (Uber, 99,
+                            etc.) e outras fontes.</li>
+                        <li><strong>Despesas Diárias:</strong> Registre todos os gastos variáveis do dia (combustível,
+                            alimentação, pedágio, manutenção).</li>
+                        <li><strong>Resumo da Semana:</strong> Acompanhe um resumo dos seus ganhos e gastos dos últimos
+                            7 dias, com opções para editar ou limpar dados.</li>
                     </ul>
                 </section>
 
@@ -119,638 +166,1164 @@
                     <h2>3. Aba "Despesas"</h2>
                     <p>Gerencie suas despesas fixas e recorrentes para ter uma visão completa dos seus custos.</p>
                     <h3>Objetivo</h3>
-                    <p>Cadastrar e acompanhar despesas que não são diárias, como aluguel de carro, seguro, parcelas, etc., garantindo que todos os custos sejam considerados nos relatórios.</p>
+                    <p>Cadastrar e acompanhar despesas que não são diárias, como aluguel de carro, seguro, parcelas,
+                        etc., garantindo que todos os custos sejam considerados nos relatórios.</p>
                     <h3>Tipos de Despesas:</h3>
                     <ul>
                         <li><strong>Única:</strong> Despesas que ocorrem uma única vez.</li>
                         <li><strong>Recorrente:</strong> Despesas que se repetem mensalmente (ex: aluguel).</li>
                         <li><strong>Parcelada:</strong> Despesas divididas em um número fixo de pagamentos.</li>
                     </ul>
-                    <p>Você pode registrar o nome, valor e data de cada despesa, e o aplicativo ajudará a gerenciar os pagamentos mensais.</p>
+                    <p>Você pode registrar o nome, valor e data de cada despesa, e o aplicativo ajudará a gerenciar os
+                        pagamentos mensais.</p>
                 </section>
 
                 <section>
                     <h2>4. Aba "Relatórios"</h2>
                     <p>Analise seu desempenho financeiro detalhado em qualquer período selecionado.</p>
                     <h3>Objetivo</h3>
-                    <p>Obter uma análise aprofundada dos seus ganhos, custos e lucratividade, com métricas chave e gráficos visuais para auxiliar na tomada de decisões.</p>
+                    <p>Obter uma análise aprofundada dos seus ganhos, custos e lucratividade, com métricas chave e
+                        gráficos visuais para auxiliar na tomada de decisões.</p>
                     <h3>O que você pode encontrar aqui:</h3>
                     <ul>
-                        <li><strong>Resumo do Período:</strong> Faturamento Total, Custo Total, Saldo após Custos Variáveis e Resultado Líquido (Lucro/Prejuízo).</li>
-                        <li><strong>Métricas de Desempenho:</strong> Total KM Rodados, Custo por KM, Lucro por KM, Receita por KM, Lucro por Hora, Receita por Hora, Receita Diária Média, Lucro Diário Médio, Taxa de Combustível e Ponto de Equilíbrio.</li>
-                        <li><strong>Gráficos:</strong> Desempenho por Dia da Semana, Análise de Despesas e Análise de Ganhos para uma visualização clara dos dados.</li>
+                        <li><strong>Resumo do Período:</strong> Faturamento Total, Custo Total, Saldo após Custos
+                            Variáveis e Resultado Líquido (Lucro/Prejuízo).</li>
+                        <li><strong>Métricas de Desempenho:</strong> Total KM Rodados, Custo por KM, Lucro por KM,
+                            Receita por KM, Lucro por Hora, Receita por Hora, Receita Diária Média, Lucro Diário Médio,
+                            Taxa de Combustível e Ponto de Equilíbrio.</li>
+                        <li><strong>Gráficos:</strong> Desempenho por Dia da Semana, Análise de Despesas e Análise de
+                            Ganhos para uma visualização clara dos dados.</li>
                     </ul>
                 </section>
             </div>
         </div>
 
-        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
-            <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 10px;">
+        <div class="auth-footer">
+            <p class="auth-description" style="font-size: 14px; margin-bottom: 10px;">
                 Este aplicativo é <strong>gratuito</strong> e desenvolvido para ajudar a comunidade de motoristas.
                 Se você gostou e quer apoiar o projeto, considere fazer uma doação via Pix!
             </p>
-            <img src="pix.jpeg" alt="QR Code Pix" style="width: 150px; height: 150px; border-radius: 8px; margin-bottom: 10px;">
+            <img src="pix.jpeg" alt="QR Code Pix" class="pix-img">
             <p style="font-size: 14px; color: var(--text-secondary);">Chave Pix: sairo.madureira@outlook.com</p>
             <p style="font-size: 14px; color: var(--text-secondary); margin-top: 15px;">
-                Sugestões ou erros? Entre em contato via WhatsApp: 
-                <a href="https://wa.me/5521959313916" target="_blank" style="color: var(--accent-primary); text-decoration: none;">(21) 95931-3916</a>
+                Sugestões ou erros? Entre em contato via WhatsApp:
+                <a href="https://wa.me/5521959313916" target="_blank" class="contact-link">(21) 95931-3916</a>
             </p>
         </div>
 
-        </div>
+    </div>
     </div>
     <div id="app-content" style="display: none;">
-    <header id="main-header">
-        <div id="header-title-container">
-            <h1 id="header-title">Dia a Dia</h1> 
-            
-            <div class="date-selector" style="display: block;"> 
-                <input type="date" id="date-picker-rolldate" class="date-input-hidden">
-                <button type-"button"="" id="date-picker-btn" class="header-subtitle">
-                    <span id="date-display">Carregando...</span> 
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: middle;"><path d="m6 9 6 6 6-6"></path></svg>
-                </button>
-            </div>
-        </div>
-        
-        <button id="btn-settings" class="header-button">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 7h-9"></path>
-                <path d="M14 17H5"></path>
-                <circle cx="17" cy="17" r="3"></circle>
-                <circle cx="7" cy="7" r="3"></circle>
-            </svg>
-        </button>
-    </header>
+        <header id="main-header">
+            <div id="header-title-container">
+                <div style="display: flex; align-items: center;">
+                    <h1 id="header-title" style="margin-right: 5px;">Dia a Dia</h1>
+                    <button id="btn-week-view" class="header-action-btn" title="Resumo Semanal">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-calendar-range">
+                            <rect width="18" height="18" x="3" y="4" rx="2" />
+                            <path d="M16 2v4" />
+                            <path d="M8 2v4" />
+                            <path d="M3 10h18" />
+                            <path d="M17 14h-6" />
+                            <path d="M13 18H7" />
+                            <path d="M7 14h.01" />
+                            <path d="M17 18h.01" />
+                        </svg>
+                    </button>
+                </div>
 
-    <main id="page-content">
+                <div class="date-selector" style="display: block;">
+                    <input type="date" id="date-picker-rolldate" class="date-input-hidden">
+                    <button type-"button"="" id="date-picker-btn" class="header-subtitle">
+                        <span id="date-display">Carregando...</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            style="vertical-align: middle;">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-settings" class="header-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 7h-9"></path>
+                    <path d="M14 17H5"></path>
+                    <circle cx="17" cy="17" r="3"></circle>
+                    <circle cx="7" cy="7" r="3"></circle>
+                </svg>
+            </button>
+        </header>
+
+        <main id="page-content">
         </main>
 
-    <nav class="bottom-nav">
-        <button class="nav-button active" data-page="diario">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path><path d="M8 14h.01"></path><path d="M12 14h.01"></path><path d="M16 14h.01"></path><path d="M8 18h.01"></path><path d="M12 18h.01"></path><path d="M16 18h.01"></path></svg>
-            <span>Dia a Dia</span>
-        </button>
-        <button class="nav-button" data-page="cadastro">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"></path><path d="M18 20V4"></path><path d="M6 20V16"></path></svg>
-            <span>Despesas</span>
-        </button>
-        <button class="nav-button" data-page="relatorios">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
-            <span>Relatórios</span>
-        </button>
-    </nav>
+        <nav class="bottom-nav">
+            <button class="nav-button active" data-page="diario">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 2v4"></path>
+                    <path d="M16 2v4"></path>
+                    <rect width="18" height="18" x="3" y="4" rx="2"></rect>
+                    <path d="M3 10h18"></path>
+                    <path d="M8 14h.01"></path>
+                    <path d="M12 14h.01"></path>
+                    <path d="M16 14h.01"></path>
+                    <path d="M8 18h.01"></path>
+                    <path d="M12 18h.01"></path>
+                    <path d="M16 18h.01"></path>
+                </svg>
+                <span>Dia a Dia</span>
+            </button>
+            <button class="nav-button" data-page="semana">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-calendar-range">
+                    <rect width="18" height="18" x="3" y="4" rx="2" />
+                    <path d="M16 2v4" />
+                    <path d="M8 2v4" />
+                    <path d="M3 10h18" />
+                    <path d="M17 14h-6" />
+                    <path d="M13 18H7" />
+                    <path d="M7 14h.01" />
+                    <path d="M17 18h.01" />
+                </svg>
+                <span>Semana</span>
+            </button>
+            <button class="nav-button" data-page="mes">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    class="lucide lucide-calendar-days">
+                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                    <line x1="16" x2="16" y1="2" y2="6" />
+                    <line x1="8" x2="8" y1="2" y2="6" />
+                    <line x1="3" x2="21" y1="10" y2="10" />
+                    <path d="M8 14h.01" />
+                    <path d="M12 14h.01" />
+                    <path d="M16 14h.01" />
+                    <path d="M8 18h.01" />
+                    <path d="M12 18h.01" />
+                    <path d="M16 18h.01" />
+                </svg>
+                <span>Mês</span>
+            </button>
+            <button class="nav-button" data-page="cadastro">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20V10"></path>
+                    <path d="M18 20V4"></path>
+                    <path d="M6 20V16"></path>
+                </svg>
+                <span>Despesas</span>
+            </button>
+            <button class="nav-button" data-page="relatorios">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 3v18h18"></path>
+                    <path d="m19 9-5 5-4-4-3 3"></path>
+                </svg>
+                <span>Relatórios</span>
+            </button>
+        </nav>
 
 
 
-    <template id="template-diario">
-        <div class="page-container">
+        <template id="template-diario">
+            <div class="page-container">
 
-
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="saldo-do-dia-content">
-                    <span class="header-title-text">Saldo do Dia</span>
-                </div>
-                <div id="saldo-do-dia-content" class="collapsible-content">
-                    <div id="btn-heroSaldoDia" class="daily-summary-hero-content">
-                        <span class="summary-value info" id="hero-saldo-dia">R$ 0,00</span>
-                        
-                        <div class="hero-metrics">
-                            <div class="hero-metric-item">
-                                <span>Receita</span>
-                                <span id="hero-receita-dia">R$ 0,00</span>
-                            </div>
-                            <div class="hero-metric-item">
-                                <span>Despesa</span>
-                                <span id="hero-despesa-dia">R$ 0,00</span>
-                            </div>
-                            <div class="hero-metric-item">
-                                <span>KM Rodados</span>
-                                <span id="hero-km-dia">0 km</span>
-                            </div>
-                        </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="metricas-principais-content">
-                    <span class="header-title-text">Métricas Principais</span>
-                </div>
-                <div id="metricas-principais-content" class="collapsible-content">
-                    <div class="daily-entry-grid">
-                        <div class="entry-item" id="btn-kmInicial">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"></path></svg> KM Inicial</span>
-                            <span class="entry-value metric-km" id="val-kmInicial">0</span>
-                        </div>
-                        <div class="entry-item" id="btn-kmFinal">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flag"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg> KM Final</span>
-                            <span class="entry-value metric-km" id="val-kmFinal">0</span>
-                        </div>
-                        <div class="entry-item" id="btn-horaInicial">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-alarm-clock"><circle cx="12" cy="12" r="7"></circle><polyline points="12 9 12 12 13.5 13.5"></polyline><path d="M4.5 4.5L9 9"></path><path d="M15 9l4.5-4.5"></path><path d="M4.5 19.5L9 15"></path><path d="M15 15l4.5 4.5"></path></svg> Hora Inicial</span>
-                            <span class="entry-value metric-time" id="val-horaInicial">00:00</span>
-                        </div>
-                        <div class="entry-item" id="btn-horaFinal">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-timer"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="12" y1="14" y2="18"></line><path d="M4 13a8 8 0 0 0 16 0 8 8 0 0 0-16 0"></path><path d="M12 2v2"></path></svg> Hora Final</span>
-                            <span class="entry-value metric-time" id="val-horaFinal">00:00</span>
-                        </div>
-                        <div class="entry-item" id="btn-metaDiaria">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-target"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg> Meta Diária</span>
-                            <span class="entry-value metric-meta" id="val-metaDiaria">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-kmEstimadoMeta">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-route"><path d="M3 17h3L10 7h5l3 10h3"></path></svg> KM Estimado p/ Meta</span>
-                            <span class="entry-value metric-meta" id="val-kmEstimadoMeta">0 km</span>
-                        </div>
+                <!-- Smart Summary Card -->
+                <div class="card" id="smart-summary-card">
+                    <div class="card-header collapsible-header" data-target="smart-summary-content">
+                        <span class="header-title-text">Balanço do Dia</span>
+                    </div>
+                    <div id="smart-summary-content" class="card-content collapsible-content" style="padding: 16px;">
+                        <p id="smart-summary-text"
+                            style="color: var(--text-primary); font-size: 15px; line-height: 1.6;">
+                            <!-- Texto será injetado via JS -->
+                        </p>
                     </div>
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="receitas-do-dia-content">
-                    <span class="header-title-text">Receitas do Dia</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="receitas-do-dia-content" class="collapsible-content">
-                    <div class="daily-entry-grid">
-                        <div class="entry-item" id="btn-ganhosUber">
-                            <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg>
-                                Ganhos Uber
-                            </span>
-                            <span class="entry-value success" id="val-ganhosUber">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-ganhosTaxi">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg> Ganhos Taxi</span>
-                            <span class="entry-value success" id="val-ganhosTaxi">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-ganhos99">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-tag"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414L14.586 22.414a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828L12.586 2.586z"></path><circle cx="8.5" cy="8.5" r="1.5"></circle></svg> Ganhos 99</span>
-                            <span class="entry-value success" id="val-ganhos99">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-ganhosIndriver">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car"><path d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z"></path><circle cx="7" cy="13" r="1"></circle><circle cx="17" cy="13" r="1"></circle></svg> Ganhos Indriver</span>
-                            <span class="entry-value success" id="val-ganhosIndriver">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-ganhosLigacoop">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-handshake"><path d="M12 11.5l-6 6L2 13V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.5l-6-6Z"></path><path d="M16 11.5l6 6V13a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v7.5l6-6Z"></path></svg> Ganhos Ligacoop</span>
-                            <span class="entry-value success" id="val-ganhosLigacoop">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-ganhosOutros">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg> Outros Ganhos</span>
-                            <span class="entry-value success" id="val-ganhosOutros">R$ 0,00</span>
-                        </div>
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="saldo-do-dia-content">
+                        <span class="header-title-text">Saldo do Dia</span>
                     </div>
-                </div>
-            </div>
+                    <div id="saldo-do-dia-content" class="collapsible-content">
+                        <div id="btn-heroSaldoDia" class="daily-summary-hero-content">
+                            <span class="summary-value info" id="hero-saldo-dia">R$ 0,00</span>
 
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="despesas-diarias-content">
-                    <span class="header-title-text">Despesas Diárias</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="despesas-diarias-content" class="collapsible-content">
-                    <div class="daily-entry-grid">
-                        <div class="entry-item" id="btn-gasolina">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-fuel"><path d="M18 20V8h2c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h2v12"></path><path d="M6 20h12"></path><path d="M12 14v-2"></path><path d="M12 10V8"></path></svg> Gasolina</span>
-                            <span class="entry-value danger" id="val-gasolina">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-gnv">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wind"><path d="M17.74 15.74a2 2 0 0 0-2.83-2.83L7 20l-4-4 1.5-1.5a2 2 0 0 0 0-2.83L10 7l4-4 1.5 1.5a2 2 0 0 0 2.83 0L20 7l-4 4 1.5 1.5a2 2 0 0 0 0 2.83z"></path></svg> GNV</span>
-                            <span class="entry-value danger" id="val-gnv">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-eletroposto">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-zap"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> Eletroposto</span>
-                            <span class="entry-value danger" id="val-eletroposto">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-alimentacao">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sandwich"><path d="M3 10h18v.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 10.5V10Z"></path><path d="M12 2v2"></path><path d="M12 18v4"></path><path d="M17 5H7a4 4 0 0 0-4 4v2a7 7 0 0 0 7 7h4a7 7 0 0 0 7-7V9a4 4 0 0 0-4-4Z"></path></svg> Alimentação</span>
-                            <span class="entry-value danger" id="val-alimentacao">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-pedagio">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-toll-road"><path d="M12 2v20"></path><path d="M18 6h-6"></path><path d="M18 10h-6"></path><path d="M18 14h-6"></path><path d="M18 18h-6"></path><path d="M6 6h-.01"></path><path d="M6 10h-.01"></path><path d="M6 14h-.01"></path><path d="M6 18h-.01"></path></svg> Pedágio</span>
-                            <span class="entry-value danger" id="val-pedagio">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-manutencao">
-                            <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-2.53 2.53a1 1 0 0 0-1.4 0L3.3 16.7a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1 7.94-7.94l2.53-2.53a1 1 0 0 0 0-1.4Z"></path><path d="m21.2 2.8-4.4 4.4"></path><path d="m18 5-3 3"></path></svg> Manutenção</span>
-                            <span class="entry-value danger" id="val-manutencao">R$ 0,00</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="resumo-semana-content">
-                    <span class="header-title-text">Resumo da Semana</span>
-                </div>
-                <div id="resumo-semana-content" class="collapsible-content">
-                    <ul class="entry-list" id="week-summary-list">
-                        <li class="empty-state">Carregando dados da semana...</li>
-                    </ul>
-                    <div class="week-summary-legend">
-                        <span class="legend-item"><span class="legend-color success"></span> Receita</span>
-                        <span class="legend-item"><span class="legend-color danger"></span> Despesa</span>
-                        <span class="legend-item-small">(Valores arredondados)</span>
-                    </div>
-                </div>
-            </div>
-
-
-
-        </div>
-    </template>
-
-    <template id="template-cadastro">
-        <div class="page-container">
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="fixed-expense-form-content">
-                    <span class="header-title-text">Nova Despesa</span>
-                </div>
-                <div id="fixed-expense-form-content" class="collapsible-content">
-                <form id="fixed-expense-form">
-                    <div class="form-group">
-                        <label for="fixed-nome">Descrição</label>
-                        <input type="text" id="fixed-nome" placeholder="Ex: IPVA, Aluguel do carro...">
-                    </div>
-
-                    <div class="toggle-container">
-                        <label class="toggle-label">
-                            <input type="radio" name="expense-type" value="unica" checked="">
-                            <span class="toggle-button">Única</span>
-                        </label>
-                        <label class="toggle-label">
-                            <input type="radio" name="expense-type" value="recorrente">
-                            <span class="toggle-button">Recorrente</span>
-                        </label>
-                        <label class="toggle-label">
-                            <input type="radio" name="expense-type" value="parcelada">
-                            <span class="toggle-button">Parcelada</span>
-                        </label>
-                    </div>
-
-                    <div class="form-fields" data-type="unica">
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="unica-value">Valor Total (R$)</label>
-                                <input type="text" id="unica-value" placeholder="0,00" readonly="">
-                            </div>
-                            <div class="form-group">
-                                <label for="unica-date">Data de Pagamento</label>
-                                <div class="date-input-wrapper">
-                                    <input type="date" id="unica-date" class="date-input-hidden">
-                                    <button type="button" id="unica-date-btn" class="date-button-like">_</button>
+                            <div class="hero-metrics">
+                                <div class="hero-metric-item">
+                                    <span class="summary-label">Horas</span>
+                                    <span class="summary-value metric-time" id="hero-horas-dia">0h</span>
+                                </div>
+                                <div class="hero-metric-item">
+                                    <span class="summary-label">Receita</span>
+                                    <span class="summary-value success" id="hero-receita-dia">R$ 0,00</span>
+                                </div>
+                                <div class="hero-metric-item">
+                                    <span class="summary-label">Despesa</span>
+                                    <span class="summary-value danger" id="hero-despesa-dia">R$ 0,00</span>
+                                </div>
+                                <div class="hero-metric-item">
+                                    <span class="summary-label">KM Rodados</span>
+                                    <span class="summary-value metric-km" id="hero-km-dia">0 km</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-fields" data-type="recorrente" style="display: none;">
-                        <div class="form-group">
-                            <label for="recorrente-value">Valor Mensal (R$)</label>
-                            <input type="text" id="recorrente-value" placeholder="0,00" readonly="">
+                    <div class="card">
+                        <div class="card-header collapsible-header" data-target="metricas-principais-content">
+                            <span class="header-title-text">Métricas Principais</span>
                         </div>
-                        <div class="form-group">
-                            <label for="recorrente-date">Data de Início da Cobrança</label>
-                            <div class="date-input-wrapper">
-                                <input type="date" id="recorrente-date" class="date-input-hidden">
-                                <button type="button" id="recorrente-date-btn" class="date-button-like">--/--/----</button>
+                        <div id="metricas-principais-content" class="collapsible-content">
+                            <div class="daily-entry-grid">
+                                <div class="entry-item" id="btn-kmInicial">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-route">
+                                            <path d="M3 17h3L10 7h5l3 10h3"></path>
+                                        </svg> KM Inicial</span>
+                                    <span class="entry-value metric-km" id="val-kmInicial">0</span>
+                                </div>
+                                <div class="entry-item" id="btn-kmFinal">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-flag">
+                                            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+                                            <line x1="4" x2="4" y1="22" y2="15"></line>
+                                        </svg> KM Final</span>
+                                    <span class="entry-value metric-km" id="val-kmFinal">0</span>
+                                </div>
+                                <div class="entry-item" id="btn-horaInicial">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-alarm-clock">
+                                            <circle cx="12" cy="12" r="7"></circle>
+                                            <polyline points="12 9 12 12 13.5 13.5"></polyline>
+                                            <path d="M4.5 4.5L9 9"></path>
+                                            <path d="M15 9l4.5-4.5"></path>
+                                            <path d="M4.5 19.5L9 15"></path>
+                                            <path d="M15 15l4.5 4.5"></path>
+                                        </svg> Hora Inicial</span>
+                                    <span class="entry-value metric-time" id="val-horaInicial">00:00</span>
+                                </div>
+                                <div class="entry-item" id="btn-horaFinal">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-timer">
+                                            <line x1="10" x2="14" y1="2" y2="2"></line>
+                                            <line x1="12" x2="12" y1="14" y2="18"></line>
+                                            <path d="M4 13a8 8 0 0 0 16 0 8 8 0 0 0-16 0"></path>
+                                            <path d="M12 2v2"></path>
+                                        </svg> Hora Final</span>
+                                    <span class="entry-value metric-time" id="val-horaFinal">00:00</span>
+                                </div>
+                                <div class="entry-item" id="btn-metaDiaria">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-target">
+                                            <circle cx="12" cy="12" r="10"></circle>
+                                            <circle cx="12" cy="12" r="6"></circle>
+                                            <circle cx="12" cy="12" r="2"></circle>
+                                        </svg> Meta Diária</span>
+                                    <span class="entry-value metric-meta" id="val-metaDiaria">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-kmEstimadoMeta">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="24"
+                                            height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-route">
+                                            <path d="M3 17h3L10 7h5l3 10h3"></path>
+                                        </svg> KM Estimado p/ Meta</span>
+                                    <span class="entry-value metric-meta" id="val-kmEstimadoMeta">0 km</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="form-fields" data-type="parcelada" style="display: none;">
-                        <div class="toggle-container-condensed">
-                            <label class="toggle-label">
-                                <input type="radio" name="parcelada-tipo-valor" value="parcela" checked="">
-                                <span class="toggle-button">Valor da Parcela</span>
-                            </label>
-                            <label class="toggle-label">
-                                <input type="radio" name="parcelada-tipo-valor" value="total">
-                                <span class="toggle-button">Valor Total</span>
-                            </label>
+                    <div class="card">
+                        <div class="card-header collapsible-header" data-target="receitas-do-dia-content">
+                            <span class="header-title-text">Receitas do Dia</span>
+                            <button class="collapse-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
                         </div>
-                        <div class="form-group">
-                            <label for="parcelada-value">Valor da Parcela (R$)</label>
-                            <input type="text" id="parcelada-value" placeholder="0,00" readonly="">
-                        </div>
-                        <div class="form-group">
-                            <label for="parcelada-installments">Nº de Parcelas</label>
-                            <input type="text" id="parcelada-installments" placeholder="Ex: 12" readonly="">
-                        </div>
-                        <div class="form-group">
-                            <label for="parcelada-date">Data da 1ª Parcela</label>
-                            <div class="date-input-wrapper">
-                                <input type="date" id="parcelada-date" class="date-input-hidden">
-                                <button type="button" id="parcelada-date-btn" class="date-button-like">--/--/----</button>
+                        <div id="receitas-do-dia-content" class="collapsible-content">
+                            <div class="daily-entry-grid">
+                                <div class="entry-item" id="btn-ganhosUber">
+                                    <span class="entry-label">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                            stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-car">
+                                            <path
+                                                d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z">
+                                            </path>
+                                            <circle cx="7" cy="13" r="1"></circle>
+                                            <circle cx="17" cy="13" r="1"></circle>
+                                        </svg>
+                                        Ganhos Uber
+                                    </span>
+                                    <span class="entry-value success" id="val-ganhosUber">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-ganhosTaxi">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-car">
+                                            <path
+                                                d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z">
+                                            </path>
+                                            <circle cx="7" cy="13" r="1"></circle>
+                                            <circle cx="17" cy="13" r="1"></circle>
+                                        </svg> Ganhos Taxi</span>
+                                    <span class="entry-value success" id="val-ganhosTaxi">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-ganhos99">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-tag">
+                                            <path
+                                                d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414L14.586 22.414a2 2 0 0 0 2.828 0l7.172-7.172a2 2 0 0 0 0-2.828L12.586 2.586z">
+                                            </path>
+                                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                        </svg> Ganhos 99</span>
+                                    <span class="entry-value success" id="val-ganhos99">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-ganhosIndriver">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-car">
+                                            <path
+                                                d="M19 17H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2Z">
+                                            </path>
+                                            <circle cx="7" cy="13" r="1"></circle>
+                                            <circle cx="17" cy="13" r="1"></circle>
+                                        </svg> Ganhos Indriver</span>
+                                    <span class="entry-value success" id="val-ganhosIndriver">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-ganhosLigacoop">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-handshake">
+                                            <path d="M12 11.5l-6 6L2 13V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.5l-6-6Z">
+                                            </path>
+                                            <path d="M16 11.5l6 6V13a2 2 0 0 0-2-2H10a2 2 0 0 0-2 2v7.5l6-6Z"></path>
+                                        </svg> Ganhos Ligacoop</span>
+                                    <span class="entry-value success" id="val-ganhosLigacoop">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-ganhosOutros">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-plus">
+                                            <path d="M12 5v14"></path>
+                                            <path d="M5 12h14"></path>
+                                        </svg> Outros Ganhos</span>
+                                    <span class="entry-value success" id="val-ganhosOutros">R$ 0,00</span>
+                                </div>
                             </div>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-primary">Salvar Despesa</button>
-                </form>
-                </div>
-            </div>
-            
-            <div class="card">
-                 <div class="card-header collapsible-header" data-target="fixed-expense-saved-list-content">
-                    <span class="header-title-text">Despesas Salvas</span>
-                 </div>
-                 <div id="fixed-expense-saved-list-content" class="collapsible-content">
-                 <ul class="entry-list" id="fixed-expense-saved-list">
-                    <li class="empty-state">Nenhuma despesa salva.</li>
-                 </ul>
-                 </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="monthly-summary-content">
-                    <span class="header-title-text">Contas do Mês</span>
-                </div>
-                <div id="monthly-summary-content" class="collapsible-content">
-                <div class="monthly-summary">
-                    <h3 class="summary-title">A Pagar</h3>
-                    <ul class="entry-list" id="unpaid-expenses-list">
-                        <li class="empty-state">Nenhuma despesa a pagar este mês.</li>
-                    </ul>
-
-                    <h3 class="summary-title paid">Pagas</h3>
-                    <ul class="entry-list" id="paid-expenses-list">
-                        <li class="empty-state">Nenhuma despesa paga este mês.</li>
-                    </ul>
-                </div>
-                </div>
-            </div>
-        </div>
-    </template>
-
-    <template id="template-relatorios">
-        <div class="page-container">
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="report-period-selector-content">
-                    <span class="header-title-text">Selecionar Período</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="report-period-selector-content" class="collapsible-content">
-                    <div class="form-row report-date-selector-row">
-                        <div class="form-group">
-                            <label for="report-start-date">Data Inicial</label>
-                            <div class="date-input-wrapper">
-                                <input type="date" id="report-start-date" class="date-input-hidden">
-                                <button type="button" id="report-start-date-btn" class="date-button-like">--/--/----</button>
+                    <div class="card">
+                        <div class="card-header collapsible-header" data-target="despesas-diarias-content">
+                            <span class="header-title-text">Despesas Diárias</span>
+                            <button class="collapse-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                    stroke-linejoin="round">
+                                    <path d="m6 9 6 6 6-6"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="despesas-diarias-content" class="collapsible-content">
+                            <div class="daily-entry-grid">
+                                <div class="entry-item" id="btn-gasolina">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-fuel">
+                                            <path
+                                                d="M18 20V8h2c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h2v12">
+                                            </path>
+                                            <path d="M6 20h12"></path>
+                                            <path d="M12 14v-2"></path>
+                                            <path d="M12 10V8"></path>
+                                        </svg> Gasolina</span>
+                                    <span class="entry-value danger" id="val-gasolina">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-gnv">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-wind">
+                                            <path
+                                                d="M17.74 15.74a2 2 0 0 0-2.83-2.83L7 20l-4-4 1.5-1.5a2 2 0 0 0 0-2.83L10 7l4-4 1.5 1.5a2 2 0 0 0 2.83 0L20 7l-4 4 1.5 1.5a2 2 0 0 0 0 2.83z">
+                                            </path>
+                                        </svg> GNV</span>
+                                    <span class="entry-value danger" id="val-gnv">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-eletroposto">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-zap">
+                                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                                        </svg> Eletroposto</span>
+                                    <span class="entry-value danger" id="val-eletroposto">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-alimentacao">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-sandwich">
+                                            <path d="M3 10h18v.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 10.5V10Z">
+                                            </path>
+                                            <path d="M12 2v2"></path>
+                                            <path d="M12 18v4"></path>
+                                            <path
+                                                d="M17 5H7a4 4 0 0 0-4 4v2a7 7 0 0 0 7 7h4a7 7 0 0 0 7-7V9a4 4 0 0 0-4-4Z">
+                                            </path>
+                                        </svg> Alimentação</span>
+                                    <span class="entry-value danger" id="val-alimentacao">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-pedagio">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-toll-road">
+                                            <path d="M12 2v20"></path>
+                                            <path d="M18 6h-6"></path>
+                                            <path d="M18 10h-6"></path>
+                                            <path d="M18 14h-6"></path>
+                                            <path d="M18 18h-6"></path>
+                                            <path d="M6 6h-.01"></path>
+                                            <path d="M6 10h-.01"></path>
+                                            <path d="M6 14h-.01"></path>
+                                            <path d="M6 18h-.01"></path>
+                                        </svg> Pedágio</span>
+                                    <span class="entry-value danger" id="val-pedagio">R$ 0,00</span>
+                                </div>
+                                <div class="entry-item" id="btn-manutencao">
+                                    <span class="entry-label"><svg xmlns="http://www.w3.org/2000/svg" width="20"
+                                            height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                            class="lucide lucide-wrench">
+                                            <path
+                                                d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-2.53 2.53a1 1 0 0 0-1.4 0L3.3 16.7a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1 7.94-7.94l2.53-2.53a1 1 0 0 0 0-1.4Z">
+                                            </path>
+                                            <path d="m21.2 2.8-4.4 4.4"></path>
+                                            <path d="m18 5-3 3"></path>
+                                        </svg> Manutenção</span>
+                                    <span class="entry-value danger" id="val-manutencao">R$ 0,00</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="report-end-date">Data Final</label>
-                            <div class="date-input-wrapper">
-                                <input type="date" id="report-end-date" class="date-input-hidden">
-                                <button type="button" id="report-end-date-btn" class="date-button-like">--/--/----</button>
+                    </div>
+
+
+
+                </div>
+        </template>
+
+        <template id="template-semana">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="modal-title">Resumo da Semana</span>
+                </div>
+                <div class="modal-body">
+                    <!-- Conteúdo Movido -->
+                    <div class="calendar-navigation">
+                        <button type="button" class="nav-btn" id="prev-week-btn">&lt;</button>
+                        <span class="current-date-display" id="current-week-display"
+                            style="cursor: pointer; position: relative;">
+                            Semana Atual
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" style="margin-left: 5px; vertical-align: middle; opacity: 0.7;">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                <line x1="16" x2="16" y1="2" y2="6" />
+                                <line x1="8" x2="8" y1="2" y2="6" />
+                                <line x1="3" x2="21" y1="10" y2="10" />
+                            </svg>
+                        </span>
+                        <input type="date" id="week-date-picker"
+                            style="position: absolute; opacity: 0; pointer-events: none;">
+                        <button type="button" class="nav-btn" id="next-week-btn">&gt;</button>
+                    </div>
+
+                    <div class="card sub-card" id="week-smart-summary-card"
+                        style="margin-bottom: 15px; border-left: 4px solid var(--accent-indigo);">
+                        <div class="card-header collapsible-header" data-target="week-smart-summary-content"
+                            style="padding: 10px;">
+                            <span class="header-title-text" style="font-size: 14px;">Balanço da Semana 📅</span>
+                        </div>
+                        <div id="week-smart-summary-content" class="collapsible-content">
+                            <div class="summary-text" id="week-smart-summary-text"
+                                style="padding: 15px; line-height: 1.6; font-size: 14px; color: var(--text-primary);">
+                                Carregando...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANALYTICS SECTION -->
+                    <div id="week-analytics-section" style="margin-bottom: 20px;">
+                        <!-- KPI CARDS -->
+                        <div class="kpi-grid"
+                            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px;">
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">
+                                    Lucro/Hora</div>
+                                <div id="kpi-profit-hour"
+                                    style="font-size: 14px; font-weight: 700; color: var(--accent-indigo);">--</div>
+                            </div>
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Lucro/KM
+                                </div>
+                                <div id="kpi-profit-km"
+                                    style="font-size: 14px; font-weight: 700; color: var(--accent-green);">--</div>
+                            </div>
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Rec/KM
+                                </div>
+                                <div id="kpi-rev-km"
+                                    style="font-size: 14px; font-weight: 700; color: var(--text-primary);">--</div>
+                            </div>
+                        </div>
+
+                        <!-- CHARTS -->
+                        <div class="chart-wrapper"
+                            style="background: var(--card-color); border-radius: 12px; padding: 15px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+                            <h4 style="font-size: 13px; margin-bottom: 10px; color: var(--text-secondary);">Tendência de
+                                Lucro Diário</h4>
+                            <div id="chart-profit-trend" class="custom-bar-chart"
+                                style="height: 120px; display: flex; align-items: flex-end; gap: 6px; padding-bottom: 20px;">
+                                <!-- Bars Injected via JS -->
+                            </div>
+                        </div>
+
+                        <div class="chart-wrapper"
+                            style="background: var(--card-color); border-radius: 12px; padding: 15px; border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 13px; margin-bottom: 10px; color: var(--text-secondary);">Receita vs
+                                Despesas</h4>
+                            <div id="chart-rev-exp" class="custom-bar-chart"
+                                style="height: 120px; display: flex; align-items: flex-end; gap: 6px; padding-bottom: 20px;">
+                                <!-- Bars Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="entry-list" id="week-summary-list"></ul>
+
+                    <div class="week-summary-legend">
+                        <span class="legend-item"><span class="legend-color success"></span> Receita</span>
+                        <span class="legend-item"><span class="legend-color danger"></span> Despesa</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="template-mes">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <span class="modal-title">Resumo do Mês</span>
+                </div>
+                <div class="modal-body">
+                    <div class="calendar-navigation">
+                        <button type="button" class="nav-btn" id="prev-month-btn">&lt;</button>
+                        <span class="current-date-display" id="current-month-display"
+                            style="cursor: pointer; position: relative;">
+                            Mês Atual
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" style="margin-left: 5px; vertical-align: middle; opacity: 0.7;">
+                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                <line x1="16" x2="16" y1="2" y2="6" />
+                                <line x1="8" x2="8" y1="2" y2="6" />
+                                <line x1="3" x2="21" y1="10" y2="10" />
+                            </svg>
+                        </span>
+                        <input type="month" id="month-date-picker"
+                            style="position: absolute; opacity: 0; pointer-events: none;">
+                        <button type="button" class="nav-btn" id="next-month-btn">&gt;</button>
+                    </div>
+
+                    <div class="card sub-card" id="month-smart-summary-card"
+                        style="margin-bottom: 15px; border-left: 4px solid var(--accent-indigo);">
+                        <div class="card-header collapsible-header" data-target="month-smart-summary-content"
+                            style="padding: 10px;">
+                            <span class="header-title-text" style="font-size: 14px;">Balanço Mensal 📅</span>
+                        </div>
+                        <div id="month-smart-summary-content" class="collapsible-content">
+                            <div class="summary-text" id="month-smart-summary-text"
+                                style="padding: 15px; line-height: 1.6; font-size: 14px; color: var(--text-primary);">
+                                Carregando...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ANALYTICS SECTION -->
+                    <div id="month-analytics-section" style="margin-bottom: 20px;">
+                        <!-- KPI CARDS -->
+                        <div class="kpi-grid"
+                            style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px;">
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">
+                                    Lucro/Hora</div>
+                                <div id="month-kpi-profit-hour"
+                                    style="font-size: 14px; font-weight: 700; color: var(--accent-indigo);">--</div>
+                            </div>
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Lucro/KM
+                                </div>
+                                <div id="month-kpi-profit-km"
+                                    style="font-size: 14px; font-weight: 700; color: var(--accent-green);">--</div>
+                            </div>
+                            <div class="kpi-card"
+                                style="background: var(--card-color); padding: 10px; border-radius: 8px; text-align: center; border: 1px solid var(--border-color);">
+                                <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 4px;">Rec/KM
+                                </div>
+                                <div id="month-kpi-rev-km"
+                                    style="font-size: 14px; font-weight: 700; color: var(--text-primary);">--</div>
+                            </div>
+                        </div>
+
+                        <!-- CHARTS -->
+                        <div class="chart-wrapper"
+                            style="background: var(--card-color); border-radius: 12px; padding: 15px; border: 1px solid var(--border-color); margin-bottom: 12px;">
+                            <h4 style="font-size: 13px; margin-bottom: 10px; color: var(--text-secondary);">Tendência de
+                                Lucro Diário</h4>
+                            <div id="month-chart-profit-trend" class="custom-bar-chart"
+                                style="height: 120px; display: flex; align-items: flex-end; gap: 2px; padding-bottom: 20px; overflow-x: auto;">
+                                <!-- Bars Injected via JS -->
+                            </div>
+                        </div>
+
+                        <div class="chart-wrapper"
+                            style="background: var(--card-color); border-radius: 12px; padding: 15px; border: 1px solid var(--border-color);">
+                            <h4 style="font-size: 13px; margin-bottom: 10px; color: var(--text-secondary);">Receita vs
+                                Despesas</h4>
+                            <div id="month-chart-rev-exp" class="custom-bar-chart"
+                                style="height: 120px; display: flex; align-items: flex-end; gap: 2px; padding-bottom: 20px; overflow-x: auto;">
+                                <!-- Bars Injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <ul class="entry-list timeline-list" id="month-summary-list"></ul>
+
+                    <div class="week-summary-legend">
+                        <span class="legend-item"><span class="legend-color success"></span> Receita</span>
+                        <span class="legend-item"><span class="legend-color danger"></span> Despesa</span>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="template-cadastro">
+            <div class="page-container">
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="fixed-expense-form-content">
+                        <span class="header-title-text">Nova Despesa</span>
+                    </div>
+                    <div id="fixed-expense-form-content" class="collapsible-content">
+                        <form id="fixed-expense-form">
+                            <div class="form-group">
+                                <label for="fixed-nome">Descrição</label>
+                                <input type="text" id="fixed-nome" placeholder="Ex: IPVA, Aluguel do carro...">
+                            </div>
+
+                            <div class="toggle-container">
+                                <label class="toggle-label">
+                                    <input type="radio" name="expense-type" value="unica" checked="">
+                                    <span class="toggle-button">Única</span>
+                                </label>
+                                <label class="toggle-label">
+                                    <input type="radio" name="expense-type" value="recorrente">
+                                    <span class="toggle-button">Recorrente</span>
+                                </label>
+                                <label class="toggle-label">
+                                    <input type="radio" name="expense-type" value="parcelada">
+                                    <span class="toggle-button">Parcelada</span>
+                                </label>
+                            </div>
+
+                            <div class="form-fields" data-type="unica">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="unica-value">Valor Total (R$)</label>
+                                        <input type="text" id="unica-value" placeholder="0,00" readonly="">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="unica-date">Data de Pagamento</label>
+                                        <div class="date-input-wrapper">
+                                            <input type="date" id="unica-date" class="date-input-hidden">
+                                            <button type="button" id="unica-date-btn"
+                                                class="date-button-like">_</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-fields" data-type="recorrente" style="display: none;">
+                                <div class="form-group">
+                                    <label for="recorrente-value">Valor Mensal (R$)</label>
+                                    <input type="text" id="recorrente-value" placeholder="0,00" readonly="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="recorrente-date">Data de Início da Cobrança</label>
+                                    <div class="date-input-wrapper">
+                                        <input type="date" id="recorrente-date" class="date-input-hidden">
+                                        <button type="button" id="recorrente-date-btn"
+                                            class="date-button-like">--/--/----</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-fields" data-type="parcelada" style="display: none;">
+                                <div class="toggle-container-condensed">
+                                    <label class="toggle-label">
+                                        <input type="radio" name="parcelada-tipo-valor" value="parcela" checked="">
+                                        <span class="toggle-button">Valor da Parcela</span>
+                                    </label>
+                                    <label class="toggle-label">
+                                        <input type="radio" name="parcelada-tipo-valor" value="total">
+                                        <span class="toggle-button">Valor Total</span>
+                                    </label>
+                                </div>
+                                <div class="form-group">
+                                    <label for="parcelada-value">Valor da Parcela (R$)</label>
+                                    <input type="text" id="parcelada-value" placeholder="0,00" readonly="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="parcelada-installments">Nº de Parcelas</label>
+                                    <input type="text" id="parcelada-installments" placeholder="Ex: 12" readonly="">
+                                </div>
+                                <div class="form-group">
+                                    <label for="parcelada-date">Data da 1ª Parcela</label>
+                                    <div class="date-input-wrapper">
+                                        <input type="date" id="parcelada-date" class="date-input-hidden">
+                                        <button type="button" id="parcelada-date-btn"
+                                            class="date-button-like">--/--/----</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary">Salvar Despesa</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="fixed-expense-saved-list-content">
+                        <span class="header-title-text">Despesas Salvas</span>
+                    </div>
+                    <div id="fixed-expense-saved-list-content" class="collapsible-content">
+                        <ul class="entry-list" id="fixed-expense-saved-list">
+                            <li class="empty-state">Nenhuma despesa salva.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="monthly-summary-content">
+                        <span class="header-title-text">Contas do Mês</span>
+                    </div>
+                    <div id="monthly-summary-content" class="collapsible-content">
+                        <div class="monthly-summary">
+                            <h3 class="summary-title">A Pagar</h3>
+                            <ul class="entry-list" id="unpaid-expenses-list">
+                                <li class="empty-state">Nenhuma despesa a pagar este mês.</li>
+                            </ul>
+
+                            <h3 class="summary-title paid">Pagas</h3>
+                            <ul class="entry-list" id="paid-expenses-list">
+                                <li class="empty-state">Nenhuma despesa paga este mês.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+        <template id="template-relatorios">
+            <div class="page-container">
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="report-period-selector-content">
+                        <span class="header-title-text">Selecionar Período</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="report-period-selector-content" class="collapsible-content">
+                        <div class="form-row report-date-selector-row">
+                            <div class="form-group">
+                                <label for="report-start-date">Data Inicial</label>
+                                <div class="date-input-wrapper">
+                                    <input type="date" id="report-start-date" class="date-input-hidden">
+                                    <button type="button" id="report-start-date-btn"
+                                        class="date-button-like">--/--/----</button>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="report-end-date">Data Final</label>
+                                <div class="date-input-wrapper">
+                                    <input type="date" id="report-end-date" class="date-input-hidden">
+                                    <button type="button" id="report-end-date-btn"
+                                        class="date-button-like">--/--/----</button>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="summary-card-content">
-                    <span class="header-title-text">Resumo do Período</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="summary-card-content">
+                        <span class="header-title-text">Resumo do Período</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="summary-card-content" class="collapsible-content">
+                        <div class="daily-entry-grid">
+                            <div class="entry-item" id="btn-reportReceitaBruta">
+                                <span class="entry-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-trending-up">
+                                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                                        <polyline points="16 7 22 7 22 13"></polyline>
+                                    </svg>
+                                    Faturamento Total
+                                </span>
+                                <span class="entry-value success" id="report-receita-bruta">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportDespesaTotal">
+                                <span class="entry-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-trending-down">
+                                        <polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline>
+                                        <polyline points="16 17 22 17 22 11"></polyline>
+                                    </svg>
+                                    Custo Total (Variáveis + Fixas)
+                                </span>
+                                <span class="entry-value danger" id="report-despesa-total">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportGanhoBruto">
+                                <span class="entry-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-dollar-sign">
+                                        <line x1="12" x2="12" y1="2" y2="22"></line>
+                                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                    </svg>
+                                    Saldo após Custos Variáveis
+                                </span>
+                                <span class="entry-value success" id="report-ganho-bruto">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item main" id="btn-reportLucroLiquido"> <span class="entry-label">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round" class="lucide lucide-dollar-sign">
+                                        <line x1="12" x2="12" y1="2" y2="22"></line>
+                                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                    </svg>
+                                    Resultado Líquido (Lucro/Prejuízo)
+                                </span>
+                                <span class="entry-value info" id="report-lucro-liquido">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div id="summary-card-content" class="collapsible-content">
-                    <div class="daily-entry-grid">
-                        <div class="entry-item" id="btn-reportReceitaBruta">
-                            <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
-                                Faturamento Total
-                            </span>
-                            <span class="entry-value success" id="report-receita-bruta">R$ 0,00</span>
+
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="metricas-desempenho-content">
+                        <span class="header-title-text">Métricas de Desempenho</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="metricas-desempenho-content" class="collapsible-content">
+                        <div class="daily-entry-grid">
+                            <div class="entry-item" id="btn-reportTotalKm">
+                                <span class="entry-label">Total KM Rodados</span>
+                                <span class="entry-value metric-km" id="report-total-km">0 km</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportCustoKm">
+                                <span class="entry-label">Custo por KM</span>
+                                <span class="entry-value danger" id="report-custo-km">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportLucroKm">
+                                <span class="entry-label">Lucro por KM</span>
+                                <span class="entry-value success" id="report-lucro-km">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportReceitaKm">
+                                <span class="entry-label">Receita por KM</span>
+                                <span class="entry-value success" id="report-receita-km">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportLucroHora">
+                                <span class="entry-label">Lucro por Hora</span>
+                                <span class="entry-value info" id="report-lucro-hora">R$ 0,00/h</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportReceitaHora">
+                                <span class="entry-label">Receita por Hora</span>
+                                <span class="entry-value info" id="report-receita-hora">R$ 0,00/h</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportReceitaDiariaMedia">
+                                <span class="entry-label">Receita Diária Média</span>
+                                <span class="entry-value success" id="report-ganho-dia">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportLucroDiarioMedio">
+                                <span class="entry-label">Lucro Diário Médio</span>
+                                <span class="entry-value info" id="report-ganho-dia-liquido">R$ 0,00</span>
+                            </div>
+                            <div class="entry-item" id="btn-reportTaxaCombustivel">
+                                <span class="entry-label">Taxa de Combustível</span>
+                                <span class="entry-value danger" id="report-taxa-combustivel">0%</span>
+                            </div>
+                            <div class="entry-item" id="btn-pontoEquilibrio">
+                                <span class="entry-label">Ponto de Equilíbrio</span>
+                                <span class="entry-value metric-meta" id="report-ponto-equilibrio">0 dias</span>
+                            </div>
                         </div>
-                        <div class="entry-item" id="btn-reportDespesaTotal">
-                            <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-down"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"></polyline><polyline points="16 17 22 17 22 11"></polyline></svg>
-                                Custo Total (Variáveis + Fixas)
-                            </span>
-                            <span class="entry-value danger" id="report-despesa-total">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="report-weekday-chart-container-wrapper">
+                        <span class="header-title-text">Desempenho por Dia da Semana</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="report-weekday-chart-container-wrapper" class="collapsible-content">
+                        <div class="chart-placeholder" id="report-weekday-chart-container"
+                            style="position: relative; min-height: 250px;">
+                            <canvas></canvas>
                         </div>
-                        <div class="entry-item" id="btn-reportGanhoBruto">
-                            <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                                Saldo após Custos Variáveis
-                            </span>
-                            <span class="entry-value success" id="report-ganho-bruto">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header collapsible-header"
+                        data-target="report-expense-pie-chart-container-wrapper">
+                        <span class="header-title-text">Análise de Despesas</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="report-expense-pie-chart-container-wrapper" class="collapsible-content">
+                        <div class="chart-placeholder" id="report-expense-pie-chart-container"
+                            style="position: relative; min-height: 250px;">
+                            <canvas></canvas>
                         </div>
-                        <div class="entry-item main" id="btn-reportLucroLiquido"> <span class="entry-label">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-dollar-sign"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                                Resultado Líquido (Lucro/Prejuízo)
-                            </span>
-                            <span class="entry-value info" id="report-lucro-liquido">R$ 0,00</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header collapsible-header" data-target="report-earnings-chart-container-wrapper">
+                        <span class="header-title-text">Análise de Ganhos</span>
+                        <button class="collapse-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="report-earnings-chart-container-wrapper" class="collapsible-content">
+                        <div class="chart-placeholder" id="report-earnings-chart-container"
+                            style="position: relative; min-height: 250px;">
+                            <canvas></canvas>
                         </div>
                     </div>
                 </div>
             </div>
-            
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="metricas-desempenho-content">
-                    <span class="header-title-text">Métricas de Desempenho</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="metricas-desempenho-content" class="collapsible-content">
-                    <div class="daily-entry-grid">
-                        <div class="entry-item" id="btn-reportTotalKm">
-                            <span class="entry-label">Total KM Rodados</span>
-                            <span class="entry-value metric-km" id="report-total-km">0 km</span>
+        </template>
+
+        <div id="settings-modal" class="keypad-overlay">
+            <div class="keypad-container">
+
+                <div class="card-header"
+                    style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">
+                    Configurações</div>
+
+                <div class="settings-list">
+
+                    <h2>Metas</h2>
+                    <div class="setting-item" id="setting-btn-goal">
+                        <div class="setting-label">
+                            <span>Meta de Ganhos (Líquido)</span>
+                            <span class="setting-value metric-meta" id="setting-val-goal">R$ 0,00</span>
                         </div>
-                        <div class="entry-item" id="btn-reportCustoKm">
-                            <span class="entry-label">Custo por KM</span>
-                            <span class="entry-value danger" id="report-custo-km">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportLucroKm">
-                            <span class="entry-label">Lucro por KM</span>
-                            <span class="entry-value success" id="report-receita-km">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportReceitaKm">
-                            <span class="entry-label">Receita por KM</span>
-                            <span class="entry-value success" id="report-receita-km-sem-fixas">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportLucroHora">
-                            <span class="entry-label">Lucro por Hora</span>
-                            <span class="entry-value info" id="report-lucro-hora">R$ 0,00/h</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportReceitaHora">
-                            <span class="entry-label">Receita por Hora</span>
-                            <span class="entry-value info" id="report-lucro-hora-bruto">R$ 0,00/h</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportReceitaDiariaMedia">
-                            <span class="entry-label">Receita Diária Média</span>
-                            <span class="entry-value success" id="report-ganho-dia">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportLucroDiarioMedio">
-                            <span class="entry-label">Lucro Diário Médio</span>
-                            <span class="entry-value info" id="report-ganho-dia-liquido">R$ 0,00</span>
-                        </div>
-                        <div class="entry-item" id="btn-reportTaxaCombustivel">
-                            <span class="entry-label">Taxa de Combustível</span>
-                            <span class="entry-value danger" id="report-taxa-combustivel">0%</span>
-                        </div>
-                        <div class="entry-item" id="btn-pontoEquilibrio">
-                            <span class="entry-label">Ponto de Equilíbrio</span>
-                            <span class="entry-value metric-meta" id="report-ponto-equilibrio">0 dias</span>
-                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
                     </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="report-weekday-chart-container-wrapper">
-                    <span class="header-title-text">Desempenho por Dia da Semana</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="report-weekday-chart-container-wrapper" class="collapsible-content">
-                    <div class="chart-placeholder" id="report-weekday-chart-container" style="position: relative; min-height: 250px;">
-                        <canvas></canvas> </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="report-expense-pie-chart-container-wrapper">
-                    <span class="header-title-text">Análise de Despesas</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="report-expense-pie-chart-container-wrapper" class="collapsible-content">
-                    <div class="chart-placeholder" id="report-expense-pie-chart-container" style="position: relative; min-height: 250px;">
-                        <canvas></canvas> </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-header collapsible-header" data-target="report-earnings-chart-container-wrapper">
-                    <span class="header-title-text">Análise de Ganhos</span>
-                    <button class="collapse-btn">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
-                    </button>
-                </div>
-                <div id="report-earnings-chart-container-wrapper" class="collapsible-content">
-                    <div class="chart-placeholder" id="report-earnings-chart-container" style="position: relative; min-height: 250px;">
-                        <canvas></canvas>
+                    <div class="setting-item" id="setting-btn-days">
+                        <div class="setting-label">
+                            <span>Dias Trabalhados no Mês</span>
+                            <span class="setting-value metric-meta" id="setting-val-days">0</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
                     </div>
-                </div>
-            </div>
-        </div>
-    </template>
 
-    <div id="settings-modal" class="keypad-overlay">
-        <div class="keypad-container">
-            
-            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Configurações</div>
-            
-            <div class="settings-list">
-                
-                <h2>Aparência</h2>
+                    <h2>Base de Cálculo</h2>
+                    <div class="setting-item" id="setting-btn-price-km">
+                        <div class="setting-label">
+                            <span>Valor Mínimo por KM</span>
+                            <span class="setting-value metric-km" id="setting-val-price-km">R$ 0,00</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </div>
+                    <div class="setting-item" id="setting-btn-fuel-efficiency">
+                        <div class="setting-label">
+                            <span>Consumo (KM/L ou KM/m³)</span>
+                            <span class="setting-value metric-km" id="setting-val-fuel-efficiency">0</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </div>
+                    <div class="setting-item" id="setting-btn-fuel-price">
+                        <div class="setting-label">
+                            <span>Preço do Combustível</span>
+                            <span class="setting-value danger" id="setting-val-fuel-price">R$ 0,00</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m9 18 6-6-6-6"></path>
+                        </svg>
+                    </div>
+
+                    <input type="text" id="settings-goal" style="display: none;">
+                    <input type="text" id="settings-days" style="display: none;">
+                    <input type="text" id="settings-price-km" style="display: none;">
+                    <input type="text" id="settings-fuel-efficiency" style="display: none;">
+                    <input type="text" id="settings-fuel-price" style="display: none;">
+                </div>
+
+                <div class="settings-data-actions">
+                    <button id="btn-export-json" class="btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-download">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" x2="12" y1="15" y2="3"></line>
+                        </svg>
+                        Salvar Backup
+                    </button>
+                    <button id="btn-import-json" class="btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-upload">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" x2="12" y1="3" y2="15"></line>
+                        </svg>
+                        Restaurar Backup
+                    </button>
+                    <button id="btn-export-csv" class="btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-file-text">
+                            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                            <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                            <path d="M10 9H8" />
+                            <path d="M16 13H8" />
+                            <path d="M16 17H8" />
+                        </svg>
+                        Exportar CSV
+                    </button>
+                    <button id="btn-logout" class="btn-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-log-out">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                            <polyline points="16 17 21 12 16 7"></polyline>
+                            <line x1="21" x2="9" y1="12" y2="12"></line>
+                        </svg>
+                        Sair
+                    </button>
+                </div>
+
                 <div class="setting-item">
-                    <div class="setting-label">
-                        <span>Tema</span>
-                    </div>
-                    <div class="toggle-container" id="theme-toggle-container" style="width: 120px;">
-                        <label class="toggle-label">
-                            <input type="radio" name="theme" value="light">
-                            <span class="toggle-button">Claro</span>
-                        </label>
-                        <label class="toggle-label">
-                            <input type="radio" name="theme" value="dark" checked="">
-                            <span class="toggle-button">Escuro</span>
-                        </label>
-                    </div>
+                    <button id="settings-share" class="btn-secondary"
+                        style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="lucide lucide-share-2">
+                            <circle cx="18" cy="5" r="3" />
+                            <circle cx="6" cy="12" r="3" />
+                            <circle cx="18" cy="19" r="3" />
+                            <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+                            <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+                        </svg>
+                        Compartilhar App
+                    </button>
+                    <button id="settings-manual" class="btn-secondary" style="width: 100%; margin-top: 10px;">Manual de
+                        Uso</button>
                 </div>
-
-                <h2>Metas e Cálculos</h2>
-                <div class="setting-item" id="setting-btn-goal">
-                    <div class="setting-label">
-                        <span>Meta de Ganhos (Líquido)</span>
-                        <span class="setting-value metric-meta" id="setting-val-goal">R$ 0,00</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
+                <div class="keypad-actions">
+                    <button id="settings-cancel" class="btn-secondary">Cancelar</button>
+                    <button id="settings-confirm" class="btn-primary">Salvar</button>
                 </div>
-                <div class="setting-item" id="setting-btn-days">
-                    <div class="setting-label">
-                        <span>Dias Trabalhados no Mês</span>
-                        <span class="setting-value metric-meta" id="setting-val-days">0</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-                </div>
-                <div class="setting-item" id="setting-btn-price-km">
-                    <div class="setting-label">
-                        <span>Valor Mínimo por KM</span>
-                        <span class="setting-value metric-km" id="setting-val-price-km">R$ 0,00</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-                </div>
-                <div class="setting-item" id="setting-btn-fuel-efficiency">
-                    <div class="setting-label">
-                        <span>Consumo (KM/L ou KM/m³)</span>
-                        <span class="setting-value metric-km" id="setting-val-fuel-efficiency">0</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-                </div>
-                <div class="setting-item" id="setting-btn-fuel-price">
-                    <div class="setting-label">
-                        <span>Preço do Combustível</span>
-                        <span class="setting-value danger" id="setting-val-fuel-price">R$ 0,00</span>
-                    </div>
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
-                </div>
-                
-                <input type="text" id="settings-goal" style="display: none;">
-                <input type="text" id="settings-days" style="display: none;">
-                <input type="text" id="settings-price-km" style="display: none;">
-                <input type="text" id="settings-fuel-efficiency" style="display: none;">
-                <input type="text" id="settings-fuel-price" style="display: none;">
-            </div>
-
-            <div class="settings-data-actions">
-                <button id="btn-export-json" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
-                    Salvar Backup
-                </button>
-                <button id="btn-import-json" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" x2="12" y1="3" y2="15"></line></svg>
-                    Restaurar Backup
-                </button>
-                <button id="btn-check-update" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M3 21v-5h5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path></svg>
-                    Verificar Atualizações
-                </button>
-                <button id="btn-export-csv" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
-                    Exportar CSV
-                </button>
-                <button id="btn-logout" class="btn-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" x2="9" y1="12" y2="12"></line></svg>
-                    Sair
-                </button>
-            </div>
-
-            <div class="keypad-actions">
-                <button id="settings-manual" class="btn-secondary">Manual</button>
-                <button id="settings-cancel" class="btn-secondary">Cancelar</button>
-                <button id="settings-confirm" class="btn-primary">Salvar</button>
             </div>
         </div>
     </div>
-    </div><div id="manual-modal" class="keypad-overlay">
+    <div id="manual-modal" class="keypad-overlay">
         <div class="keypad-container">
             <div class="card-header">Manual de Uso e Cálculos</div>
             <div class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 80vh;">
@@ -759,33 +1332,41 @@
                         color: #f5f5f7;
                         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
                     }
+
                     .manual-content h2 {
                         font-size: 24px;
-                        color: #64B5F6; /* Light Blue */
+                        color: #64B5F6;
+                        /* Light Blue */
                         margin-top: 25px;
                         margin-bottom: 10px;
                         border-bottom: 1px solid #424245;
                         padding-bottom: 8px;
                     }
+
                     .manual-content h3 {
                         font-size: 18px;
-                        color: #B0B0B0; /* Lighter Gray */
+                        color: #B0B0B0;
+                        /* Lighter Gray */
                     }
+
                     .manual-content ul {
                         list-style-type: none;
                         padding-left: 0;
                         margin-bottom: 10px;
                     }
+
                     .manual-content ul li a {
                         text-decoration: none;
                         color: #0A84FF;
                         font-weight: 500;
                     }
+
                     .manual-content p {
                         margin-bottom: 15px;
                         line-height: 1.6;
                         color: #d2d2d7;
                     }
+
                     .manual-content code {
                         background-color: #2c2c2e;
                         color: #f5f5f7;
@@ -794,166 +1375,230 @@
                         font-family: 'SF Mono', 'Courier New', Courier, monospace;
                         font-size: 14px;
                     }
+
                     .manual-content .formula {
                         background-color: #1c1c1e;
                         padding: 15px;
                         border-radius: 12px;
                         margin: 15px 0;
-                        border: 1px solid #81C784; /* Light Green */
+                        border: 1px solid #81C784;
+                        /* Light Green */
                     }
+
                     .manual-content .formula code {
                         background: none;
                         padding: 0;
                     }
+
                     .manual-content strong {
-                        color: #FFD700; /* Yellow */
+                        color: #FFD700;
+                        /* Yellow */
                         font-weight: 600;
                     }
+
                     .manual-content .code-block {
                         display: block;
                         white-space: pre-wrap;
                         word-wrap: break-word;
-                        color: #4FC3F7; /* Light Blue */
+                        color: #4FC3F7;
+                        /* Light Blue */
                     }
+
                     .manual-content section {
                         margin-bottom: 20px;
                         padding-bottom: 15px;
                         border-bottom: 1px solid #3a3a3c;
                     }
+
                     .manual-content section:last-of-type {
                         border-bottom: none;
                     }
+
                     .manual-content nav ul li {
                         margin-bottom: 8px;
                     }
+
                     .manual-content .objetivo-p {
                         background-color: rgba(129, 199, 132, 0.1);
                         padding: 10px;
                         border-radius: 8px;
                         border-left: 4px solid #81C784;
                     }
+
                     .manual-content .objetivo-p strong {
-                        color: #81C784; /* Light Green */
+                        color: #81C784;
+                        /* Light Green */
                     }
                 </style>
 
                 <nav>
                     <h2>Índice</h2>
                     <ul>
-                        <li><a href="#guia-rapido">1. Guia Rápido</a></li>
-                        <li><a href="#detalhe-calculos">2. Detalhamento dos Cálculos</a></li>
-                        <li><a href="#campos-dia-a-dia">3. Campos da Aba "Dia a Dia"</a></li>
-                        <li><a href="#campos-configuracoes">4. Campos do Menu de Opções (Configurações)</a></li>
-                        <li><a href="#campos-despesas">5. Campos da Aba "Despesas"</a></li>
+                        <li><a href="index.html#guia-rapido">1. Guia Rápido</a></li>
+                        <li><a href="index.html#detalhe-calculos">2. Detalhamento dos Cálculos</a></li>
+                        <li><a href="index.html#campos-dia-a-dia">3. Campos da Aba "Dia a Dia"</a></li>
+                        <li><a href="index.html#campos-configuracoes">4. Campos do Menu de Opções (Configurações)</a>
+                        </li>
+                        <li><a href="index.html#campos-despesas">5. Campos da Aba "Despesas"</a></li>
                     </ul>
                 </nav>
 
                 <section id="guia-rapido">
                     <h2>1. Guia Rápido</h2>
-                    <p>Esta seção explica o propósito de cada campo nas telas de <strong>Dia a Dia</strong> e <strong>Relatórios</strong>.</p>
+                    <p>Esta seção explica o propósito de cada campo nas telas de <strong>Dia a Dia</strong> e
+                        <strong>Relatórios</strong>.
+                    </p>
 
                     <h3>Resumo do Período (Aba Relatórios)</h3>
                     <ul>
-                        <li><strong>Faturamento Total:</strong> Soma de todos os ganhos brutos no período selecionado.</li>
-<p class="objetivo-p"><strong>Objetivo:</strong> Ter uma visão clara do total de dinheiro que entrou antes de qualquer desconto. Isso ajuda a entender o volume de trabalho e o potencial de ganho.</p>
-                        <li><strong>Custo Total (Variáveis + Fixas):</strong> Soma de todas as despesas, incluindo as diárias (combustível, etc.) e as fixas (aluguel, seguro, etc.).</li>
+                        <li><strong>Faturamento Total:</strong> Soma de todos os ganhos brutos no período selecionado.
+                        </li>
+                        <p class="objetivo-p"><strong>Objetivo:</strong> Ter uma visão clara do total de dinheiro que
+                            entrou antes de qualquer desconto. Isso ajuda a entender o volume de trabalho e o potencial
+                            de ganho.</p>
+                        <li><strong>Custo Total (Variáveis + Fixas):</strong> Soma de todas as despesas, incluindo as
+                            diárias (combustível, etc.) e as fixas (aluguel, seguro, etc.).</li>
                         <p class="objetivo-p"><strong>Objetivo:
-                        <li><strong>Saldo após Custos Variáveis:</strong> O que sobra do faturamento após subtrair apenas os custos variáveis (diários).</li>
-                        <p class="objetivo-p"><strong>Objetivo:</strong> Mostrar o dinheiro que você gera para pagar suas contas fixas (como aluguel do carro e seguro) e o que sobra é o seu lucro. Ajuda a ver se as corridas do dia a dia estão sendo rentáveis.</p>
-                        <li><strong>Resultado Líquido (Lucro/Prejuízo):</strong> O resultado final, mostrando seu lucro ou prejuízo após todos os custos.</li>
-                        <p><strong>Objetivo:</strong> Este é o número mais importante para a sua saúde financeira. Ele diz, no final das contas, quanto dinheiro você realmente ganhou ou perdeu no período.</p>
+                                <li><strong>Saldo após Custos Variáveis:</strong> O que sobra do faturamento após
+                                    subtrair apenas os custos variáveis (diários).</li>
+                                <p class="objetivo-p"><strong>Objetivo:</strong> Mostrar o dinheiro que você gera para
+                                    pagar suas contas fixas (como aluguel do carro e seguro) e o que sobra é o seu
+                                    lucro. Ajuda a ver se as corridas do dia a dia estão sendo rentáveis.</p>
+                                <li><strong>Resultado Líquido (Lucro/Prejuízo):</strong> O resultado final, mostrando
+                                    seu lucro ou prejuízo após todos os custos.</li>
+                                <p><strong>Objetivo:</strong> Este é o número mais importante para a sua saúde
+                                    financeira. Ele diz, no final das contas, quanto dinheiro você realmente ganhou ou
+                                    perdeu no período.</p>
                     </ul>
 
                     <h3>Métricas de Desempenho (Aba Relatórios)</h3>
                     <ul>
                         <li><strong>Total KM Rodados:</strong> A distância total percorrida no período selecionado.</li>
-                        <p><strong>Objetivo:</strong> Ter uma visão geral do quanto você dirigiu. Este valor é a base para calcular a maioria das outras métricas de desempenho por quilômetro.</p>
-                        <li><strong>Custo por KM:</strong> O custo total (fixo + variável) para cada quilômetro rodado.</li>
-                        <p><strong>Objetivo:</strong> Saber exatamente quanto cada quilômetro rodado custa para você. Essa métrica é essencial para avaliar se o valor pago pelas corridas cobre seus custos e gera lucro.</p>
+                        <p><strong>Objetivo:</strong> Ter uma visão geral do quanto você dirigiu. Este valor é a base
+                            para calcular a maioria das outras métricas de desempenho por quilômetro.</p>
+                        <li><strong>Custo por KM:</strong> O custo total (fixo + variável) para cada quilômetro rodado.
+                        </li>
+                        <p><strong>Objetivo:</strong> Saber exatamente quanto cada quilômetro rodado custa para você.
+                            Essa métrica é essencial para avaliar se o valor pago pelas corridas cobre seus custos e
+                            gera lucro.</p>
                         <li><strong>Lucro por KM:</strong> Quanto você lucrou, de fato, por cada quilômetro rodado.</li>
-                        <p><strong>Objetivo:</strong> Entender a rentabilidade real de cada quilômetro que você dirige. Com esse número, você pode decidir se uma corrida vale a pena ou se está pagando para trabalhar.</p>
-                        <li><strong>Receita por KM:</strong> Quanto você faturou (bruto) por cada quilômetro rodado.</li>
-                        <p><strong>Objetivo:</strong> Medir o quanto cada quilômetro rodado gera de receita bruta. É útil para comparar o desempenho entre diferentes dias, semanas ou aplicativos.</p>
+                        <p><strong>Objetivo:</strong> Entender a rentabilidade real de cada quilômetro que você dirige.
+                            Com esse número, você pode decidir se uma corrida vale a pena ou se está pagando para
+                            trabalhar.</p>
+                        <li><strong>Receita por KM:</strong> Quanto você faturou (bruto) por cada quilômetro rodado.
+                        </li>
+                        <p><strong>Objetivo:</strong> Medir o quanto cada quilômetro rodado gera de receita bruta. É
+                            útil para comparar o desempenho entre diferentes dias, semanas ou aplicativos.</p>
                         <li><strong>Lucro por Hora:</strong> Seu ganho líquido por hora trabalhada.</li>
-                        <p><strong>Objetivo:</strong> Saber quanto você realmente ganha por hora de trabalho. Ajuda a valorizar seu tempo e a decidir se as horas dedicadas estão sendo bem recompensadas.</p>
+                        <p><strong>Objetivo:</strong> Saber quanto você realmente ganha por hora de trabalho. Ajuda a
+                            valorizar seu tempo e a decidir se as horas dedicadas estão sendo bem recompensadas.</p>
                         <li><strong>Receita por Hora:</strong> Seu faturamento bruto por hora trabalhada.</li>
-                        <p><strong>Objetivo:</strong> Indicar o seu faturamento por hora, sem descontar os custos. É um bom indicador para saber quais horários ou dias da semana são mais lucrativos.</p>
-                        <li><strong>Receita Diária Média:</strong> Média do seu faturamento bruto por dia trabalhado.</li>
-                        <p><strong>Objetivo:</strong> Ter uma estimativa de quanto você fatura por dia. Ajuda a criar metas realistas e a prever seus ganhos futuros.</p>
+                        <p><strong>Objetivo:</strong> Indicar o seu faturamento por hora, sem descontar os custos. É um
+                            bom indicador para saber quais horários ou dias da semana são mais lucrativos.</p>
+                        <li><strong>Receita Diária Média:</strong> Média do seu faturamento bruto por dia trabalhado.
+                        </li>
+                        <p><strong>Objetivo:</strong> Ter uma estimativa de quanto você fatura por dia. Ajuda a criar
+                            metas realistas e a prever seus ganhos futuros.</p>
                         <li><strong>Lucro Diário Médio:</strong> Média do seu lucro líquido por dia trabalhado.</li>
-                        <p><strong>Objetivo:</strong> Saber, em média, quanto dinheiro limpo você leva para casa por dia. É fundamental para o seu planejamento financeiro pessoal.</p>
-                        <li><strong>Taxa de Combustível:</strong> A porcentagem do seu faturamento que foi gasta com combustível.</li>
-                        <p><strong>Objetivo:</strong> Monitorar o peso do combustível nos seus ganhos. Se essa taxa estiver muito alta, pode ser um sinal de que o preço do combustível subiu ou que seu veículo está com um consumo elevado.</p>
-                        <li><strong>Ponto de Equilíbrio:</strong> Número de dias de trabalho necessários para cobrir todas as despesas fixas do período.</li>
-                        <p><strong>Objetivo:</strong> Mostrar quantos dias você precisa trabalhar no mês apenas para pagar suas contas fixas. Depois disso, todo o lucro é seu. Isso ajuda a organizar sua escala de trabalho.</p>
+                        <p><strong>Objetivo:</strong> Saber, em média, quanto dinheiro limpo você leva para casa por
+                            dia. É fundamental para o seu planejamento financeiro pessoal.</p>
+                        <li><strong>Taxa de Combustível:</strong> A porcentagem do seu faturamento que foi gasta com
+                            combustível.</li>
+                        <p><strong>Objetivo:</strong> Monitorar o peso do combustível nos seus ganhos. Se essa taxa
+                            estiver muito alta, pode ser um sinal de que o preço do combustível subiu ou que seu veículo
+                            está com um consumo elevado.</p>
+                        <li><strong>Ponto de Equilíbrio:</strong> Número de dias de trabalho necessários para cobrir
+                            todas as despesas fixas do período.</li>
+                        <p><strong>Objetivo:</strong> Mostrar quantos dias você precisa trabalhar no mês apenas para
+                            pagar suas contas fixas. Depois disso, todo o lucro é seu. Isso ajuda a organizar sua escala
+                            de trabalho.</p>
                     </ul>
                 </section>
 
                 <section id="detalhe-calculos">
                     <h2>2. Detalhamento dos Cálculos</h2>
-                    <p>Esta seção detalha as fórmulas usadas para obter cada métrica na aba <strong>Relatórios</strong>.</p>
+                    <p>Esta seção detalha as fórmulas usadas para obter cada métrica na aba <strong>Relatórios</strong>.
+                    </p>
 
                     <div class="formula">
                         <h3>Custo por KM</h3>
                         <code class="code-block">Custo Total / Total KM Rodados</code>
                         <p>Calcula o custo total (variáveis + fixas) por cada quilômetro rodado.</p>
-                        <p><strong>Objetivo:</strong> Fornecer um valor exato de quanto custa para você rodar cada quilômetro. É uma métrica crucial para a tomada de decisões financeiras.</p>
+                        <p><strong>Objetivo:</strong> Fornecer um valor exato de quanto custa para você rodar cada
+                            quilômetro. É uma métrica crucial para a tomada de decisões financeiras.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Lucro por KM</h3>
                         <code class="code-block">(Faturamento Total - Custo Total) / Total KM Rodados</code>
                         <p>Mostra o lucro real por quilômetro, considerando todos os custos.</p>
-                        <p><strong>Objetivo:</strong> Avaliar a rentabilidade líquida de cada quilômetro rodado. Com essa informação, você pode, por exemplo, evitar corridas longas que pagam pouco e não cobrem seus custos.</p>
+                        <p><strong>Objetivo:</strong> Avaliar a rentabilidade líquida de cada quilômetro rodado. Com
+                            essa informação, você pode, por exemplo, evitar corridas longas que pagam pouco e não cobrem
+                            seus custos.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Receita por KM</h3>
                         <code class="code-block">(Faturamento Total - Custos Variáveis) / Total KM Rodados</code>
                         <p>Mostra o faturamento por quilômetro, desconsiderando os custos fixos.</p>
-                        <p><strong>Objetivo:</strong> Medir a eficiência do faturamento por quilômetro. É útil para comparar o desempenho entre diferentes aplicativos e entender qual paga melhor por km rodado.</p>
+                        <p><strong>Objetivo:</strong> Medir a eficiência do faturamento por quilômetro. É útil para
+                            comparar o desempenho entre diferentes aplicativos e entender qual paga melhor por km
+                            rodado.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Lucro por Hora</h3>
                         <code class="code-block">(Faturamento Total - Custo Total) / Total de Horas Trabalhadas</code>
                         <p>O valor líquido que você ganhou por cada hora de trabalho.</p>
-                        <p><strong>Objetivo:</strong> Analisar a rentabilidade do seu tempo. Se o seu lucro por hora for muito baixo, talvez seja a hora de repensar suas estratégias, horários ou locais de trabalho.</p>
+                        <p><strong>Objetivo:</strong> Analisar a rentabilidade do seu tempo. Se o seu lucro por hora for
+                            muito baixo, talvez seja a hora de repensar suas estratégias, horários ou locais de
+                            trabalho.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Receita por Hora</h3>
-                        <code class="code-block">(Faturamento Total - Custos Variáveis) / Total de Horas Trabalhadas</code>
+                        <code
+                            class="code-block">(Faturamento Total - Custos Variáveis) / Total de Horas Trabalhadas</code>
                         <p>O faturamento bruto por hora, sem descontar custos fixos.</p>
-                        <p><strong>Objetivo:</strong> Indicar o faturamento bruto gerado por hora. Ajuda a identificar os horários de pico e a focar seus esforços nos momentos de maior demanda.</p>
+                        <p><strong>Objetivo:</strong> Indicar o faturamento bruto gerado por hora. Ajuda a identificar
+                            os horários de pico e a focar seus esforços nos momentos de maior demanda.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Receita Diária Média</h3>
                         <code class="code-block">Faturamento Total / Dias Trabalhados</code>
                         <p>A média de faturamento que você teve nos dias em que trabalhou.</p>
-                        <p><strong>Objetivo:</strong> Fornecer uma base para o seu planejamento financeiro, permitindo que você preveja seus ganhos mensais com mais segurança.</p>
+                        <p><strong>Objetivo:</strong> Fornecer uma base para o seu planejamento financeiro, permitindo
+                            que você preveja seus ganhos mensais com mais segurança.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Lucro Diário Médio</h3>
                         <code class="code-block">Resultado Líquido / Dias Trabalhados</code>
                         <p>A média de lucro líquido que você teve nos dias em que trabalhou.</p>
-                        <p><strong>Objetivo:</strong> Entender quanto, em média, você está realmente ganhando por dia. É um indicador chave para saber se o seu trabalho está sendo financeiramente sustentável.</p>
+                        <p><strong>Objetivo:</strong> Entender quanto, em média, você está realmente ganhando por dia. É
+                            um indicador chave para saber se o seu trabalho está sendo financeiramente sustentável.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Taxa de Combustível</h3>
                         <code class="code-block">(Total Gasto com Combustível / Faturamento Total) * 100</code>
-                        <p>Calcula qual porcentagem do seu faturamento foi destinada a cobrir os custos com combustível.</p>
-                        <p><strong>Objetivo:</strong> Ajudar a visualizar o impacto do custo do combustível sobre seus ganhos. Uma taxa alta pode indicar a necessidade de otimizar rotas ou considerar veículos mais eficientes.</p>
+                        <p>Calcula qual porcentagem do seu faturamento foi destinada a cobrir os custos com combustível.
+                        </p>
+                        <p><strong>Objetivo:</strong> Ajudar a visualizar o impacto do custo do combustível sobre seus
+                            ganhos. Uma taxa alta pode indicar a necessidade de otimizar rotas ou considerar veículos
+                            mais eficientes.</p>
                     </div>
 
                     <div class="formula">
                         <h3>Ponto de Equilíbrio</h3>
                         <code class="code-block">Despesas Fixas Totais do Período / Lucro Líquido Diário Médio</code>
-                        <p>Indica quantos dias de trabalho são necessários para que o lucro líquido médio diário cubra todas as despesas fixas do período selecionado. Um valor menor é geralmente mais desejável.</p>
-                        <p><strong>Objetivo:</strong> Saber a partir de que dia do mês você começa a ter lucro de verdade. Isso pode motivá-lo e ajudar a organizar suas finanças, sabendo que o dinheiro ganho após essa data é seu.</p>
+                        <p>Indica quantos dias de trabalho são necessários para que o lucro líquido médio diário cubra
+                            todas as despesas fixas do período selecionado. Um valor menor é geralmente mais desejável.
+                        </p>
+                        <p><strong>Objetivo:</strong> Saber a partir de que dia do mês você começa a ter lucro de
+                            verdade. Isso pode motivá-lo e ajudar a organizar suas finanças, sabendo que o dinheiro
+                            ganho após essa data é seu.</p>
                     </div>
                 </section>
 
@@ -963,63 +1608,87 @@
 
                     <h3>Saldo do Dia</h3>
                     <p>Representa a diferença entre o total de receitas e o total de despesas variáveis do dia.</p>
-                    <p><strong>Objetivo:</strong> Ter um resumo rápido do seu resultado no dia. Assim, você sabe se o dia foi positivo e quanto sobrou para pagar as contas fixas e gerar lucro.</p>
+                    <p><strong>Objetivo:</strong> Ter um resumo rápido do seu resultado no dia. Assim, você sabe se o
+                        dia foi positivo e quanto sobrou para pagar as contas fixas e gerar lucro.</p>
                     <div class="formula">
                         <code class="code-block">Total de Ganhos - Total de Despesas Variáveis</code>
                     </div>
 
                     <h3>Receita do Dia</h3>
                     <p>É a soma de todos os ganhos brutos registrados para o dia atual.</p>
-                    <p><strong>Objetivo:</strong> Acompanhar em tempo real o quanto você já faturou no dia, ajudando a saber se você está perto de bater sua meta.</p>
+                    <p><strong>Objetivo:</strong> Acompanhar em tempo real o quanto você já faturou no dia, ajudando a
+                        saber se você está perto de bater sua meta.</p>
 
                     <h3>Despesa do Dia</h3>
-                    <p>É a soma de todas as despesas variáveis (combustível, alimentação, pedágio, etc.) registradas para o dia atual.</p>
-                    <p><strong>Objetivo:</strong> Manter o controle dos seus gastos diários para não ter surpresas no final do mês e garantir que suas despesas não saiam do controle.</p>
+                    <p>É a soma de todas as despesas variáveis (combustível, alimentação, pedágio, etc.) registradas
+                        para o dia atual.</p>
+                    <p><strong>Objetivo:</strong> Manter o controle dos seus gastos diários para não ter surpresas no
+                        final do mês e garantir que suas despesas não saiam do controle.</p>
 
                     <h3>KM Rodados no Dia</h3>
-                    <p>Representa a distância total percorrida no dia, calculada como a diferença entre o KM Final e o KM Inicial.</p>
-                    <p><strong>Objetivo:</strong> Registrar a quilometragem é fundamental para calcular métricas importantes como o custo por km e o lucro por km, ajudando a entender a eficiência do seu trabalho.</p>
+                    <p>Representa a distância total percorrida no dia, calculada como a diferença entre o KM Final e o
+                        KM Inicial.</p>
+                    <p><strong>Objetivo:</strong> Registrar a quilometragem é fundamental para calcular métricas
+                        importantes como o custo por km e o lucro por km, ajudando a entender a eficiência do seu
+                        trabalho.</p>
                     <div class="formula">
                         <code class="code-block">KM Final - KM Inicial</code>
                     </div>
 
                     <h3>KM Inicial</h3>
                     <p>Quilometragem registrada no início do seu dia de trabalho.</p>
-                    <p><strong>Objetivo:</strong> Marcar o ponto de partida para o cálculo preciso de quantos quilômetros você rodou no dia. É importante para a confiabilidade dos seus relatórios.</p>
+                    <p><strong>Objetivo:</strong> Marcar o ponto de partida para o cálculo preciso de quantos
+                        quilômetros você rodou no dia. É importante para a confiabilidade dos seus relatórios.</p>
 
                     <h3>KM Final</h3>
                     <p>Quilometragem registrada no final do seu dia de trabalho.</p>
-                    <p><strong>Objetivo:</strong> Marcar o ponto final para o cálculo dos quilômetros rodados. Sem ele, o aplicativo não consegue calcular suas métricas de desempenho baseadas em distância.</p>
+                    <p><strong>Objetivo:</strong> Marcar o ponto final para o cálculo dos quilômetros rodados. Sem ele,
+                        o aplicativo não consegue calcular suas métricas de desempenho baseadas em distância.</p>
 
                     <h3>Hora Inicial</h3>
                     <p>Horário de início do seu dia de trabalho.</p>
-                    <p><strong>Objetivo:</strong> Registrar o início da sua jornada para que o aplicativo calcule o total de horas trabalhadas, permitindo análises como o ganho por hora.</p>
+                    <p><strong>Objetivo:</strong> Registrar o início da sua jornada para que o aplicativo calcule o
+                        total de horas trabalhadas, permitindo análises como o ganho por hora.</p>
 
                     <h3>Hora Final</h3>
                     <p>Horário de término do seu dia de trabalho.</p>
-                    <p><strong>Objetivo:</strong> Registrar o fim da sua jornada para calcular o tempo total de trabalho e, a partir daí, sua rentabilidade por hora.</p>
+                    <p><strong>Objetivo:</strong> Registrar o fim da sua jornada para calcular o tempo total de trabalho
+                        e, a partir daí, sua rentabilidade por hora.</p>
 
                     <h3>Meta Diária</h3>
-                    <p>A Meta Diária representa o faturamento bruto que você precisa alcançar em cada dia de trabalho para atingir sua meta de lucro líquido mensal, após cobrir todas as suas despesas fixas.</p>
-                    <p><strong>Objetivo:</strong> Dar a você um alvo claro de faturamento para cada dia de trabalho. Saber quanto você precisa ganhar ajuda a manter o foco e a motivação para alcançar seu objetivo de lucro mensal.</p>
+                    <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua
+                        Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por
+                        KM.</p>
+                    <p><strong>Objetivo:</strong> Dar a você um alvo claro de faturamento para cada dia de trabalho.
+                        Saber quanto você precisa ganhar ajuda a manter o foco e a motivação para alcançar seu objetivo
+                        de lucro mensal.</p>
                     <div class="formula">
-                        <code class="code-block">(Meta Líquida Mensal + Total Despesas Fixas) / Dias de Trabalho no Mês</code>
+                        <code
+                            class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
                     </div>
 
                     <h3>KM Estimado para Meta</h3>
-                    <p>O KM Estimado para Meta indica quantos quilômetros você precisa rodar no dia para atingir sua Meta de Ganhos Líquidos diária, considerando suas despesas fixas diárias, uma despesa fixa de alimentação e o lucro líquido por KM.</p>
-                    <p><strong>Objetivo:</strong> Permitir que o motorista se programe e saiba que, para bater a meta daquele dia, ele vai ter que andar aproximadamente essa quantidade de quilômetros. Isso ajuda a planejar o dia e a ter uma ideia do esforço necessário.</p>
+                    <p>O KM Estimado para Meta indica quantos quilômetros você precisa rodar no dia para atingir sua
+                        Meta de Ganhos Líquidos diária, considerando suas despesas fixas diárias, uma despesa fixa de
+                        alimentação e o lucro líquido por KM.</p>
+                    <p><strong>Objetivo:</strong> Permitir que o motorista se programe e saiba que, para bater a meta
+                        daquele dia, ele vai ter que andar aproximadamente essa quantidade de quilômetros. Isso ajuda a
+                        planejar o dia e a ter uma ideia do esforço necessário.</p>
                     <div class="formula">
-                        <code class="code-block">(Meta Líquida Diária + Despesa Fixa Alimentação + Despesas Fixas Diárias) / Lucro Líquido por KM</code>
+                        <code
+                            class="code-block">(Meta Líquida Diária + Despesa Fixa Alimentação + Despesas Fixas Diárias) / Lucro Líquido por KM</code>
                     </div>
 
                     <h3>Ganhos (Uber, Taxi, 99, Indriver, Ligacoop, Outros)</h3>
-                    <p>Campos para registrar os valores brutos recebidos de cada plataforma ou outras fontes de ganho no dia.</p>
-                    <p><strong>Objetivo:</strong> Detalhar de onde vem seu dinheiro. Isso permite que você analise qual aplicativo ou fonte de renda é mais vantajosa e onde vale a pena concentrar seus esforços.</p>
+                    <p>Campos para registrar os valores brutos recebidos de cada plataforma ou outras fontes de ganho no
+                        dia.</p>
+                    <p><strong>Objetivo:</strong> Detalhar de onde vem seu dinheiro. Isso permite que você analise qual
+                        aplicativo ou fonte de renda é mais vantajosa e onde vale a pena concentrar seus esforços.</p>
 
                     <h3>Despesas (Gasolina, GNV, Eletroposto, Alimentação, Pedágio, Manutenção)</h3>
                     <p>Campos para registrar os valores gastos com cada tipo de despesa variável no dia.</p>
-                    <p><strong>Objetivo:</strong> Entender para onde seu dinheiro está indo. Categorizar as despesas ajuda a identificar onde é possível economizar e a ter um controle financeiro mais preciso.</p>
+                    <p><strong>Objetivo:</strong> Entender para onde seu dinheiro está indo. Categorizar as despesas
+                        ajuda a identificar onde é possível economizar e a ter um controle financeiro mais preciso.</p>
                 </section>
 
                 <section id="campos-configuracoes">
@@ -1027,60 +1696,140 @@
                     <p>Esta seção descreve os campos configuráveis que afetam os cálculos do aplicativo.</p>
 
                     <h3>Meta de Ganhos (Líquido)</h3>
-                    <p>Sua meta de lucro líquido mensal. Usada para calcular a Meta Diária e o KM Estimado para Meta.</p>
-                    <p><strong>Objetivo:</strong> Definir um objetivo financeiro claro para o seu trabalho. Ter uma meta de lucro ajuda a manter a disciplina e a medir seu sucesso no final do mês.</p>
+                    <p>Sua meta de lucro líquido mensal. Usada para calcular a Meta Diária e o KM Estimado para Meta.
+                    </p>
+                    <p><strong>Objetivo:</strong> Definir um objetivo financeiro claro para o seu trabalho. Ter uma meta
+                        de lucro ajuda a manter a disciplina e a medir seu sucesso no final do mês.</p>
 
                     <h3>Dias Trabalhados no Mês</h3>
-                    <p>O número de dias que você planeja trabalhar no mês. Usado para ratear a meta mensal e as despesas fixas diárias.</p>
-                    <p><strong>Objetivo:</strong> Personalizar os cálculos do aplicativo de acordo com a sua rotina. Isso garante que as metas diárias e as despesas sejam calculadas de forma realista, com base no seu tempo de trabalho.</p>
+                    <p>O número de dias que você planeja trabalhar no mês. Usado para ratear a meta mensal e as despesas
+                        fixas diárias.</p>
+                    <p><strong>Objetivo:</strong> Personalizar os cálculos do aplicativo de acordo com a sua rotina.
+                        Isso garante que as metas diárias e as despesas sejam calculadas de forma realista, com base no
+                        seu tempo de trabalho.</p>
 
                     <h3>Valor Mínimo por KM</h3>
-                    <p>O valor mínimo que você considera aceitável ganhar por quilômetro rodado. Usado em cálculos de rentabilidade.</p>
-                    <p><strong>Objetivo:</strong> Estabelecer um padrão de qualidade para as suas corridas. Com esse valor, você pode rapidamente avaliar se uma viagem é vantajosa ou se é melhor recusá-la, garantindo que você não perca dinheiro.</p>
+                    <p>O valor mínimo que você considera aceitável ganhar por quilômetro rodado. Usado em cálculos de
+                        rentabilidade.</p>
+                    <p><strong>Objetivo:</strong> Estabelecer um padrão de qualidade para as suas corridas. Com esse
+                        valor, você pode rapidamente avaliar se uma viagem é vantajosa ou se é melhor recusá-la,
+                        garantindo que você não perca dinheiro.</p>
 
                     <h3>Consumo (KM/L ou KM/m³)</h3>
-                    <p>O consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico de GNV). Essencial para calcular o custo de combustível por KM.</p>
-                    <p><strong>Objetivo:</strong> Calcular com precisão um dos seus maiores custos: o combustível. Informar o consumo correto do seu carro é fundamental para que o aplicativo estime seus gastos e sua lucratividade real.</p>
+                    <p>O consumo médio do seu veículo (quilômetros por litro de combustível ou por metro cúbico de GNV).
+                        Essencial para calcular o custo de combustível por KM.</p>
+                    <p><strong>Objetivo:</strong> Calcular com precisão um dos seus maiores custos: o combustível.
+                        Informar o consumo correto do seu carro é fundamental para que o aplicativo estime seus gastos e
+                        sua lucratividade real.</p>
 
                     <h3>Preço do Combustível</h3>
-                    <p>O preço atual do combustível que você utiliza. Usado em conjunto com o consumo para determinar o custo de combustível por KM.</p>
-                    <p><strong>Objetivo:</strong> Manter seus cálculos de custo sempre atualizados. Como o preço do combustível varia muito, atualizar esse valor garante que suas métricas de custo e lucro por KM sejam sempre precisas.</p>
-                </section>
+                    <p>O preço atual do combustível que você utiliza. Usado em conjunto com o consumo para determinar o
+                        custo de combustível por KM.</p>
+                    <p><strong>Objetivo:</strong> Manter seus cálculos de custo sempre atualizados. Como o preço do
+                        combustível varia muito, atualizar esse valor garante que suas métricas de custo e lucro por KM
+                    <section id="resumo-semanal">
+                        <h2>6. Resumo Semanal e Análise CLT</h2>
+                        <p>Esta seção explica como interpretar a nova linha do tempo semanal e o cartão de comparação
+                            CLT.</p>
 
-                <section id="campos-despesas">
-                    <h2>5. Campos da Aba "Despesas"</h2>
-                    <p>Esta seção descreve os campos para adicionar uma nova despesa.</p>
+                        <h3>Linha do Tempo (Semana)</h3>
+                        <p>Visualize seus ganhos dia a dia em um formato vertical intuitivo.</p>
+                        <ul>
+                            <li><strong>Dias com Atividade:</strong> Mostram detalhadamente Receitas (Verde), Despesas
+                                (Vermelho), KM e Horas.</li>
+                            <li><strong>Folga:</strong> Dias sem nenhum registro (receita, despesa ou KM) são marcados
+                                automaticamente como "Folga 😴".</li>
+                        </ul>
 
-                    <h3>Descrição</h3>
-                    <p>Um nome para identificar a despesa. Ex: IPVA, Aluguel do carro.</p>
-                    <p><strong>Objetivo:</strong> Organizar suas despesas e saber exatamente com o que você gastou.</p>
+                        <h3>Cartão de Comparação CLT (PEA)</h3>
+                        <p>Um indicador sempre visível que compara seu <strong>Lucro Líquido por Hora</strong> com o de
+                            um funcionário CLT ganhando um salário mínimo (base de cálculo R$ 20,00/h cobrindo
+                            benefícios).</p>
+                        <ul>
+                            <li><strong>Verde (Desempenho Saudável):</strong> Você está ganhando mais que o ponto de
+                                equilíbrio. Vale a pena ser autônomo.</li>
+                            <li><strong>Vermelho (Atenção):</strong> Você está ganhando menos que um funcionário CLT. O
+                                cartão sugere revisão de estratégia.</li>
+                            <li><strong>Entenda o Cálculo:</strong> Clique no botão dentro do cartão para ver os
+                                detalhes do Ponto de Equilíbrio Autônomo (PEA).</li>
+                        </ul>
 
-                    <h3>Tipo de Despesa</h3>
-                    <p>Define a natureza da despesa, que pode ser Única, Recorrente ou Parcelada.</p>
-                    <p><strong>Objetivo:</strong> Classificar corretamente suas despesas para que o aplicativo possa calcular seu impacto financeiro ao longo do tempo.</p>
+                        <h3>Métricas Essenciais (KPIs)</h3>
+                        <p>Entenda os números que definem seu sucesso:</p>
+                        <ul>
+                            <li><strong>Lucro por Hora (R$/h):</strong> <em>(Lucro Líquido / Horas Trabalhadas)</em>. É
+                                a sua métrica mais crítica. Indica quanto você realmente ganha por hora dedicada. O
+                                objetivo é maximizar este valor.</li>
+                            <li><strong>Lucro por KM (R$/km):</strong> <em>(Lucro Líquido / KM Total)</em>. Indica a
+                                eficiência das viagens. Valor baixo pode indicar muita rodagem "vazia" ou trânsito
+                                excessivo.</li>
+                            <li><strong>Receita por KM (R$/km):</strong> <em>(Faturamento / KM Total)</em>. Ajuda a
+                                entender se a tarifa média está compensando a distância percorrida.</li>
+                        </ul>
 
-                    <h4>Única</h4>
-                    <p>Uma despesa que ocorre apenas uma vez.</p>
-                    <ul>
-                        <li><strong>Valor Total:</strong> O custo total da despesa.</li>
-                        <li><strong>Data de Pagamento:</strong> O dia em que a despesa foi paga.</li>
-                    </ul>
+                        <h3>Dicas de Otimização</h3>
+                        <p>Como usar esses dados para ganhar mais:</p>
+                        <ul>
+                            <li><strong>Foco no Lucro/Hora:</strong> Identifique os dias e horários onde sua média de
+                                R$/h é maior e concentre seus esforços neles.</li>
+                            <li><strong>Evite KM Vazio:</strong> Se seu Lucro/KM estiver baixo, procure áreas com maior
+                                densidade de chamadas para reduzir deslocamentos sem passageiro.</li>
+                            <li><strong>Controle de Despesas:</strong> Mantenha o custo diário baixo para aumentar
+                                diretamente sua margem de lucro líquido.</li>
+                        </ul>
+                    </section>
 
-                    <h4>Recorrente</h4>
-                    <p>Uma despesa que se repete mensalmente, como um aluguel ou seguro.</p>
-                    <ul>
-                        <li><strong>Valor Mensal:</strong> O custo que se repete a cada mês.</li>
-                        <li><strong>Data de Início da Cobrança:</strong> O dia em que a primeira cobrança foi feita.</li>
-                    </ul>
 
-                    <h4>Parcelada</h4>
-                    <p>Uma despesa dividida em um número fixo de pagamentos.</p>
-                    <ul>
-                        <li><strong>Valor da Parcela ou Valor Total:</strong> Você pode informar o valor de cada parcela ou o valor total da compra, e o app calculará o outro.</li>
-                        <li><strong>Nº de Parcelas:</strong> O número total de parcelas.</li>
-                        <li><strong>Data da 1ª Parcela:</strong> O dia em que a primeira parcela foi paga.</li>
-                    </ul>
-                </section>
+                    <section id="campos-despesas">
+                        <h2>5. Campos da Aba "Despesas"</h2>
+                        <p>Esta seção descreve os campos para cadastro de despesas fixas.</p>
+
+                        <h3>Nome da Despesa</h3>
+                        <p>O nome da despesa fixa (ex: Aluguel do Carro, Seguro, Plano de Celular).</p>
+                        <p><strong>Objetivo:</strong> Identificar claramente cada gasto fixo para organizar suas
+                            finanças.</p>
+
+                        <h3>Valor</h3>
+                        <p>O valor mensal da despesa.</p>
+                        <p><strong>Objetivo:</strong> Registrar o custo exato para que o aplicativo possa calcular seus
+                            custos diários e mensais com precisão.</p>
+
+                        <h3>Dia do Vencimento</h3>
+                        <p>O dia do mês em que a despesa deve ser paga.</p>
+                        <p><strong>Objetivo:</strong> Ajudar no planejamento do fluxo de caixa, lembrando quando as
+                            contas vencem.</p>
+                    </section>
+
+                    <section id="dashboards-analises">
+                        <h2>6. Dashboards e Análises</h2>
+                        <p>Entenda como funcionam as visualizações de desempenho semanal e mensal, incluindo as novas
+                            funcionalidades de resumo inteligente.</p>
+
+                        <h3>Visão Semanal</h3>
+                        <p>A aba <strong>Semana</strong> apresenta uma análise detalhada dos seus últimos 7 dias ou da
+                            semana selecionada.</p>
+                        <ul>
+                            <li><strong>Resumo Inteligente:</strong> Um texto gerado automaticamente que analisa seu
+                                lucro líquido, custos e eficiência, comparando com suas metas.</li>
+                            <li><strong>Card Comparativo CLT:</strong> Exibe se o seu ganho por hora atual é superior ou
+                                inferior a um salário mínimo CLT (R$ 20/h com benefícios), ajudando a avaliar se vale a
+                                pena atuar como autônomo.</li>
+                            <li><strong>Estado Vazio:</strong> Se uma semana não tiver dados preenchidos, você verá uma
+                                mensagem "Sem dados nesta semana" para manter a clareza visual.</li>
+                        </ul>
+
+                        <h3>Visão Mensal</h3>
+                        <p>A aba <strong>Mês</strong> consolida seu desempenho ao longo do mês, agrupando os dados por
+                            semanas.</p>
+                        <ul>
+                            <li><strong>Agregação Semanal:</strong> Em vez de listar 30 dias, o mês é dividido em
+                                cartões semanais (Semana 1, Semana 2, etc.), facilitando a visão macro do seu progresso.
+                            </li>
+                            <li><strong>Meses Fechados:</strong> Para garantir a integridade da análise histórica, a
+                                navegação é restrita a <strong>meses fechados</strong> (meses anteriores ao atual). O
+                        </ul>
+                    </section>
+
             </div>
             <div class="keypad-actions">
                 <button id="manual-close" class="btn-secondary">Fechar</button>
@@ -1090,10 +1839,12 @@
 
     <div id="info-modal" class="keypad-overlay">
         <div class="keypad-container">
-            <div id="info-modal-title" class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">
+            <div id="info-modal-title" class="card-header"
+                style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">
                 Título da Informação
             </div>
-            <div id="info-modal-content" class="manual-content" style="padding: 15px; overflow-y: auto; max-height: 70vh;"></div>
+            <div id="info-modal-content" class="manual-content"
+                style="padding: 15px; overflow-y: auto; max-height: 70vh;"></div>
             <div class="keypad-actions" style="margin-top: 15px;">
                 <button id="info-modal-close" class="btn-primary">Fechar</button>
             </div>
@@ -1102,8 +1853,8 @@
 
     <div id="keypad-modal" class="keypad-overlay">
         <div class="keypad-container">
-            
-            
+
+
             <div class="keypad-display" id="keypad-display">0,00</div>
 
             <div class="keypad-display-time" id="keypad-display-time" style="display: none;">
@@ -1132,19 +1883,32 @@
             </div>
         </div>
     </div>
-    
+
     <div id="notification" class="notification"></div>
-    
+
     <div id="action-sheet-modal" class="keypad-overlay" style="justify-content: flex-end;">
         <div id="action-sheet-backdrop" class="action-sheet-backdrop"></div>
         <div class="action-sheet-container">
             <div class="action-sheet-group">
                 <button id="action-sheet-edit" class="action-sheet-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-pencil">
+                        <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                        <path d="m15 5 4 4"></path>
+                    </svg>
                     Editar Despesa
                 </button>
                 <button id="action-sheet-delete" class="action-sheet-btn danger">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" x2="10" y1="11" y2="17"></line><line x1="14" x2="14" y1="11" y2="17"></line></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        class="lucide lucide-trash-2">
+                        <path d="M3 6h18"></path>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        <line x1="10" x2="10" y1="11" y2="17"></line>
+                        <line x1="14" x2="14" y1="11" y2="17"></line>
+                    </svg>
                     Excluir Despesa
                 </button>
             </div>
@@ -1153,16 +1917,42 @@
             </div>
         </div>
     </div>
-    
-    <div id="update-modal" class="keypad-overlay" style="display: none;">
+
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <div id="share-modal" class="keypad-overlay">
         <div class="keypad-container">
-            <div class="card-header" style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">Nova Versão Disponível</div>
-            <div class="manual-content" style="padding: 15px; text-align: center;">
-                <p>Uma nova versão do aplicativo está pronta. Recarregue para usar os recursos mais recentes!</p>
+            <div id="share-modal-title" class="card-header"
+                style="justify-content: center; padding-bottom: 12px; font-size: 17px; font-weight: 600;">
+                Compartilhar App
             </div>
-            <div class="keypad-actions">
-                <button id="update-reload-button" class="btn-primary">Recarregar Agora</button>
+            <div class="manual-content"
+                style="padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+                <p style="text-align: center; color: var(--text-secondary); margin-bottom: 10px;">
+                    Mostre este QR Code para outro motorista acessar o Direção Certa.
+                </p>
+                <div id="qrcode-container" class="qrcode-container">
+                    <div id="qrcode"></div>
+                    <div class="uber-animation">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="uber-car" style="color: black;">
+                            <path
+                                d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            <div class="keypad-actions" style="margin-top: 15px;">
+                <button id="share-modal-close" class="btn-primary">Fechar</button>
             </div>
         </div>
     </div>
-</body></html>
+    <!-- MODAIS -->
+    <!-- Modal Resumo Semanal -->
+    <!-- The week-summary-modal content has been moved to template-semana -->
+
+</body>
+
+</html>

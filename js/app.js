@@ -9,6 +9,30 @@ const formatDateForButton = (dateString) => {
     return `${day}/${month}/${year}`;
 };
 
+function openShareModal() {
+    const modal = document.getElementById('share-modal');
+    if (modal) {
+        modal.classList.add('show');
+        document.getElementById('share-modal-close').onclick = () => {
+            modal.classList.remove('show');
+        };
+
+        const qrContainer = document.getElementById('qrcode');
+        if (qrContainer && qrContainer.innerHTML === '') {
+            new QRCode(qrContainer, {
+                text: "https://appomotorista.web.app/",
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+    }
+}
+
+// Função updateSmartSummary movida para dentro do DOMContentLoaded para ter acesso ao 'state'
+
 const formatDateToDDMMYY = (dateString) => {
     if (!dateString) return "--/--/----";
     const date = new Date(dateString + 'T00:00:00');
@@ -19,16 +43,6 @@ const formatDateToDDMMYY = (dateString) => {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Apply saved theme
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-
-    // Define a marca d'água dinamicamente
-    const watermarkElement = document.getElementById('watermark');
-    if (watermarkElement && typeof APP_VERSION !== 'undefined') {
-        watermarkElement.textContent = `alpha ${APP_VERSION}`;
-    }
-
     // Inicializa Firebase Auth e Firestore
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -44,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let globalKeypadModal = document.getElementById('keypad-modal');
 
-    
+
     // --- Templates ---
     const tDiario = document.getElementById('template-diario');
 
@@ -56,11 +70,11 @@ document.addEventListener('DOMContentLoaded', () => {
         despesasFixas: [],
         paidExpenses: {},
         settings: {
-            goal: 3000, 
-            workingDays: 22, 
-            pricePerKm: 3.5, 
-            fuelEfficiency: 10, 
-            fuelPrice: 5.5 
+            goal: 3000,
+            workingDays: 22,
+            pricePerKm: 3.5,
+            fuelEfficiency: 10,
+            fuelPrice: 5.5
         },
         currentPage: 'diario',
         db: db,
@@ -74,42 +88,23 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // --- Firebase Auth State Listener ---
-    // Trata o resultado do redirecionamento do login
-    auth.onAuthStateChanged(async user => { // Adicionado 'async' aqui
-        // Adicionado para forçar o logout a cada 8h.
-        const logoutMessage = sessionStorage.getItem('logoutMessage');
-        if (logoutMessage && typeof showNotification === 'function') {
-            showNotification(logoutMessage, 'info');
-            sessionStorage.removeItem('logoutMessage');
-        }
+    auth.onAuthStateChanged(async user => {
+        const loadingOverlay = document.getElementById('loading-overlay');
+        if (loadingOverlay) loadingOverlay.classList.remove('hidden');
 
         if (user) {
-            const loginTimestamp = localStorage.getItem('loginTimestamp');
-            const eightHoursInMillis = 8 * 60 * 60 * 1000;
-            const now = new Date().getTime();
-
-            if (loginTimestamp && (now - loginTimestamp > eightHoursInMillis)) {
-                await auth.signOut();
-                sessionStorage.setItem('logoutMessage', 'Sua sessão de 8 horas expirou. Faça login novamente.');
-                return;
-            }
-
-            if (!loginTimestamp) {
-                localStorage.setItem('loginTimestamp', now);
-            }
-            // Fim da lógica de logout.
-
             state.userUid = user.uid;
             authContainer.style.display = 'none';
-            appContent.style.display = 'block';
+            // mapContent.style.display = 'block'; // Delay showing content
             await loadData(); // Aguarda o carregamento dos dados
             init(); // Inicia a aplicação principal APÓS o carregamento
+            appContent.style.display = 'block'; // Show content after init
         } else {
             // O usuário está desconectado, limpa o timestamp.
             localStorage.removeItem('loginTimestamp');
-            
+
             state.userUid = null;
-            authContainer.style.display = 'flex';
+            authContainer.style.display = 'flex'; // Use flex to match CSS class
             appContent.style.display = 'none';
             state.entries = {};
             state.despesasFixas = [];
@@ -119,16 +114,21 @@ document.addEventListener('DOMContentLoaded', () => {
             const manualContentSection = document.getElementById('manual-content-section');
             if (openHomeManualFromAuthBtn && manualContentSection) {
                 openHomeManualFromAuthBtn.addEventListener('click', () => {
-                    if (manualContentSection.style.display === 'none') {
-                        manualContentSection.style.display = 'block';
-                        openHomeManualFromAuthBtn.textContent = 'Fechar Manual'; // Optional: change button text
+                    // Toggle class hidden instead of style.display
+                    if (manualContentSection.classList.contains('hidden') || manualContentSection.style.display === 'none') {
+                        manualContentSection.style.display = 'block'; // Keep mixed for compatibility or switch to class
+                        manualContentSection.classList.remove('hidden');
+                        openHomeManualFromAuthBtn.textContent = 'Fechar Manual';
                     } else {
                         manualContentSection.style.display = 'none';
-                        openHomeManualFromAuthBtn.textContent = 'Manual Simplificado'; // Optional: change button text
+                        manualContentSection.classList.add('hidden');
+                        openHomeManualFromAuthBtn.textContent = 'Manual Simplificado';
                     }
                 });
             }
         }
+
+        if (loadingOverlay) loadingOverlay.classList.add('hidden');
     });
 
     // --- Google Login Button Listener ---
@@ -137,9 +137,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const provider = new firebase.auth.GoogleAuthProvider();
             try {
                 await auth.signInWithPopup(provider);
+                localStorage.setItem('loginTimestamp', new Date().getTime());
             } catch (error) {
-                console.error("Erro ao iniciar o login com Google via popup:", error);
-                showNotification("Erro ao iniciar o login com Google.", "error");
+                console.error("Erro no login com Google:", error);
+                showNotification("Erro ao fazer login com Google.", "error");
             }
         });
     }
@@ -147,26 +148,41 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- Templates ---
     const tCadastro = document.getElementById('template-cadastro');
     const tRelatorios = document.getElementById('template-relatorios');
-    
-        // --- Modal do Teclado ---
-    
-        let keypad = {};
-    
-    
-    
-        // --- (NOVO) Modal de Informação ---
-    
-            let infoModal = {};
-        
-            // --- Conteúdo de Informação para Modais ---    
-        const INFO_CONTENT_META_DIARIA = `
+
+    // --- Modal do Teclado ---
+
+    let keypad = {};
+
+
+
+    // --- (NOVO) Modal de Informação ---
+
+    let infoModal = {};
+
+
+
+    // --- (NOVO) Modal de Ações (Action Sheet) ---
+
+    let actionSheet = {}; // Declarado aqui, preenchido no init()
+
+
+
+
+
+
+
+
+
+    // --- Conteúdo de Informação para Modais ---
+
+    const INFO_CONTENT_META_DIARIA = `
         <h3>Meta Diária</h3>
-        <p>A Meta Diária representa o faturamento bruto que você precisa alcançar em cada dia de trabalho para atingir sua meta de lucro líquido mensal, após cobrir todas as suas despesas fixas.</p>
-        <p><strong>Fórmula:</strong></p>
+        <p>A Meta Diária representa o faturamento bruto que você precisa alcançar por dia para atingir sua Meta de Ganhos Líquidos mensal, considerando suas despesas fixas diárias e a margem de lucro por KM.</p>
+        <p><strong>Fórmula Simplificada:</strong></p>
         <div class="formula">
-            <code class="code-block">(Meta Líquida Mensal + Total Despesas Fixas) / Dias de Trabalho no Mês</code>
+            <code class="code-block">(Meta Líquida Diária + Despesas Fixas Diárias) / Margem de Lucro por KM</code>
         </div>
-        <p>Esta meta é o seu alvo de faturamento diário para garantir que, ao final do mês, você atinja o lucro desejado.</p>
+        <p>Esta meta ajuda a visualizar o objetivo diário necessário para cobrir custos e alcançar o lucro desejado.</p>
     `;
     const INFO_CONTENT_KM_ESTIMADO_META = `
         <h3>KM Estimado para Meta</h3>
@@ -346,6 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnConfirm: document.getElementById('keypad-confirm'),
             btnCancel: document.getElementById('keypad-cancel'),
             grid: document.querySelector('.keypad-grid'),
+            decimalBtn: document.getElementById('keypad-decimal'),
             currentValue: "0",
             targetInput: null,
             isMetric: false,
@@ -363,6 +380,20 @@ document.addEventListener('DOMContentLoaded', () => {
             closeBtn: document.getElementById('info-modal-close')
         };
 
+        actionSheet = {
+            modal: document.getElementById('action-sheet-modal'),
+            backdrop: document.getElementById('action-sheet-backdrop'),
+            btnEdit: document.getElementById('action-sheet-edit'),
+            btnDelete: document.getElementById('action-sheet-delete'),
+            btnCancel: document.getElementById('action-sheet-cancel'),
+            formElements: null
+        };
+
+        homeManualModal = {
+            modal: document.getElementById('home-manual-modal'),
+            closeBtn: document.getElementById('home-manual-close')
+        };
+
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('sw.js')
                 .then(reg => {
@@ -370,19 +401,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         const newWorker = reg.installing;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                const updateModal = document.getElementById('update-modal');
-                                const reloadButton = document.getElementById('update-reload-button');
-                                
-                                if (updateModal && reloadButton) {
-                                    reloadButton.onclick = () => {
-                                        newWorker.postMessage({ action: 'skipWaiting' });
-                                        // Adicionado um pequeno atraso para dar tempo ao SW para assumir o controle
-                                        setTimeout(() => {
-                                            window.location.reload();
-                                        }, 100);
-                                    };
-                                    updateModal.style.display = 'flex';
-                                }
+                                const notification = document.getElementById('notification');
+                                notification.innerHTML = 'Nova versão disponível! <button id="reload-button" class="btn-notification">Recarregar</button>';
+                                notification.classList.add('show', 'info');
+                                document.getElementById('reload-button').addEventListener('click', () => {
+                                    newWorker.postMessage({ action: 'skipWaiting' });
+                                    window.location.reload();
+                                });
                             }
                         });
                     });
@@ -395,12 +420,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 navigate(button.dataset.page);
             });
         });
-        
+
         setupKeypadListeners();
-        
+        setupActionSheetListeners();
+
         const btnSettings = document.getElementById('btn-settings');
         if (btnSettings) {
             btnSettings.addEventListener('click', openSettingsModal);
+        }
+
+        const btnHomeManual = document.getElementById('btn-home-manual');
+        if (btnHomeManual) {
+            btnHomeManual.addEventListener('click', openHomeManualModal);
         }
 
         navigate(state.currentPage, true);
@@ -415,22 +446,24 @@ document.addEventListener('DOMContentLoaded', () => {
     async function navigate(pageId, isInitialLoad = false) {
         closeActiveSwipeItem();
         state.currentPage = pageId;
-        
+
         let template;
         if (pageId === 'diario') template = tDiario.content.cloneNode(true);
         else if (pageId === 'cadastro') template = tCadastro.content.cloneNode(true);
         else if (pageId === 'relatorios') template = tRelatorios.content.cloneNode(true);
-        
-        pageContent.innerHTML = ''; 
+        else if (pageId === 'semana') template = document.getElementById('template-semana').content.cloneNode(true);
+        else if (pageId === 'mes') template = document.getElementById('template-mes').content.cloneNode(true);
+
+        pageContent.innerHTML = '';
         pageContent.appendChild(template);
-        
+
         headerTitle.textContent = pageTitles[pageId];
-        
+
         const dateSelector = document.querySelector('.date-selector');
         if (dateSelector) dateSelector.style.display = (pageId === 'diario') ? 'block' : 'none';
-        
+
         updateNavButtons(pageId);
-        
+
         if (pageId === 'diario') {
             const datePickerBtn = document.getElementById('date-picker-btn');
             const dateDisplay = document.getElementById('date-display');
@@ -442,11 +475,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const options = {
                     weekday: 'long',
-                    day: 'numeric',
+                    day: '2-digit', // Use '2-digit' for leading zero
                     month: 'long',
                     year: 'numeric'
                 };
                 let formattedDate = new Intl.DateTimeFormat('pt-BR', options).format(date);
+
+                // Capitalize the first letter of the weekday and remove the comma
+                formattedDate = formattedDate.charAt(0).toUpperCase() + formattedDate.slice(1);
+                formattedDate = formattedDate.replace(',', ''); // Remove the comma
 
                 return formattedDate;
             };
@@ -465,8 +502,10 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             await renderDiario();
-        } else if (pageId === 'cadastro') await renderDespesasFixas(); 
+        } else if (pageId === 'cadastro') await renderDespesasFixas();
         else if (pageId === 'relatorios') renderRelatorios();
+        else if (pageId === 'semana') renderWeekSummary();
+        else if (pageId === 'mes') renderMonthSummary();
 
         setupCollapsibles();
 
@@ -474,7 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }
-    
+
     function updateNavButtons(activePage) {
         navButtons.forEach(button => {
             button.classList.remove('active');
@@ -518,7 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentIds.add(desp.id);
                 } else {
                     const newDocRef = await fixedExpensesRef.add(desp);
-                    desp.id = newDocRef.id; 
+                    desp.id = newDocRef.id;
                     currentIds.add(desp.id);
                 }
             }
@@ -545,16 +584,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     state.settings = { ...state.settings, ...userData.settings };
                 }
             } else {
-                await saveData(); 
+                await saveData();
             }
-            await loadFixedExpenses(); 
-                    } catch (error) {
-                        console.error("Erro ao carregar dados do Firestore:", error);
-                        showNotification("Erro ao carregar dados.", "error");
-                    }
-                }
-                
-                async function loadFixedExpenses() {        if (!state.userUid) { return; }
+            await loadFixedExpenses();
+        } catch (error) {
+            console.error("Erro ao carregar dados do Firestore:", error);
+            showNotification("Erro ao carregar dados.", "error");
+        }
+        navigate(state.currentPage, true);
+    }
+
+    async function loadFixedExpenses() {
+        if (!state.userUid) { return; }
         try {
             const querySnapshot = await state.db.collection('users').doc(state.userUid).collection('despesasFixas').get();
             state.despesasFixas = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -570,19 +611,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 kmInicial: 0, kmFinal: 0, horaInicial: "00:00", horaFinal: "00:00",
                 ganhosUber: 0, ganhos99: 0, ganhosIndriver: 0, ganhosLigacoop: 0, ganhosOutros: 0, ganhosTaxi: 0,
                 gasolina: 0, gnv: 0, eletroposto: 0, alimentacao: 0, pedagio: 0, manutencao: 0,
-                despesasFixasAplicadas: [] 
+                despesasFixasAplicadas: []
             };
         }
         return state.entries[dateString];
     }
-    
+
     // ====================================================== 
     // 4. LÓGICA DA ABA "DIÁRIO" 
     // ====================================================== 
     async function renderDiario() {
         const settings = state.settings;
-        const workingDays = settings.workingDays || 21; 
-        const netGoal = (settings.goal || 0); // Meta líquida mensal
+        const workingDays = settings.workingDays || 21;
+        const netGoal = (settings.goal || 0) / workingDays;
         let totalMonthlyFixedExpenses = 0;
         const today = new Date(state.currentDate + 'T00:00:00');
         const currentMonth = today.getMonth();
@@ -591,10 +632,7 @@ document.addEventListener('DOMContentLoaded', () => {
         state.despesasFixas.forEach(desp => {
             const startDate = new Date(desp.dataInicio + 'T00:00:00');
             if (desp.tipo === 'recorrente') {
-                const startYear = startDate.getFullYear();
-                const startMonth = startDate.getMonth();
-                // Check if the expense is active for the current month
-                if (startYear < currentYear || (startYear === currentYear && startMonth <= currentMonth)) {
+                if (startDate <= today) {
                     totalMonthlyFixedExpenses += desp.valor;
                 }
             }
@@ -604,35 +642,33 @@ document.addEventListener('DOMContentLoaded', () => {
                     installmentDate.setMonth(startDate.getMonth() + i);
                     if (installmentDate.getMonth() === currentMonth && installmentDate.getFullYear() === currentYear) {
                         totalMonthlyFixedExpenses += desp.valor;
-                        break; 
+                        break;
                     }
                 }
             }
         });
 
-        // Nova lógica de cálculo da meta diária
-        const grossGoalMonthly = netGoal + totalMonthlyFixedExpenses;
-        const grossGoal = workingDays > 0 ? grossGoalMonthly / workingDays : 0;
-
-        const valMetaDiaria = document.getElementById('val-metaDiaria');
-        if(valMetaDiaria) {
-            valMetaDiaria.textContent = formatCurrency(grossGoal);
-            valMetaDiaria.classList.toggle('danger', grossGoal <= 0);
-            valMetaDiaria.classList.toggle('success', grossGoal > 0);
-        }
-
-        // Manter cálculos para KM Estimado, mas usando as variáveis já calculadas
         const dailyFixedExpenses = totalMonthlyFixedExpenses / workingDays;
-        const dailyNetGoal = netGoal / workingDays;
-        const fuelEfficiency = settings.fuelEfficiency || 1; 
+        const fuelEfficiency = settings.fuelEfficiency || 1;
         const fuelCostPerKm = (settings.fuelPrice || 0) / fuelEfficiency;
         const pricePerKm = settings.pricePerKm || 0;
+        let grossGoal = 0;
+        const profitMargin = 1 - (fuelCostPerKm / pricePerKm);
+        if (pricePerKm > 0 && profitMargin > 0) {
+            grossGoal = (netGoal + dailyFixedExpenses) / profitMargin;
+        }
+        const valMetaDiaria = document.getElementById('val-metaDiaria');
+        if (valMetaDiaria) {
+            valMetaDiaria.textContent = formatCurrency(grossGoal);
+            valMetaDiaria.classList.toggle('danger', grossGoal <= 0 && pricePerKm > 0);
+            valMetaDiaria.classList.toggle('success', !(grossGoal <= 0 && pricePerKm > 0));
+        }
 
-        const fixedFoodExpense = 25; 
+        const fixedFoodExpense = 25;
         let estimatedKmForGoal = 0;
         const netProfitPerKm = pricePerKm - fuelCostPerKm;
         if (netProfitPerKm > 0) {
-            estimatedKmForGoal = (dailyNetGoal + fixedFoodExpense + dailyFixedExpenses) / netProfitPerKm;
+            estimatedKmForGoal = (netGoal + fixedFoodExpense + dailyFixedExpenses) / netProfitPerKm;
         }
         const valKmEstimadoMeta = document.getElementById('val-kmEstimadoMeta');
         if (valKmEstimadoMeta) {
@@ -642,7 +678,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const entry = getDayEntry(state.currentDate);
-        
+
         // --- INÍCIO DA MUDANÇA ---
         const fields = [
             { btn: 'btn-kmInicial', val: 'val-kmInicial', key: 'kmInicial', type: 'metric' },
@@ -664,34 +700,41 @@ document.addEventListener('DOMContentLoaded', () => {
             { btn: 'btn-pedagio', val: 'val-pedagio', key: 'pedagio', type: 'currency', allowSum: true },
             { btn: 'btn-manutencao', val: 'val-manutencao', key: 'manutencao', type: 'currency', allowSum: true },
         ];
-        
+
         fields.forEach(field => {
             const btn = document.getElementById(field.btn);
             const valEl = document.getElementById(field.val);
             if (btn && valEl) {
                 const currentValue = entry[field.key];
                 valEl.textContent = field.type === 'currency' ? formatCurrency(currentValue) : currentValue;
-                
+
                 // Listener único simplificado
                 btn.addEventListener('click', (e) => {
-                    openKeypad(currentValue, 
-                        field.type === 'metric', 
+                    openKeypad(currentValue,
+                        field.type === 'metric',
                         field.type === 'time',
-                                                async (newValue) => { 
-                                                    let finalValue = newValue;
-                                                    entry[field.key] = finalValue; // This should update the entry object
+                        async (newValue) => {
+                            let finalValue = newValue;
+                            entry[field.key] = finalValue; // This should update the entry object
                             await saveData(); // This saves state.entries to Firestore
                             valEl.textContent = field.type === 'currency' ? formatCurrency(finalValue) : finalValue;
                             renderDailyHero(entry); // This re-renders the hero section
                             renderWeekSummary(); // This re-renders the week summary
+                            updateSmartSummary(entry); // Atualiza o resumo
                             showNotification(`${valEl.previousElementSibling?.textContent || 'Valor'} salvo!`, 'success');
-                                                renderDiario(); // Re-render the entire diario page to update closures
-                                            }
-                                        );
-                                    });
-                                }
-                            });        // --- FIM DA MUDANÇA ---
-        
+                            renderDiario(); // Re-render the entire diario page to update closures
+                        }
+                    );
+                });
+                // Remove o botão add-btn se ele ainda existir no cache do DOM
+                const addBtn = btn.querySelector('.add-btn');
+                if (addBtn) {
+                    addBtn.remove();
+                }
+            }
+        });
+        // --- FIM DA MUDANÇA ---
+
         const btnMetaDiaria = document.getElementById('btn-metaDiaria');
         if (btnMetaDiaria) {
             btnMetaDiaria.addEventListener('click', () => openInfoModal('Meta Diária', INFO_CONTENT_META_DIARIA));
@@ -719,7 +762,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         renderDailyHero(entry);
         renderWeekSummary();
-        setupCollapsibles();
+        updateSmartSummary(entry); // Chama atualização ao carregar
+
+        // REMOVIDO: setupCollapsibles(); 
+        // Esta função já é chamada no navigate(), chamá-la aqui duplica os listeners e quebra o comportamento de toggle.
     }
 
     function renderDailyHero(entry) {
@@ -728,11 +774,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalDespesas = despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0);
         const saldoDiario = totalGanhos - totalDespesas;
         const kmRodados = (entry.kmFinal || 0) - (entry.kmInicial || 0);
+        const horasTrabalhadas = calculateHours(entry.horaInicial, entry.horaFinal);
 
         const heroSaldoDiaEl = document.getElementById('hero-saldo-dia');
         const heroReceitaDiaEl = document.getElementById('hero-receita-dia');
         const heroDespesaDiaEl = document.getElementById('hero-despesa-dia');
         const heroKmDiaEl = document.getElementById('hero-km-dia');
+        const heroHorasDiaEl = document.getElementById('hero-horas-dia');
 
         if (heroSaldoDiaEl) {
             heroSaldoDiaEl.textContent = formatCurrencyRounded(saldoDiario);
@@ -745,6 +793,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (heroKmDiaEl) {
             heroKmDiaEl.textContent = `${kmRodados > 0 ? kmRodados.toFixed(0) : 0} km`;
+        }
+        if (heroHorasDiaEl) {
+            const horasInt = Math.floor(horasTrabalhadas);
+            const minutos = Math.round((horasTrabalhadas - horasInt) * 60);
+            const minutosFormatados = minutos.toString().padStart(2, '0');
+            heroHorasDiaEl.textContent = `${horasInt}:${minutosFormatados}h`;
         }
     }
 
@@ -787,14 +841,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let touchStartX = 0, touchCurrentX = 0, touchStartTime = 0;
         let isSwiping = false;
-        const swipeThreshold = 50; 
+        const swipeThreshold = 50;
         const maxSwipePx = 120; // Reduzido de 160
 
         item.addEventListener('touchstart', (e) => {
             if (e.target.closest('.btn-drag-handle')) return;
             touchStartX = e.touches[0].clientX;
             touchStartTime = Date.now();
-            isSwiping = false; 
+            isSwiping = false;
             contentWrapper.style.transition = 'none';
             if (state.activeSwipeItem && state.activeSwipeItem !== contentWrapper) {
                 closeActiveSwipeItem();
@@ -806,7 +860,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let diffX = touchCurrentX - touchStartX;
             if (Math.abs(diffX) > 10) isSwiping = true;
             if (isSwiping) {
-                if (diffX > 0) diffX = 0; 
+                if (diffX > 0) diffX = 0;
                 if (diffX < -maxSwipePx) diffX = -maxSwipePx;
                 contentWrapper.style.transform = `translateX(${diffX}px)`;
             }
@@ -815,7 +869,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.addEventListener('touchend', (e) => {
             if (!isSwiping) {
                 contentWrapper.style.transition = 'transform 0.3s ease-out';
-                return; 
+                return;
             }
             const diffX = touchCurrentX - touchStartX;
             const swipeDuration = Date.now() - touchStartTime;
@@ -835,160 +889,855 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderWeekSummary() {
         const listEl = document.getElementById('week-summary-list');
-        if (!listEl) return;
-        listEl.innerHTML = '';
-        const today = new Date(state.currentDate + 'T12:00:00');
-        const dayOfWeek = today.getDay(); 
-        const startOfWeek = new Date(today);
-        startOfWeek.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1));
-        const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
-        let hasDataForWeek = false;
+        const summaryTextEl = document.getElementById('week-smart-summary-text');
+        const navDisplayEl = document.getElementById('current-week-display');
+        const prevBtn = document.getElementById('prev-week-btn');
+        const nextBtn = document.getElementById('next-week-btn');
+        const weekDatePicker = document.getElementById('week-date-picker');
 
+        if (!listEl) return;
+
+        // Inicializa offset se não existir
+        if (typeof state.weekOffset === 'undefined') state.weekOffset = 0;
+
+        // Setup Navegação (handlers idempotentes)
+        if (prevBtn) prevBtn.onclick = () => { state.weekOffset--; renderWeekSummary(); };
+        if (nextBtn) nextBtn.onclick = () => { state.weekOffset++; renderWeekSummary(); };
+
+        // Setup Date Picker Semanal
+        if (navDisplayEl && weekDatePicker) {
+            navDisplayEl.onclick = () => {
+                // Abre o picker
+                if (weekDatePicker.showPicker) {
+                    weekDatePicker.showPicker();
+                } else {
+                    weekDatePicker.focus();
+                    weekDatePicker.click();
+                }
+            };
+
+            weekDatePicker.onchange = (e) => {
+                if (e.target.value) {
+                    const selectedDate = new Date(e.target.value);
+                    const currentDate = new Date();
+
+                    // Normalizar para garantir cálculo correto de semanas
+                    // Ajustar para segunda-feira da semana selecionada vs segunda-feira da semana atual
+                    const getMonday = (d) => {
+                        const day = d.getDay();
+                        const diff = d.getDate() - day + (day == 0 ? -6 : 1);
+                        return new Date(d.setDate(diff)).setHours(0, 0, 0, 0);
+                    }
+
+                    const currentMonday = getMonday(new Date(currentDate));
+                    const selectedMonday = getMonday(new Date(selectedDate));
+
+                    // Diferença em semanas
+                    const diffTime = selectedMonday - currentMonday;
+                    const diffWeeks = Math.round(diffTime / (1000 * 60 * 60 * 24 * 7));
+
+                    state.weekOffset = diffWeeks;
+                    renderWeekSummary();
+                }
+            };
+        }
+
+        listEl.innerHTML = '';
+        listEl.className = 'timeline-list'; // Força a classe de timeline
+
+        // Data base: hoje + offset semanas
+        const baseDate = new Date();
+        baseDate.setDate(baseDate.getDate() + (state.weekOffset * 7));
+
+        // Calcular início da semana (Segunda-feira)
+        const dayOfWeek = baseDate.getDay(); // 0 (Dom) - 6 (Sab)
+        const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+        const startOfWeek = new Date(baseDate);
+        startOfWeek.setDate(baseDate.getDate() - diffToMonday);
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+        // Atualizar display da data
+        const formatWeekRange = (start, end) => {
+            const optionsDay = { day: '2-digit' };
+            const optionsMonth = { month: 'long' };
+
+            const startDay = start.toLocaleDateString('pt-BR', optionsDay);
+            const endDay = end.toLocaleDateString('pt-BR', optionsDay);
+            const startMonth = start.toLocaleDateString('pt-BR', optionsMonth);
+            const endMonth = end.toLocaleDateString('pt-BR', optionsMonth);
+
+            if (startMonth === endMonth) {
+                return `${startDay} - ${endDay} ${startMonth}`;
+            } else {
+                return `${startDay} - ${endDay} ${startMonth}/${endMonth}`;
+            }
+        };
+
+        if (navDisplayEl) navDisplayEl.textContent = formatWeekRange(startOfWeek, endOfWeek);
+
+        const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+        // Variáveis de Acumulação Semanal
+        let somaReceita = 0;
+        let somaDespesasVar = 0;
+        let somaDespesasAlimComb = 0; // Alimentação + Combustível
+        let somaKm = 0;
+        let somaHoras = 0;
+        let diasTrabalhados = 0; // Dias com receita ou despesa registrada no app (atividade)
+
+        // Loop de 0 (Segunda) a 6 (Domingo)
         for (let i = 0; i < 7; i++) {
             const day = new Date(startOfWeek);
             day.setDate(startOfWeek.getDate() + i);
             const dateString = day.toISOString().split('T')[0];
             const entry = state.entries[dateString];
-            const totalReceita = entry ? Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0) : 0;
+
+            // Coletar dados do dia
+            const receitaDia = entry ? Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0) : 0;
+
             const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
-            const totalDespesa = entry ? despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0) : 0;
-            
-            if (totalReceita > 0 || totalDespesa > 0) {
-                hasDataForWeek = true;
+            const despesaDia = entry ? despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0) : 0;
+
+            const alimCombDia = entry ? (
+                (entry['gasolina'] || 0) +
+                (entry['gnv'] || 0) +
+                (entry['eletroposto'] || 0) +
+                (entry['alimentacao'] || 0)
+            ) : 0;
+
+            const kmDia = entry ? ((entry.kmFinal || 0) - (entry.kmInicial || 0)) : 0;
+            const horasDia = (entry && entry.horaInicial && entry.horaFinal) ? calculateHours(entry.horaInicial, entry.horaFinal) : 0;
+
+            // Acumular
+            somaReceita += receitaDia;
+            somaDespesasVar += despesaDia;
+            somaDespesasAlimComb += alimCombDia;
+            somaKm += Math.max(0, kmDia);
+            somaHoras += horasDia;
+
+            if (receitaDia > 0 || despesaDia > 0 || kmDia > 0) {
+                diasTrabalhados++;
             }
 
-            const li = document.createElement('li');
-            li.className = 'week-summary-item swipe-container';
-            if (dateString === state.currentDate) {
-                li.classList.add('active');
+            // Renderizar Timeline (Novo Layout)
+            // Usando DIV, mas vamos manter a classe 'timeline-item'
+            // O container pai já deve ter a classe 'timeline-list' (ajustar no render) ou mudamos o listEl.className
+
+            const li = document.createElement('div');
+            li.className = 'timeline-item';
+
+            // Cálculos Locais
+            const lucroDia = receitaDia - despesaDia;
+            const fullDate = day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const dayName = weekdays[i];
+
+            // Ícone do timeline baseado em presença de dados
+            // Se houver dados: check ou clock preenchido? Vamos usar clock por enquanto
+            const hasData = (receitaDia > 0 || despesaDia > 0 || kmDia > 0);
+
+            let cardContent = '';
+            if (hasData) {
+                cardContent = `
+                   <div class="timeline-row">
+                            <span class="timeline-label">Recebimentos</span>
+                            <div class="timeline-dots"></div>
+                            <span class="timeline-value success">${formatCurrencyRounded(receitaDia)}</span>
+                        </div>
+                        <div class="timeline-row">
+                            <span class="timeline-label">Despesas</span>
+                            <div class="timeline-dots"></div>
+                            <span class="timeline-value danger">${formatCurrencyRounded(despesaDia)}</span>
+                        </div>
+                         ${kmDia > 0 || horasDia > 0 ? `
+                        <div class="timeline-row" style="margin-top: 8px;">
+                             ${kmDia > 0 ? `<span class="timeline-label" style="font-size: 12px">KM: ${Math.max(0, kmDia).toFixed(0)}</span>` : ''}
+                             ${horasDia > 0 ? `<span class="timeline-label" style="font-size: 12px; margin-left: auto;">${formatHours(horasDia)}</span>` : ''}
+                        </div>
+                        ` : ''}
+                `;
+            } else {
+                cardContent = `
+                    <div style="text-align: center; color: var(--text-secondary); height: 20px;">
+                        <span>Folga 😴</span>
+                    </div>
+                `;
             }
-            li.dataset.date = dateString;
 
             li.innerHTML = `
-                <div class="swipe-actions">
-                    <button class="swipe-btn swipe-btn-edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pencil"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-                        <span>Editar</span>
-                    </button>
-                    <button class="swipe-btn swipe-btn-delete">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash-2"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-                        <span>Limpar</span>
-                    </button>
+                <div class="timeline-left">
+                    <div class="timeline-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div class="timeline-line"></div>
                 </div>
-                <div class="swipe-content-wrapper">
-                    <div class="entry-info">
-                        <div class="info-main">
-                            <span class="entry-category">${weekdays[(day.getDay() + 6) % 7]} (${day.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })})</span>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <div class="timeline-date-group">
+                            <span class="timeline-date-small">${fullDate}</span>
+                            <span class="timeline-day-name">${dayName}</span>
                         </div>
-                        <div class="week-summary-actions">
-                            <span class="entry-value success">${formatCurrencyRounded(totalReceita)}</span>
-                            <span class="entry-value danger">${formatCurrencyRounded(totalDespesa)}</span>
-                        </div>
-                        <button class="btn-icon btn-drag-handle">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-grip-vertical">
-                                <circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/>
-                                <circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>
-                            </svg>
-                        </button>
+                        <span class="timeline-profit" style="color: ${hasData ? (lucroDia >= 0 ? 'var(--accent-green)' : 'var(--accent-red)') : 'var(--text-secondary)'}">
+                            ${hasData ? formatCurrencyRounded(lucroDia) : '-'}
+                        </span>
+                    </div>
+
+                    <div class="timeline-card" onclick="editDay('${dateString}')" style="${!hasData ? 'background-color: rgba(255,255,255,0.03); border: 1px dashed var(--border-color); box-shadow: none;' : ''}">
+                        <div class="timeline-card-title">${hasData ? '' : ''}</div>
+                        ${cardContent}
                     </div>
                 </div>
             `;
+
+            // Função auxiliar para editar (precisa ser global ou anexada)
+            // Como estamos dentro do módulo, vamos usar event listener no click do card
+            li.querySelector('.timeline-card').onclick = () => {
+                state.currentDate = dateString;
+                renderDiario();
+                navigate('diario');
+            };
+
+
+            // Helper function for hours formatting (replicating logic if needed or assuming formatHours exists/create it)
+            function formatHours(decimalHours) {
+                const h = Math.floor(decimalHours);
+                const m = Math.round((decimalHours - h) * 60);
+                return `${h}:${m.toString().padStart(2, '0')}h`;
+            }
+
+
+
             listEl.appendChild(li);
-            setupWeekdayItemListeners(li);
         }
 
-        if (!hasDataForWeek) {
-            listEl.innerHTML = '<li class="empty-state">Nenhum dado para esta semana.</li>';
-        }
+        // --- CÁLCULOS DO SMART SUMMARY SEMANAL ---
 
-        // Calculate and render details for the new "Resumo da Semana (Detalhes)" card
-        let totalKmWeek = 0;
-        let totalDaysWorkedWeek = 0;
-        let totalRevenueWeek = 0;
-        let totalExpensesWeek = 0;
+        // 1. Despesas Fixas Proporcionais
+        // Total Mensal
+        const totalMonthlyFixedExpenses = state.despesasFixas.reduce((sum, item) => sum + item.valor, 0);
+        // Meta de dias trabalhados (config)
+        const targetWorkingDays = state.settings.workingDays || 21;
+        // Custo Fixo por Dia de Trabalho
+        const dailyFixedCost = totalMonthlyFixedExpenses / targetWorkingDays;
+        // Custo Fixo "Gasto" na Semana (baseado nos dias realmente trabalhados)
+        const weeklyFixedCost = dailyFixedCost * diasTrabalhados;
 
-        for (let i = 0; i < 7; i++) {
-            const day = new Date(startOfWeek);
-            day.setDate(startOfWeek.getDate() + i);
-            const dateString = day.toISOString().split('T')[0];
-            const entry = state.entries[dateString];
+        // 2. Lucro Líquido Real Semanal
+        // Lucro = Receita - DespesaVariavel - CustoFixoSemanal
+        const weeklyNetProfit = somaReceita - somaDespesasVar - weeklyFixedCost;
 
-            if (entry) {
-                const diaReceita = Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0);
-                const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
-                const diaDespesa = despesaKeys.reduce((acc, key) => acc + (entry[key] || 0), 0);
-                const diaKm = (entry.kmFinal || 0) - (entry.kmInicial || 0);
+        // 3. Custos Operacionais Totais da Semana (Var + Fix)
+        const weeklyTotalCost = somaDespesasVar + weeklyFixedCost;
 
-                if (diaKm > 0 || diaReceita > 0 || diaDespesa > 0) {
-                    totalDaysWorkedWeek++;
+        // 4. Médias
+        const divisorMedia = diasTrabalhados > 0 ? diasTrabalhados : 1;
+        const avgLucroDia = weeklyNetProfit / divisorMedia;
+        const avgReceitaDia = somaReceita / divisorMedia;
+        const avgDespesaTotalDia = weeklyTotalCost / divisorMedia; // Gasto por dia somando despesas cadastradas
+        const avgAlimCombDia = somaDespesasAlimComb / divisorMedia;
+        const avgKmDia = somaKm / divisorMedia;
+
+        // 5. Eficiência
+        const lucroPorHora = somaHoras > 0 ? (weeklyNetProfit / somaHoras) : 0;
+        const ganhoPorKm = somaKm > 0 ? (somaReceita / somaKm) : 0; // Mantendo padrão Receita/KM
+        const retornoPorReal = weeklyTotalCost > 0 ? (somaReceita / weeklyTotalCost) : somaReceita;
+
+        // 6. Projeção Mensal baseada na eficiência semanal
+        const projectedMonthlyNetSalary = avgLucroDia * targetWorkingDays;
+        // Meta Bruta Estimada
+        const projectedMonthlyGross = avgReceitaDia * targetWorkingDays;
+
+        // Formatação
+        const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        const smartSummaryCard = document.getElementById('week-smart-summary-card');
+        const analyticsSection = document.getElementById('week-analytics-section');
+        const legend = document.querySelector('.week-summary-legend');
+
+        if (summaryTextEl) {
+            if (diasTrabalhados === 0) {
+                // --- EMPTY STATE ---
+                // Hide Summary Card, Analytics, Legend
+                if (smartSummaryCard) smartSummaryCard.style.display = 'none';
+                if (analyticsSection) analyticsSection.style.display = 'none';
+                if (legend) legend.style.display = 'none';
+
+                // Set Empty Message in Timeline List
+                listEl.innerHTML = `
+                    <div class="empty-state-card" style="text-align: center; padding: 40px 20px; color: var(--text-secondary); background: var(--card-color); border-radius: 12px; border: 1px solid var(--border-color); margin-top: 20px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 15px; opacity: 0.5;">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" x2="16" y1="2" y2="6"/>
+                            <line x1="8" x2="8" y1="2" y2="6"/>
+                            <line x1="3" x2="21" y1="10" y2="10"/>
+                        </svg>
+                        <h3 style="font-size: 16px; margin-bottom: 5px; color: var(--text-primary);">Sem dados nesta semana</h3>
+                        <p style="font-size: 13px;">Ainda não há registros preenchidos para este período.</p>
+                    </div>
+                `;
+
+            } else {
+                // --- HAS DATA ---
+                // Show Summary Card, Analytics, Legend (Restore CSS default)
+                if (smartSummaryCard) smartSummaryCard.style.display = '';
+                if (analyticsSection) analyticsSection.style.display = '';
+                if (legend) legend.style.display = '';
+
+                summaryTextEl.innerHTML = `
+                    Seu desempenho financeiro da semana resultou em um Lucro Líquido de <strong class="info">${fmt(weeklyNetProfit)}</strong>, alcançado a partir de um Faturamento de <strong class="success">${fmt(somaReceita)}</strong> e Custos Operacionais de <strong class="danger">${fmt(weeklyTotalCost)}</strong>.<br><br>
+                    
+                    Em média, você lucrou <strong class="info">${fmt(avgLucroDia)}</strong> por dia de trabalho, com gastos operacionais diários de <strong class="danger">${fmt(avgDespesaTotalDia)}</strong> (sendo <strong class="danger">${fmt(avgAlimCombDia)}</strong> com Combustível/Alimentação).<br><br>
+                    
+                    Foram rodados <strong>${somaKm.toFixed(1)} km</strong> (média de <strong>${avgKmDia.toFixed(1)} km/dia</strong>). Os indicadores de eficiência registraram ganhos de <strong class="metric-time">${fmt(lucroPorHora)}</strong> por hora e <strong class="metric-km">${fmt(ganhoPorKm)}</strong> por quilômetro.<br><br>
+                    
+                    O Retorno Líquido (real) foi de <strong class="info">${fmt(retornoPorReal)}</strong> por real gasto.<br><br>
+                    
+                    Com base no ritmo desta semana, a projeção é que a Meta Mensal (em ${targetWorkingDays} dias) atinja <strong class="success">${fmt(projectedMonthlyGross)}</strong>, resultando em um Salário Líquido Estimado de <strong class="info">${fmt(projectedMonthlyNetSalary)}</strong>.
+                 `;
+
+                // --- CLT COMPARISON CARD ---
+                // Sempre exibir se houver horas trabalhadas, para mostrar análise
+                if (somaHoras > 0) {
+                    const isBelowThreshold = lucroPorHora < 20;
+                    const statusClass = isBelowThreshold ? 'warning' : 'success';
+                    const icon = isBelowThreshold
+                        ? '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>' // Alert
+                        : '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>'; // Check
+
+                    const title = isBelowThreshold ? 'Atenção ao Desempenho' : 'Desempenho Saudável';
+                    const message = isBelowThreshold
+                        ? `O seu desempenho está <strong>abaixo de um funcionário CLT de salário mínimo</strong> (ref. R$ 20/h com benefícios) e sem os mesmos direitos.`
+                        : `O seu desempenho está <strong>acima de um funcionário CLT de salário mínimo</strong> (ref. R$ 20/h com benefícios), compensando os custos e riscos.`;
+
+                    const cltCard = document.createElement('div');
+                    cltCard.className = `clt-card ${statusClass}`;
+                    cltCard.id = 'clt-comparison-card';
+                    cltCard.innerHTML = `
+                        <div class="clt-card-header">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                ${icon}
+                            </svg>
+                            <span>${title}</span>
+                        </div>
+                        <div class="clt-card-message">
+                            ${message}
+                            <br><br>
+                            Seu ganho atual: <strong style="color: ${isBelowThreshold ? 'var(--accent-red)' : 'var(--accent-green)'}">${fmt(lucroPorHora)}/h</strong>.
+                        </div>
+                        
+                        <button class="clt-explanation-btn" onclick="document.getElementById('clt-explanation-content').classList.toggle('active')">
+                            Entenda o cálculo (PEA) 
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+
+                        <div id="clt-explanation-content" class="clt-explanation-content">
+                            <div style="margin-bottom: 10px; font-weight: 600; color: var(--text-primary);">🎯 Calculando Seu Valor Mínimo por Hora como Autônomo</div>
+                            <p style="margin-bottom: 8px;">Para descobrir o valor por hora que torna mais vantajoso ser MEI do que CLT, usamos o <strong>Ponto de Equilíbrio Autônomo (PEA)</strong>.</p>
+                            
+                            <p style="margin-bottom: 4px;"><strong>1. Consolidação da Renda Perdida (CLT)</strong></p>
+                            <ul>
+                                <li>Salário Líquido + Benefícios (13º, Férias + 1/3, FGTS).</li>
+                                <li>Benefícios Diários (VA/VR) que você custeia.</li>
+                            </ul>
+
+                            <p style="margin-bottom: 4px; margin-top: 8px;"><strong>2. Adição dos Novos Custos (MEI)</strong></p>
+                            <ul>
+                                <li>Impostos (DAS-MEI).</li>
+                                <li>Despesas essenciais (Internet, manutenção, etc.).</li>
+                            </ul>
+
+                            <p style="margin-bottom: 4px; margin-top: 8px;"><strong>3. Resultado Final</strong></p>
+                            <p>Soma-se tudo e divide pela jornada mensal (220h). Se o seu ganho por hora for superior a esse valor (estimado aqui em R$ 20,00), o trabalho autônomo compensa financeiramente.</p>
+                        </div>
+                    `;
+                    summaryTextEl.appendChild(cltCard);
                 }
-                totalKmWeek += diaKm;
-                totalRevenueWeek += diaReceita;
-                totalExpensesWeek += diaDespesa;
-            }
-        }
 
-        const avgKmPerDayWeek = totalDaysWorkedWeek > 0 ? totalKmWeek / totalDaysWorkedWeek : 0;
-        const avgRevenuePerDayWeek = totalDaysWorkedWeek > 0 ? totalRevenueWeek / totalDaysWorkedWeek : 0;
-        const avgExpensesPerDayWeek = totalDaysWorkedWeek > 0 ? totalExpensesWeek / totalDaysWorkedWeek : 0;
-        const grossProfitWeek = totalRevenueWeek - totalExpensesWeek;
+                // --- 7. ATUALIZAR KPIs E GRÁFICOS ---
+                const kpiProfitHour = document.getElementById('kpi-profit-hour');
+                const kpiProfitKm = document.getElementById('kpi-profit-km');
+                const kpiRevKm = document.getElementById('kpi-rev-km');
 
-        // Corrected logic for weekly goal percentage
-        const monthlyNetGoal = state.settings.goal || 0;
-        const monthlyWorkingDays = state.settings.workingDays || 21;
+                // Recalculating strict KPIs for the cards
+                const metricProfitHour = somaHoras > 0 ? (weeklyNetProfit / somaHoras) : 0;
+                const metricProfitKm = somaKm > 0 ? (weeklyNetProfit / somaKm) : 0;
+                const metricRevKm = somaKm > 0 ? (somaReceita / somaKm) : 0;
 
-        // 1. Calculate proportional fixed expenses for the week
-        let totalMonthlyFixedExpenses = 0;
-        const monthForGoal = new Date(state.currentDate + 'T12:00:00');
-        const currentMonth = monthForGoal.getMonth();
-        const currentYear = monthForGoal.getFullYear();
+                if (kpiProfitHour) kpiProfitHour.textContent = fmt(metricProfitHour) + "/h";
+                if (kpiProfitKm) kpiProfitKm.textContent = fmt(metricProfitKm) + "/km";
+                if (kpiRevKm) kpiRevKm.textContent = fmt(metricRevKm) + "/km";
 
-        state.despesasFixas.forEach(desp => {
-            const startDate = new Date(desp.dataInicio + 'T12:00:00');
-            if (desp.tipo === 'recorrente') {
-                const startYear = startDate.getFullYear();
-                const startMonth = startDate.getMonth();
-                if (startYear < currentYear || (startYear === currentYear && startMonth <= currentMonth)) {
-                    totalMonthlyFixedExpenses += desp.valor;
-                }
-            } else if (desp.tipo === 'parcelada') {
-                for (let i = 0; i < desp.parcelas; i++) {
-                    const installmentDate = new Date(startDate);
-                    installmentDate.setMonth(startDate.getMonth() + i);
-                    if (installmentDate.getMonth() === currentMonth && installmentDate.getFullYear() === currentYear) {
-                        totalMonthlyFixedExpenses += desp.valor;
-                        break;
+
+                // --- GENERATE CHARTS ---
+                const chartProfitContainer = document.getElementById('chart-profit-trend');
+                const chartRevExpContainer = document.getElementById('chart-rev-exp');
+
+                if (chartProfitContainer && chartRevExpContainer) {
+                    chartProfitContainer.innerHTML = '';
+                    chartRevExpContainer.innerHTML = '';
+
+                    const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+                    let maxVal = 0;
+
+                    // First pass to find max value for scaling
+                    const dailyDataMap = [];
+                    for (let i = 0; i < 7; i++) {
+                        const d = new Date(startOfWeek);
+                        d.setDate(startOfWeek.getDate() + i);
+                        const dateKey = d.toISOString().split('T')[0];
+                        const entry = state.entries[dateKey]; // Get the raw entry
+
+                        // Recalculate receitaDia and despesaDia for the chart
+                        const receitaDiaChart = entry ? Object.keys(entry).filter(k => k.startsWith('ganhos')).reduce((acc, key) => acc + entry[key], 0) : 0;
+                        const despesaKeysChart = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
+                        const despesaDiaChart = entry ? despesaKeysChart.reduce((acc, key) => acc + (entry[key] || 0), 0) : 0;
+
+                        const lucro = receitaDiaChart - despesaDiaChart;
+
+                        dailyDataMap.push({ label: labels[i], lucro, receita: receitaDiaChart, despesa: despesaDiaChart });
+
+                        maxVal = Math.max(maxVal, receitaDiaChart, despesaDiaChart, Math.abs(lucro));
                     }
+
+                    if (maxVal === 0) maxVal = 100; // Prevent div by zero
+
+                    dailyDataMap.forEach(d => {
+                        // Profit Chart Bar
+                        // Simple positive bar for now. If negative, maybe red bar growing down?
+                        // For simplicity in CSS bar chart: height is always positive. checking sign for color.
+                        const profitHeight = (Math.abs(d.lucro) / maxVal) * 100;
+                        const profitColor = d.lucro >= 0 ? 'var(--accent-blue)' : 'var(--accent-red)';
+
+                        // Profit Bar HTML
+                        const barGroup = document.createElement('div');
+                        barGroup.style.cssText = 'flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;';
+                        barGroup.innerHTML = `
+                            <div style="height: ${profitHeight}%; width: 100%; background: ${profitColor}; border-radius: 4px 4px 0 0; min-height: 4px; position: relative;" title="Lucro: ${fmt(d.lucro)}"></div>
+                            <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">${d.label}</span>
+                        `;
+                        chartProfitContainer.appendChild(barGroup);
+
+
+                        // Rev vs Exp Chart
+                        const revHeight = (d.receita / maxVal) * 100;
+                        const expHeight = (d.despesa / maxVal) * 100;
+
+                        const revExpGroup = document.createElement('div');
+                        revExpGroup.style.cssText = 'flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;';
+
+                        // Side by side bars wrapper
+                        revExpGroup.innerHTML = `
+                            <div style="display: flex; gap: 2px; align-items: flex-end; width: 100%; height: 100%; justify-content: center;">
+                                <div style="height: ${revHeight}%; width: 45%; background: var(--accent-green); border-radius: 2px 2px 0 0;" title="Receita: ${fmt(d.receita)}"></div>
+                                <div style="height: ${expHeight}%; width: 45%; background: var(--accent-red); border-radius: 2px 2px 0 0;" title="Despesa: ${fmt(d.despesa)}"></div>
+                            </div>
+                            <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">${d.label}</span>
+                        `;
+                        chartRevExpContainer.appendChild(revExpGroup);
+                    });
                 }
             }
+        }
+    }
+
+    function renderMonthSummary() {
+        const listEl = document.getElementById('month-summary-list');
+        const summaryTextEl = document.getElementById('month-smart-summary-text');
+        const navDisplayEl = document.getElementById('current-month-display');
+        const prevBtn = document.getElementById('prev-month-btn');
+        const nextBtn = document.getElementById('next-month-btn');
+        const monthDatePicker = document.getElementById('month-date-picker');
+
+        if (!listEl) return;
+
+        // Initialize to previous month (Closed Month) by default
+        if (typeof state.monthOffset === 'undefined' || state.monthOffset > -1) state.monthOffset = -1;
+
+        const fmt = (v) => v.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
         });
-        
-        const dailyFixedExpenses = monthlyWorkingDays > 0 ? totalMonthlyFixedExpenses / monthlyWorkingDays : 0;
-        const proportionalWeeklyFixedExpenses = dailyFixedExpenses * totalDaysWorkedWeek;
 
-        // 2. Calculate real net profit for the week
-        const realNetProfitWeek = grossProfitWeek - proportionalWeeklyFixedExpenses;
+        // Nav Handlers
+        if (prevBtn) prevBtn.onclick = () => {
+            state.monthOffset--;
+            renderMonthSummary();
+        };
+        // Only allow next if it's not the last closed month (offset -1)
+        if (nextBtn) {
+            nextBtn.onclick = () => {
+                if (state.monthOffset < -1) {
+                    state.monthOffset++;
+                    renderMonthSummary();
+                }
+            };
+            // Visual disable
+            if (state.monthOffset >= -1) {
+                nextBtn.style.opacity = '0.3';
+                nextBtn.style.pointerEvents = 'none';
+            } else {
+                nextBtn.style.opacity = '1';
+                nextBtn.style.pointerEvents = 'auto';
+            }
+        }
 
-        // 3. Calculate the gross revenue goal for the week
-        const weeklyGrossGoal = (monthlyNetGoal + totalMonthlyFixedExpenses) > 0 ? (monthlyNetGoal + totalMonthlyFixedExpenses) / 4.3 : 0;
+        // Date Picker Handler
+        if (navDisplayEl && monthDatePicker) {
+            // Set Max Date to Previous Month
+            const now = new Date();
+            const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1); // 1st of previous month
+            const maxStr = prevMonth.toISOString().slice(0, 7); // YYYY-MM
+            monthDatePicker.max = maxStr;
 
-        // Removed: weeklyGoalPercentage calculation
+            navDisplayEl.onclick = () => {
+                try {
+                    monthDatePicker.showPicker();
+                } catch (e) {
+                    monthDatePicker.focus();
+                    monthDatePicker.click();
+                }
+            };
+            monthDatePicker.onchange = (e) => {
+                if (e.target.value) {
+                    const selectedDate = new Date(e.target.value + '-01T00:00:00'); // YYYY-MM
+                    const currentDate = new Date();
 
-        // Update UI elements for the new summary structure
-        // ... (other UI updates) ...
+                    // Start of months
+                    const currentMonthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+                    const selectedMonthStart = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
 
-        const weekGrossGoalEl = document.getElementById('week-gross-goal');
-        if (weekGrossGoalEl) weekGrossGoalEl.textContent = formatCurrencyRounded(weeklyGrossGoal);
-        const weekNetGoalTargetEl = document.getElementById('week-net-goal-target');
-        if (weekNetGoalTargetEl) weekNetGoalTargetEl.textContent = formatCurrencyRounded(weeklyNetGoalTarget);
-        
-        // Removed: weekGoalPercentageEl update
+                    // Diff in months
+                    const diffMonths = (selectedMonthStart.getFullYear() - currentMonthStart.getFullYear()) * 12 + (selectedMonthStart.getMonth() - currentMonthStart.getMonth());
+
+                    // Enforce restriction
+                    if (diffMonths > -1) {
+                        alert("Apenas meses fechados estão disponíveis.");
+                        state.monthOffset = -1;
+                    } else {
+                        state.monthOffset = diffMonths;
+                    }
+                    renderMonthSummary();
+                }
+            };
+        }
+
+        listEl.innerHTML = '';
+        listEl.className = 'timeline-list';
+
+        // Calculate Month Range
+        const now = new Date();
+        // Recalculate based on possibly clamped offset
+        const targetDate = new Date(now.getFullYear(), now.getMonth() + state.monthOffset, 1);
+        const monthStart = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
+        const monthEnd = new Date(targetDate.getFullYear(), targetDate.getMonth() + 1, 0); // Last day of month
+
+        // Update Display
+        const monthName = monthStart.toLocaleDateString('pt-BR', {
+            month: 'long',
+            year: 'numeric'
+        });
+        if (navDisplayEl) navDisplayEl.innerHTML = monthName.charAt(0).toUpperCase() + monthName.slice(1) +
+            ` <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 5px; vertical-align: middle; opacity: 0.7;"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`;
+
+
+        let somaReceita = 0;
+        let somaDespesasVar = 0;
+        let somaDespesasAlimComb = 0;
+        let somaKm = 0;
+        let somaHoras = 0;
+        let diasTrabalhados = 0;
+
+        // Structure to aggregate weeks
+        // We will organize by "Week Number" within the month
+        const weeklyDataMap = [];
+
+        let currentWeekData = null;
+        let currentWeekIndex = 0;
+
+        // Iterate days
+        for (let d = 1; d <= monthEnd.getDate(); d++) {
+            const currentDay = new Date(monthStart.getFullYear(), monthStart.getMonth(), d);
+            const dateKey = currentDay.toISOString().split('T')[0];
+            const hasData = state.entries[dateKey];
+
+            // Check if we need to start a new week
+            // Logic: Start a new week if it's the 1st day OR if currentDay is Monday
+            if (d === 1 || currentDay.getDay() === 1) { // 1 = Monday
+                if (currentWeekData) {
+                    weeklyDataMap.push(currentWeekData);
+                }
+                currentWeekIndex++;
+                currentWeekData = {
+                    weekIndex: currentWeekIndex,
+                    startDate: new Date(currentDay),
+                    endDate: new Date(currentDay), // Will update as we go
+                    receita: 0,
+                    despesa: 0,
+                    km: 0,
+                    horas: 0,
+                    lucro: 0,
+                    daysWithData: 0
+                };
+            }
+
+            // Update end date of current week
+            if (currentWeekData) currentWeekData.endDate = new Date(currentDay);
+
+            // Calculate daily totals to add to week
+            if (hasData) {
+                const entry = state.entries[dateKey];
+
+                let receitaDia = 0;
+                let despesaDia = 0;
+                let kmDia = 0;
+                let horasDia = 0;
+
+                // Revenue
+                Object.keys(entry).forEach(key => {
+                    if (key.startsWith('ganhos')) receitaDia += (parseFloat(entry[key]) || 0);
+                });
+
+                // Expenses
+                const despesaKeys = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao'];
+                const alimCombKeys = ['gasolina', 'gnv', 'alimentacao'];
+
+                despesaKeys.forEach(key => {
+                    const val = parseFloat(entry[key]) || 0;
+                    despesaDia += val;
+                    if (alimCombKeys.includes(key)) somaDespesasAlimComb += val;
+                });
+
+                // KM & Hours
+                const kmIni = parseFloat(entry.kmInicial) || 0;
+                const kmFin = parseFloat(entry.kmFinal) || 0;
+                if (kmFin > kmIni) kmDia = kmFin - kmIni;
+
+                const horaIniStr = entry.horaInicial;
+                const horaFinStr = entry.horaFinal;
+                if (horaIniStr && horaFinStr) {
+                    const h1 = new Date(`1970-01-01T${horaIniStr}`);
+                    const h2 = new Date(`1970-01-01T${horaFinStr}`);
+                    let diffMs = h2 - h1;
+                    if (diffMs < 0) diffMs += 24 * 60 * 60 * 1000;
+                    horasDia = diffMs / (1000 * 60 * 60);
+                }
+
+                if (receitaDia > 0 || despesaDia > 0 || kmDia > 0 || horasDia > 0) {
+                    diasTrabalhados++;
+                    if (currentWeekData) currentWeekData.daysWithData++;
+                }
+
+                somaReceita += receitaDia;
+                somaDespesasVar += despesaDia;
+                somaKm += kmDia;
+                somaHoras += horasDia;
+
+                // Add to weekly aggregator
+                if (currentWeekData) {
+                    currentWeekData.receita += receitaDia;
+                    currentWeekData.despesa += despesaDia;
+                    currentWeekData.lucro += (receitaDia - despesaDia);
+                    currentWeekData.km += kmDia;
+                    currentWeekData.horas += horasDia;
+                }
+            }
+        }
+        // Push the last week
+        if (currentWeekData) {
+            weeklyDataMap.push(currentWeekData);
+        }
+
+        // --- RENDER WEEKLY TIMELINE ---
+        weeklyDataMap.forEach(week => {
+            const li = document.createElement('li');
+            li.className = 'week-summary-item timeline-item';
+
+            const startStr = week.startDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+            const endStr = week.endDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+            const saldoClass = week.lucro >= 0 ? 'success' : 'danger';
+
+            // Day Off Style or Empty logic not needed for weeks generally, assuming always some data or 0.
+
+            const formatHours = (decimalHours) => {
+                const h = Math.floor(decimalHours);
+                const m = Math.round((decimalHours - h) * 60);
+                return `${h}:${m.toString().padStart(2, '0')}h`;
+            };
+
+            li.innerHTML = `
+                <div class="timeline-left">
+                    <div class="timeline-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div class="timeline-line"></div>
+                </div>
+                <div class="timeline-content">
+                    <div class="timeline-header">
+                        <div class="timeline-date-group">
+                            <span class="timeline-date-small">${startStr} - ${endStr}</span>
+                            <span class="timeline-day-name">Semana ${week.weekIndex}</span>
+                        </div>
+                        <span class="timeline-profit" style="color: ${week.lucro >= 0 ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                            ${fmt(week.lucro)}
+                        </span>
+                    </div>
+
+                    <div class="timeline-card">
+                         <div class="timeline-row">
+                            <span class="timeline-label">Recebimentos</span>
+                            <div class="timeline-dots"></div>
+                            <span class="timeline-value success">${fmt(week.receita)}</span>
+                        </div>
+                        <div class="timeline-row">
+                            <span class="timeline-label">Despesas</span>
+                            <div class="timeline-dots"></div>
+                            <span class="timeline-value danger">${fmt(week.despesa)}</span>
+                        </div>
+                         ${week.km > 0 || week.horas > 0 ? `
+                        <div class="timeline-row" style="margin-top: 8px;">
+                             ${week.km > 0 ? `<span class="timeline-label" style="font-size: 12px">KM: ${Math.max(0, week.km).toFixed(0)}</span>` : ''}
+                             ${week.horas > 0 ? `<span class="timeline-label" style="font-size: 12px; margin-left: auto;">${formatHours(week.horas)}</span>` : ''}
+                        </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            // Optional: Click to Navigate to that week? 
+            // For now, static summary.
+
+            listEl.appendChild(li);
+        });
+
+
+        // --- CALC METRICS ---
+        // 1. Fixed Expenses (Monthly total, not proportional since it's a month view)
+        // However, if we are viewing a PAST month, we should use the fixed expenses of THAT month?
+        // App simplifies: uses current fixed expenses configuration.
+        const totalMonthlyFixedExpenses = state.despesasFixas.reduce((sum, item) => sum + item.valor, 0);
+
+        // 2. Net Profit
+        const monthlyNetProfit = somaReceita - somaDespesasVar - totalMonthlyFixedExpenses;
+        const monthlyTotalCost = somaDespesasVar + totalMonthlyFixedExpenses;
+
+        // 3. Averages
+        const divisorMedia = diasTrabalhados > 0 ? diasTrabalhados : 1;
+        const avgLucroDia = monthlyNetProfit / divisorMedia;
+
+        // 4. Efficiency
+        const lucroPorHora = somaHoras > 0 ? (monthlyNetProfit / somaHoras) : 0;
+        const ganhoPorKm = somaKm > 0 ? (monthlyNetProfit / somaKm) : 0; // Profit/KM
+        const receitaPorKm = somaKm > 0 ? (somaReceita / somaKm) : 0; // Revenue/KM
+
+        // --- UPDATE TEXT ---
+        const monthSmartSummaryCard = document.getElementById('month-smart-summary-card');
+        const monthAnalyticsSection = document.getElementById('month-analytics-section');
+
+        if (summaryTextEl) {
+            if (diasTrabalhados === 0) {
+                // --- EMPTY STATE ---
+                // Hide Summary Card, Analytics
+                if (monthSmartSummaryCard) monthSmartSummaryCard.style.display = 'none';
+                if (monthAnalyticsSection) monthAnalyticsSection.style.display = 'none';
+
+                // Set Empty Message in Timeline List
+                listEl.innerHTML = `
+                    <div class="empty-state-card" style="text-align: center; padding: 40px 20px; color: var(--text-secondary); background: var(--card-color); border-radius: 12px; border: 1px solid var(--border-color); margin-top: 20px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 15px; opacity: 0.5;">
+                            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+                            <line x1="16" x2="16" y1="2" y2="6"/>
+                            <line x1="8" x2="8" y1="2" y2="6"/>
+                            <line x1="3" x2="21" y1="10" y2="10"/>
+                        </svg>
+                        <h3 style="font-size: 16px; margin-bottom: 5px; color: var(--text-primary);">Sem dados neste mês</h3>
+                        <p style="font-size: 13px;">Ainda não há registros preenchidos para este período.</p>
+                    </div>
+                `;
+
+            } else {
+                // --- HAS DATA ---
+                // Show Summary Card, Analytics (Restore default)
+                if (monthSmartSummaryCard) monthSmartSummaryCard.style.display = '';
+                if (monthAnalyticsSection) monthAnalyticsSection.style.display = '';
+
+                summaryTextEl.innerHTML = `
+                    Neste mês, você obteve um Lucro Líquido de <strong class="info">${fmt(monthlyNetProfit)}</strong>.<br>
+                    Faturamento: <strong class="success">${fmt(somaReceita)}</strong>.<br>
+                    Custos Totais (Variáveis + Fixos): <strong class="danger">${fmt(monthlyTotalCost)}</strong>.<br><br>
+
+                    Dias trabalhados: <strong>${diasTrabalhados}</strong>.<br>
+                    Média de lucro diário: <strong class="info">${fmt(avgLucroDia)}</strong>.<br>
+                    Total rodado: <strong>${somaKm.toFixed(0)} km</strong>.
+                 `;
+            }
+        }
+
+        // --- UPDATE KPIs ---
+        // --- UPDATE KPIs ---
+        const kpiProfitHour = document.getElementById('month-kpi-profit-hour');
+        const kpiProfitKm = document.getElementById('month-kpi-profit-km');
+        const kpiRevKm = document.getElementById('month-kpi-rev-km');
+
+        if (kpiProfitHour) kpiProfitHour.textContent = (diasTrabalhados > 0 && somaHoras > 0) ? fmt(lucroPorHora) + "/h" : 'R$ 0,00/h';
+        if (kpiProfitKm) kpiProfitKm.textContent = (diasTrabalhados > 0 && somaKm > 0) ? fmt(ganhoPorKm) + "/km" : 'R$ 0,00/km';
+        if (kpiRevKm) kpiRevKm.textContent = (diasTrabalhados > 0 && somaKm > 0) ? fmt(receitaPorKm) + "/km" : 'R$ 0,00/km';
+
+        // --- GENERATE MONTH CHARTS (WEEKLY AGG) ---
+        const chartProfitContainer = document.getElementById('month-chart-profit-trend');
+        const chartRevExpContainer = document.getElementById('month-chart-rev-exp');
+
+        if (chartProfitContainer && chartRevExpContainer) {
+            chartProfitContainer.innerHTML = '';
+            chartRevExpContainer.innerHTML = '';
+
+            let maxVal = 0;
+            weeklyDataMap.forEach(d => {
+                maxVal = Math.max(maxVal, d.receita, d.despesa, Math.abs(d.lucro));
+            });
+            if (maxVal === 0) maxVal = 100;
+
+            weeklyDataMap.forEach(d => {
+                // Profit Bar
+                const profitHeight = (Math.abs(d.lucro) / maxVal) * 100;
+                const profitColor = d.lucro >= 0 ? 'var(--accent-blue)' : 'var(--accent-red)';
+
+                const barGroup = document.createElement('div');
+                barGroup.style.cssText = 'flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;';
+                barGroup.innerHTML = `
+                    <div style="height: ${profitHeight}%; width: 60%; background: ${profitColor}; border-radius: 4px 4px 0 0; min-height: 4px; position: relative;" title="Semana ${d.weekIndex}\nLucro: ${fmt(d.lucro)}"></div>
+                    <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">Sem ${d.weekIndex}</span>
+                `;
+                chartProfitContainer.appendChild(barGroup);
+
+                // Rev vs Exp
+                const revHeight = (d.receita / maxVal) * 100;
+                const expHeight = (d.despesa / maxVal) * 100;
+
+                const revExpGroup = document.createElement('div');
+                revExpGroup.style.cssText = 'flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%;';
+                revExpGroup.innerHTML = `
+                    <div style="display: flex; gap: 4px; align-items: flex-end; width: 100%; height: 100%; justify-content: center;">
+                        <div style="height: ${revHeight}%; width: 20px; background: var(--accent-green); border-radius: 2px 2px 0 0;" title="Receita: ${fmt(d.receita)}"></div>
+                        <div style="height: ${expHeight}%; width: 20px; background: var(--accent-red); border-radius: 2px 2px 0 0;" title="Despesa: ${fmt(d.despesa)}"></div>
+                    </div>
+                    <span style="font-size: 10px; color: var(--text-secondary); margin-top: 4px;">Sem ${d.weekIndex}</span>
+                `;
+                chartRevExpContainer.appendChild(revExpGroup);
+            });
+        }
     }
 
 
-    // ====================================================== 
+    // ======================================================
     // 5. LÓGICA DAS CONFIGURAÇÕES
-    // ====================================================== 
+    // ======================================================
     function openSettingsModal() {
         const modal = document.getElementById('settings-modal');
         if (!modal) return;
@@ -999,48 +1748,32 @@ document.addEventListener('DOMContentLoaded', () => {
             fuelEfficiency: { btn: 'setting-btn-fuel-efficiency', val: 'setting-val-fuel-efficiency', key: 'fuelEfficiency', isMetric: true, format: (v) => v },
             fuelPrice: { btn: 'setting-btn-fuel-price', val: 'setting-val-fuel-price', key: 'fuelPrice', isMetric: false, format: formatCurrency }
         };
-            for (const el in elements) {
-                const config = elements[el];
-                const valueEl = document.getElementById(config.val);
-                const buttonEl = document.getElementById(config.btn);
-                const currentValue = state.settings[config.key];
-                if (valueEl) valueEl.textContent = config.format(currentValue);
-                if (buttonEl) {
-                    buttonEl.onclick = () => {
-                        openKeypad(currentValue, config.isMetric, false, (newValue) => {
-                            state.settings[config.key] = newValue;
-                            if (valueEl) valueEl.textContent = config.format(newValue);
-                        });
-                    };
-                }
+        for (const el in elements) {
+            const config = elements[el];
+            const valueEl = document.getElementById(config.val);
+            const buttonEl = document.getElementById(config.btn);
+            const currentValue = state.settings[config.key];
+            if (valueEl) valueEl.textContent = config.format(currentValue);
+            if (buttonEl) {
+                buttonEl.onclick = () => {
+                    openKeypad(currentValue, config.isMetric, false, (newValue) => {
+                        state.settings[config.key] = newValue;
+                        if (valueEl) valueEl.textContent = config.format(newValue);
+                    });
+                };
             }
-        
-            const themeToggle = document.getElementById('theme-toggle-container');
-            if (themeToggle) {
-                const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-                const themeRadio = themeToggle.querySelector(`input[value="${currentTheme}"]`);
-                if (themeRadio) {
-                    themeRadio.checked = true;
-                }
-        
-                themeToggle.addEventListener('change', (e) => {
-                    const newTheme = e.target.value;
-                    document.documentElement.setAttribute('data-theme', newTheme);
-                    localStorage.setItem('theme', newTheme);
-                });
-            }
-        
-            document.getElementById('settings-confirm').onclick = saveSettings;        document.getElementById('settings-cancel').onclick = closeSettingsModal;
+        }
+        document.getElementById('settings-confirm').onclick = saveSettings;
+        document.getElementById('settings-cancel').onclick = closeSettingsModal;
         document.getElementById('settings-manual').onclick = () => {
             closeSettingsModal(); openManualModal();
+        };
+        document.getElementById('settings-share').onclick = () => {
+            closeSettingsModal(); openShareModal();
         };
         document.getElementById('btn-export-json').onclick = exportDataToJson;
         document.getElementById('btn-import-json').onclick = importDataFromJson;
         document.getElementById('btn-export-csv').onclick = exportDataToCsv;
-        document.getElementById('btn-check-update').onclick = () => {
-            showNotification('Verificando atualizações...', 'info');
-            forceUpdate();
-        };
         document.getElementById('btn-logout').onclick = () => {
             auth.signOut();
             localStorage.removeItem('loginTimestamp');
@@ -1049,31 +1782,17 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         modal.classList.add('show');
     }
-
-    async function forceUpdate() {
-        try {
-            // 1. Desregistrar todos os service workers
-            const registrations = await navigator.serviceWorker.getRegistrations();
-            for (const registration of registrations) {
-                await registration.unregister();
-            }
-
-            // 2. Limpar todos os caches
-            const keys = await caches.keys();
-            await Promise.all(keys.map(key => caches.delete(key)));
-
-            // 3. Notificar o usuário e recarregar
-            showNotification('Aplicativo será recarregado para aplicar a atualização.', 'success');
-            setTimeout(() => {
-                window.location.reload(true);
-            }, 1500);
-
-        } catch (error) {
-            console.error('Erro ao forçar a atualização:', error);
-            showNotification('Falha ao tentar forçar a atualização.', 'error');
+    function openManualModal() {
+        const modal = document.getElementById('manual-modal');
+        if (modal) {
+            modal.classList.add('show');
+            document.getElementById('manual-close').onclick = closeManualModal;
         }
     }
-
+    function closeManualModal() {
+        const modal = document.getElementById('manual-modal');
+        if (modal) modal.classList.remove('show');
+    }
     function openInfoModal(title, contentHtml) {
         if (!infoModal.modal) return;
         infoModal.title.textContent = title;
@@ -1195,7 +1914,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Add fixed expenses with paid status and date
         state.despesasFixas.forEach(desp => {
             const expenseStartDate = new Date(desp.dataInicio + 'T00:00:00');
-            
+
             if (desp.tipo === 'recorrente') {
                 // For recurring expenses, generate a row for each month from its start date up to the current date + 1 year
                 // This provides a comprehensive view of all potential occurrences.
@@ -1209,15 +1928,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     const isPaid = state.paidExpenses[monthKey] && state.paidExpenses[monthKey][desp.id];
                     const paidDate = isPaid ? state.paidExpenses[monthKey][desp.id].paidDate : '';
                     const status = isPaid ? 'Pago' : 'Não Pago';
-                    
+
                     const dueDate = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), expenseStartDate.getDate());
-                    if (dueDate.getMonth() !== currentMonth.getMonth()) { 
-                        dueDate.setDate(0); 
+                    if (dueDate.getMonth() !== currentMonth.getMonth()) {
+                        dueDate.setDate(0);
                     }
                     const formattedDueDate = dueDate.toISOString().split('T')[0];
 
                     csvContent += `Despesa Fixa,${formattedDueDate},"Despesa Fixa: ${desp.nome}","Recorrente",${desp.valor.toFixed(2)},,,,${status},${paidDate}\n`;
-                    
+
                     currentMonth.setMonth(currentMonth.getMonth() + 1);
                 }
 
@@ -1226,7 +1945,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 for (let i = 0; i < desp.parcelas; i++) {
                     const installmentDate = new Date(expenseStartDate);
                     installmentDate.setMonth(expenseStartDate.getMonth() + i);
-                    
+
                     const monthKey = `${installmentDate.getFullYear()}-${String(installmentDate.getMonth() + 1).padStart(2, '0')}`;
                     const isPaid = state.paidExpenses[monthKey] && state.paidExpenses[monthKey][desp.id];
                     const paidDate = isPaid ? state.paidExpenses[monthKey][desp.id].paidDate : '';
@@ -1269,7 +1988,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const typeToggle = document.querySelectorAll('input[name="expense-type"]');
         const allFields = document.querySelectorAll('.form-fields');
         const savedListEl = document.getElementById('fixed-expense-saved-list');
-        
+
         let expenseIdInput = document.getElementById('fixed-expense-id');
         if (!expenseIdInput) {
             expenseIdInput = document.createElement('input');
@@ -1360,7 +2079,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         form.onsubmit = async (e) => {
             e.preventDefault();
-            const id = expenseIdInput.value; 
+            const id = expenseIdInput.value;
             const isEditing = !!id;
             const nome = nomeInput.value.trim();
             if (!nome) { showNotification("A descrição é obrigatória.", "error"); return; }
@@ -1389,7 +2108,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     await state.db.collection('users').doc(state.userUid).collection('despesasFixas').add(expenseData);
                     showNotification("Despesa salva!", "success");
                 }
-                await loadFixedExpenses(); 
+                await loadFixedExpenses();
             } catch (error) {
                 console.error("Erro ao salvar despesa fixa no Firestore:", error);
                 showNotification("Erro ao salvar despesa.", "error");
@@ -1400,9 +2119,9 @@ document.addEventListener('DOMContentLoaded', () => {
             unicaValueInput.value = ''; recorrenteValueInput.value = ''; parceladaValueInput.value = ''; parceladaInstallmentsInput.value = '';
             const today = new Date().toISOString().split('T')[0];
             unicaDateInput.value = today; recorrenteDateInput.value = today; parceladaDateInput.value = today;
-            if(unicaDateBtn) unicaDateBtn.textContent = formatDateForButton(today);
-            if(recorrenteDateBtn) recorrenteDateBtn.textContent = formatDateForButton(today);
-            if(parceladaDateBtn) parceladaDateBtn.textContent = formatDateForButton(today);
+            if (unicaDateBtn) unicaDateBtn.textContent = formatDateForButton(today);
+            if (recorrenteDateBtn) recorrenteDateBtn.textContent = formatDateForButton(today);
+            if (parceladaDateBtn) parceladaDateBtn.textContent = formatDateForButton(today);
             document.querySelector('input[name="expense-type"][value="unica"]').checked = true;
             allFields.forEach(fieldDiv => { fieldDiv.style.display = (fieldDiv.dataset.type === 'unica') ? 'block' : 'none'; });
             renderSavedFixedExpenses(savedListEl, formElements);
@@ -1417,12 +2136,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!formElements) { return; }
         const despesa = state.despesasFixas.find(d => d.id === id);
         if (!despesa) return;
-        const { 
-            form, nomeInput, expenseIdInput, allFields, 
+        const {
+            form, nomeInput, expenseIdInput, allFields,
             unicaValueInput, unicaDateInput, unicaDateBtn,
             recorrenteValueInput, recorrenteDateInput, recorrenteDateBtn,
             parceladaValueInput, parceladaInstallmentsInput, parceladaDateInput, parceladaDateBtn,
-            formValues 
+            formValues
         } = formElements;
         expenseIdInput.value = despesa.id; nomeInput.value = despesa.nome;
         let tipo = despesa.tipo;
@@ -1457,7 +2176,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await state.db.collection('users').doc(state.userUid).collection('despesasFixas').doc(id).delete();
             showNotification("Despesa excluída!", "success");
-            await loadFixedExpenses(); 
+            await loadFixedExpenses();
             if (state.currentPage === 'cadastro') {
                 await renderDespesasFixas();
             } else if (state.currentPage === 'diario') {
@@ -1468,7 +2187,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showNotification("Erro ao excluir despesa.", "error");
         }
     }
-    
+
     function renderSavedFixedExpenses(listElement, formElements) {
         listElement.innerHTML = '';
         if (state.despesasFixas.length === 0) {
@@ -1482,7 +2201,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const li = document.createElement('li');
             li.className = 'monthly-expense-item swipe-container';
             li.dataset.id = desp.id;
-            
+
             const valorFormatado = formatCurrencyRounded(desp.valor);
             const dataInicio = new Date(desp.dataInicio + 'T12:00:00');
             const dataInicioLabel = formatDateToDDMMYY(desp.dataInicio);
@@ -1588,7 +2307,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (installmentDate.getMonth() === currentMonth && installmentDate.getFullYear() === currentYear) {
                         dueDate = installmentDate;
                         dueExpenses.push({ ...desp, dueDate, currentInstallment: i + 1 });
-                        break; 
+                        break;
                     }
                 }
             }
@@ -1617,14 +2336,14 @@ document.addEventListener('DOMContentLoaded', () => {
             let contextoLabel = '';
             if (desp.tipo === 'recorrente') {
                 contextoLabel = 'Recorrente';
-            } else if (desp.parcelas === 1) { 
+            } else if (desp.parcelas === 1) {
                 contextoLabel = 'Única';
-            } else { 
+            } else {
                 contextoLabel = `Parcela ${desp.currentInstallment}/${desp.parcelas}`;
             }
             const valorFormatado = formatCurrencyRounded(desp.valor);
             const formattedDate = desp.dueDate.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
-            
+
             let dateInfo;
             if (isPaid) {
                 const paymentDate = paidMonthData[desp.id]?.paidDate;
@@ -1674,7 +2393,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 </div>
             `;
-            if (isPaid) { paidList.appendChild(li); paidCount++; } 
+            if (isPaid) { paidList.appendChild(li); paidCount++; }
             else { unpaidList.appendChild(li); unpaidCount++; }
             setupMonthlyExpenseItemListeners(li, desp.id, monthKey);
         });
@@ -1706,14 +2425,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let touchStartX = 0, touchCurrentX = 0, touchStartTime = 0;
         let isSwiping = false;
-        const swipeThreshold = 50; 
+        const swipeThreshold = 50;
         const maxSwipePx = 60; // Apenas um botão "Pagar"
 
         item.addEventListener('touchstart', (e) => {
             if (e.target.closest('.btn-drag-handle')) return;
             touchStartX = e.touches[0].clientX;
             touchStartTime = Date.now();
-            isSwiping = false; 
+            isSwiping = false;
             contentWrapper.style.transition = 'none';
             if (state.activeSwipeItem && state.activeSwipeItem !== contentWrapper) {
                 closeActiveSwipeItem();
@@ -1725,7 +2444,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let diffX = touchCurrentX - touchStartX;
             if (Math.abs(diffX) > 10) isSwiping = true;
             if (isSwiping) {
-                if (diffX > 0) diffX = 0; 
+                if (diffX > 0) diffX = 0;
                 if (diffX < -maxSwipePx) diffX = -maxSwipePx;
                 contentWrapper.style.transform = `translateX(${diffX}px)`;
             }
@@ -1734,7 +2453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.addEventListener('touchend', (e) => {
             if (!isSwiping) {
                 contentWrapper.style.transition = 'transform 0.3s ease-out';
-                return; 
+                return;
             }
             const diffX = touchCurrentX - touchStartX;
             const swipeDuration = Date.now() - touchStartTime;
@@ -1794,9 +2513,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const formatDateLocal = (date) => date.toISOString().split('T')[0];
         const today = new Date();
         const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0); 
+        const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
         const initialStartDate = formatDateLocal(firstDayOfMonth);
-        const initialEndDate = formatDateLocal(lastDayOfMonth); 
+        const initialEndDate = formatDateLocal(lastDayOfMonth);
         startDateInput.value = initialStartDate; endDateInput.value = initialEndDate;
         startDateBtn.textContent = formatDateForButton(initialStartDate);
         endDateBtn.textContent = formatDateForButton(initialEndDate);
@@ -1822,9 +2541,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const endDate = new Date(document.getElementById('report-end-date').value + 'T23:59:59');
         if (isNaN(startDate) || isNaN(endDate) || startDate > endDate) { return; }
         let receitaBruta = 0, despesasVariaveis = 0, despesasFixasPeriodo = 0, totalKm = 0, totalHoras = 0, despesaCombustivel = 0, daysWorked = 0;
-        let expenseBreakdown = {}; 
+        let expenseBreakdown = {};
         let earningsBreakdown = {};
-        let weekdayPerformanceReportPeriod = { 0: {lucro:0, dias:0}, 1: {lucro:0, dias:0}, 2: {lucro:0, dias:0}, 3: {lucro:0, dias:0}, 4: {lucro:0, dias:0}, 5: {lucro:0, dias:0}, 6: {lucro:0, dias:0} };
+        let weekdayPerformanceReportPeriod = { 0: { lucro: 0, dias: 0 }, 1: { lucro: 0, dias: 0 }, 2: { lucro: 0, dias: 0 }, 3: { lucro: 0, dias: 0 }, 4: { lucro: 0, dias: 0 }, 5: { lucro: 0, dias: 0 }, 6: { lucro: 0, dias: 0 } };
         for (let d = new Date(startDate); d <= endDate; d.setDate(d.getDate() + 1)) {
             const dateString = d.toISOString().split('T')[0];
             const entry = state.entries[dateString];
@@ -1843,7 +2562,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 expenseBreakdown['Alimentação'] = (expenseBreakdown['Alimentação'] || 0) + (entry.alimentacao || 0);
                 expenseBreakdown['Manutenção'] = (expenseBreakdown['Manutenção'] || 0) + (entry.manutencao || 0);
                 expenseBreakdown['Pedágio/Outros'] = (expenseBreakdown['Pedágio/Outros'] || 0) + (entry.pedagio || 0);
-                
+
                 earningsBreakdown['Uber'] = (earningsBreakdown['Uber'] || 0) + (entry.ganhosUber || 0);
                 earningsBreakdown['99'] = (earningsBreakdown['99'] || 0) + (entry.ganhos99 || 0);
                 earningsBreakdown['Indriver'] = (earningsBreakdown['Indriver'] || 0) + (entry.ganhosIndriver || 0);
@@ -1851,7 +2570,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 earningsBreakdown['Taxi'] = (earningsBreakdown['Taxi'] || 0) + (entry.ganhosTaxi || 0);
                 earningsBreakdown['Outros'] = (earningsBreakdown['Outros'] || 0) + (entry.ganhosOutros || 0);
 
-                const dayOfWeek = d.getDay(); 
+                const dayOfWeek = d.getDay();
                 weekdayPerformanceReportPeriod[dayOfWeek].lucro += (diaReceita - diaDespesaVariavel);
                 if (diaHoras > 0 || diaReceita > 0) weekdayPerformanceReportPeriod[dayOfWeek].dias++;
             }
@@ -1860,7 +2579,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const expenseName = desp.nome || 'Despesa Fixa';
             if (desp.tipo === 'recorrente') {
                 const expenseStartDate = new Date(desp.dataInicio + 'T00:00:00');
-                const dailyValue = desp.valor / 30; 
+                const dailyValue = desp.valor / 30;
                 const start = new Date(Math.max(startDate, expenseStartDate)); const end = endDate;
                 if (end >= start) {
                     const activeDays = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24) + 1;
@@ -1881,11 +2600,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Calculate weekdayPerformance for the current calendar week
-        let weekdayPerformanceCurrentWeek = { 0: {lucro:0, dias:0}, 1: {lucro:0, dias:0}, 2: {lucro:0, dias:0}, 3: {lucro:0, dias:0}, 4: {lucro:0, dias:0}, 5: {lucro:0, dias:0}, 6: {lucro:0, dias:0} };
+        let weekdayPerformanceCurrentWeek = { 0: { lucro: 0, dias: 0 }, 1: { lucro: 0, dias: 0 }, 2: { lucro: 0, dias: 0 }, 3: { lucro: 0, dias: 0 }, 4: { lucro: 0, dias: 0 }, 5: { lucro: 0, dias: 0 }, 6: { lucro: 0, dias: 0 } };
         const today = new Date(state.currentDate + 'T00:00:00');
-        const dayOfWeek = today.getDay(); // 0 for Sunday, 1 for Monday, etc.
+        let dayOfWeek = today.getDay(); // 0 for Sunday, 1 for Monday, etc.
+
+        // Ajuste para começar na Segunda (Monday)
+        const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+
         const startOfCurrentWeek = new Date(today);
-        startOfCurrentWeek.setDate(today.getDate() - (dayOfWeek === 0 ? 6 : dayOfWeek - 1)); // Starts on Monday
+        startOfCurrentWeek.setDate(today.getDate() - diffToMonday); // Go back to Monday
 
         for (let i = 0; i < 7; i++) {
             const day = new Date(startOfCurrentWeek);
@@ -1908,28 +2631,65 @@ document.addEventListener('DOMContentLoaded', () => {
         const despesaTotal = despesasVariaveis + despesasFixasPeriodo;
         const lucroLiquido = receitaBruta - despesaTotal;
         const ganhoBruto = receitaBruta - despesasVariaveis;
+
+        // Cálculos por KM
         const custoKm = totalKm > 0 ? despesaTotal / totalKm : 0;
         const lucroKm = totalKm > 0 ? lucroLiquido / totalKm : 0;
-        const receitaKmSemFixas = totalKm > 0 ? (receitaBruta - despesasVariaveis) / totalKm : 0;
+        const receitaKm = totalKm > 0 ? receitaBruta / totalKm : 0; // Receita Bruta por KM
+        // const receitaKmSemFixas = totalKm > 0 ? (receitaBruta - despesasVariaveis) / totalKm : 0; // Removido pois é redundante com Custo KM ou confuso
+
+        // Cálculos por Hora
         const lucroHora = totalHoras > 0 ? lucroLiquido / totalHoras : 0;
-        const lucroHoraBruto = totalHoras > 0 ? ganhoBruto / totalHoras : 0;
+        const receitaHora = totalHoras > 0 ? receitaBruta / totalHoras : 0; // Nova métrica útil
+
+        // Médias Diárias
         const ganhoPorDia = daysWorked > 0 ? receitaBruta / daysWorked : 0;
         const ganhoPorDiaLiquido = daysWorked > 0 ? lucroLiquido / daysWorked : 0;
+
+        // Taxas
         const taxaCombustivel = receitaBruta > 0 ? (despesaCombustivel / receitaBruta) * 100 : 0;
         const mediaLucroDiario = daysWorked > 0 ? lucroLiquido / daysWorked : 0;
         const pontoEquilibrio = mediaLucroDiario > 0 ? despesasFixasPeriodo / mediaLucroDiario : 0;
+
+        // Atualização do DOM
         document.getElementById('report-receita-bruta').textContent = formatCurrencyRounded(receitaBruta);
         document.getElementById('report-despesa-total').textContent = formatCurrencyRounded(despesaTotal);
         document.getElementById('report-ganho-bruto').textContent = formatCurrencyRounded(ganhoBruto);
         document.getElementById('report-lucro-liquido').textContent = formatCurrencyRounded(lucroLiquido);
         document.getElementById('report-total-km').textContent = `${totalKm.toFixed(0)} km`;
-        document.getElementById('report-custo-km').textContent = formatCurrencyRounded(custoKm);
-        document.getElementById('report-receita-km').textContent = formatCurrencyRounded(lucroKm);
-        document.getElementById('report-receita-km-sem-fixas').textContent = formatCurrencyRounded(receitaKmSemFixas);
-        document.getElementById('report-lucro-hora').textContent = `${formatCurrencyRounded(lucroHora)}/h`;
-        document.getElementById('report-lucro-hora-bruto').textContent = `${formatCurrencyRounded(lucroHoraBruto)}/h`;
+
+        // Métricas de KM
+        const elCustoKm = document.getElementById('report-custo-km');
+        if (elCustoKm) elCustoKm.textContent = formatCurrencyRounded(custoKm);
+
+        const elLucroKm = document.getElementById('report-lucro-km');
+        if (elLucroKm) elLucroKm.textContent = formatCurrencyRounded(lucroKm);
+
+        const elReceitaKm = document.getElementById('report-receita-km');
+        if (elReceitaKm) elReceitaKm.textContent = formatCurrencyRounded(receitaKm);
+
+        // Métricas de Hora
+        const elLucroHora = document.getElementById('report-lucro-hora');
+        if (elLucroHora) elLucroHora.textContent = `${formatCurrencyRounded(lucroHora)}/h`;
+
+        const elReceitaHora = document.getElementById('report-receita-hora'); // Vamos ver se existe no HTML, se não existir tudo bem
+        if (elReceitaHora) elReceitaHora.textContent = `${formatCurrencyRounded(receitaHora)}/h`;
+
+        // Métricas Diárias
         document.getElementById('report-ganho-dia').textContent = formatCurrencyRounded(ganhoPorDia);
         document.getElementById('report-ganho-dia-liquido').textContent = formatCurrencyRounded(ganhoPorDiaLiquido);
+
+        // Taxa Combustível (CORREÇÃO SOLICITADA)
+        const elTaxaCombustivel = document.getElementById('report-taxa-combustivel');
+        if (elTaxaCombustivel) {
+            elTaxaCombustivel.textContent = `${taxaCombustivel.toFixed(1)}%`;
+            // Adicionar classe de cor dependendo da eficiência? Opcional.
+        }
+
+        const elPontoEquilibrio = document.getElementById('report-ponto-equilibrio');
+        if (elPontoEquilibrio) {
+            elPontoEquilibrio.textContent = `${pontoEquilibrio.toFixed(1)} dias`;
+        }
         const btnPontoEquilibrio = document.getElementById('btn-pontoEquilibrio');
         if (btnPontoEquilibrio) {
             btnPontoEquilibrio.addEventListener('click', () => openInfoModal('Ponto de Equilíbrio', INFO_CONTENT_PONTO_EQUILIBRIO));
@@ -1992,6 +2752,17 @@ document.addEventListener('DOMContentLoaded', () => {
         renderEarningsChart(earningsBreakdown);
         setupCollapsibles();
     }
+
+    function calculateHours(start, end) {
+        if (!start || !end || (start === "00:00" && end === "00:00")) return 0;
+        try {
+            const [h1, m1] = start.split(':').map(Number);
+            const [h2, m2] = end.split(':').map(Number);
+            let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+            if (diff < 0) { diff += 24 * 60; }
+            return diff > 0 ? diff / 60 : 0;
+        } catch (e) { return 0; }
+    }
     function calculateHours(start, end) {
         if (!start || !end || start === "00:00" && end === "00:00") return 0;
         try {
@@ -2013,16 +2784,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const chartDataReportPeriod = orderedDays.map(dayIndex => {
             const day = weekdayPerformanceReportPeriod[dayIndex];
-            return day.dias > 0 ? day.lucro / day.dias : 0; 
+            return day.dias > 0 ? day.lucro / day.dias : 0;
         });
 
         const chartDataCurrentWeek = orderedDays.map(dayIndex => {
             const day = weekdayPerformanceCurrentWeek[dayIndex];
-            return day.dias > 0 ? day.lucro / day.dias : 0; 
+            return day.dias > 0 ? day.lucro / day.dias : 0;
         });
 
         const primaryColor = getThemeColor('--accent-primary');
-        const primaryColorTransparent = primaryColor + 'B3'; 
+        const primaryColorTransparent = primaryColor + 'B3';
         const gridColor = 'rgba(112, 112, 112, 0.2)';
         const textColor = 'rgba(235, 235, 245, 0.6)';
         state.chartInstances.weekdayChart = new Chart(ctx, {
@@ -2051,39 +2822,25 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 ]
             },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: {
-                                labels: {
-                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
-                                }
-                            }
-                        },
-                        scales: {
-                            y: {
-                                beginAtZero: true,
-                                ticks: {
-                                    callback: function(value, index, values) {
-                                        return 'R$ ' + value.toFixed(2);
-                                    },
-                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
-                                },
-                                grid: {
-                                    color: getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim()
-                                }
-                            },
-                            x: {
-                                ticks: {
-                                    color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
-                                },
-                                grid: {
-                                    color: getComputedStyle(document.documentElement).getPropertyValue('--border-color').trim()
-                                }
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } },
+                    x: { ticks: { color: textColor }, grid: { display: false } }
+                },
+                plugins: {
+                    legend: {
+                        display: true, // Ensure legend is displayed
+                        labels: {
+                            color: textColor,
+                            font: {
+                                size: 14
                             }
                         }
-                    }        });
+                    }
+                }
+            }
+        });
     }
     function renderExpensePieChart(data) {
         const container = document.getElementById('report-expense-pie-chart-container');
@@ -2091,7 +2848,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = '<canvas></canvas>';
         const ctx = container.querySelector('canvas').getContext('2d');
         if (state.chartInstances.expensePieChart) state.chartInstances.expensePieChart.destroy();
-        
+
         const labels = Object.keys(data).filter(k => data[k] > 0);
         const chartData = Object.values(data).filter(v => v > 0);
         const total = chartData.reduce((a, b) => a + b, 0);
@@ -2111,27 +2868,53 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.chartInstances.expensePieChart = new Chart(ctx, {
             type: 'doughnut', // Changed from 'pie'
-            data: { 
-                labels: labels, 
-                datasets: [{ 
-                    data: chartData, 
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: chartData,
                     backgroundColor: expensePalette,
                     borderColor: getThemeColor('--bg-color'), // Add border for separation
                     borderWidth: 2
-                }] 
+                }]
             },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim()
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: textColor,
+                            padding: 20,
+                            font: {
+                                size: 14
+                            }
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Análise de Despesas', // Título correto para Pie Chart
+                        color: getThemeColor('--text-primary'),
+                        font: {
+                            size: 18,
+                            weight: 'bold'
+                        },
+                        padding: {
+                            bottom: 20
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                return `${label}: ${formatCurrency(value)} (${percentage}%)`;
+                            }
+                        }
                     }
                 }
             }
-        }
         });
     }
 
@@ -2141,7 +2924,7 @@ document.addEventListener('DOMContentLoaded', () => {
         container.innerHTML = '<canvas></canvas>';
         const ctx = container.querySelector('canvas').getContext('2d');
         if (state.chartInstances.earningsChart) state.chartInstances.earningsChart.destroy();
-        
+
         const labels = Object.keys(data).filter(k => data[k] > 0);
         const chartData = Object.values(data).filter(v => v > 0);
         const total = chartData.reduce((a, b) => a + b, 0);
@@ -2158,31 +2941,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         state.chartInstances.earningsChart = new Chart(ctx, {
             type: 'doughnut',
-            data: { 
-                labels: labels, 
-                datasets: [{ 
-                    data: chartData, 
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: chartData,
                     backgroundColor: earningsPalette,
                     borderColor: getThemeColor('--bg-color'),
                     borderWidth: 2
-                }] 
+                }]
             },
-            options: { 
-                responsive: true, 
+            options: {
+                responsive: true,
                 maintainAspectRatio: false,
-                plugins: { 
-                    legend: { 
-                        position: 'bottom', 
-                        labels: { 
-                            color: getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim(),
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: textColor,
                             padding: 20,
                             font: {
                                 size: 14
                             }
-                        } 
+                        }
                     },
                     title: {
-                        display: false,
+                        display: true,
                         text: 'Análise de Ganhos',
                         color: getThemeColor('--text-primary'),
                         font: {
@@ -2195,7 +2978,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     tooltip: {
                         callbacks: {
-                            label: function(context) {
+                            label: function (context) {
                                 const label = context.label || '';
                                 const value = context.raw || 0;
                                 const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
@@ -2212,175 +2995,176 @@ document.addEventListener('DOMContentLoaded', () => {
     // ====================================================== 
     // 9. LÓGICA DO TECLADO NUMÉRICO (KEYPAD)
     // ====================================================== 
-        function setupKeypadListeners() {
-            keypad.grid.addEventListener('click', (e) => {
-                const key = e.target.dataset.key;
-                if (!key) return;
-                
-                const isCurrencyMode = !keypad.isMetric && !keypad.isTime;
-    
-                if (key === 'C') { 
-                    if (isCurrencyMode && keypad.isSumMode) {
-                        keypad.currentValue = "0"; // Limpa apenas a entrada atual no modo de soma
-                    } else {
-                        keypad.currentValue = "0"; // Limpa tudo no modo de substituição
+    function setupKeypadListeners() {
+        keypad.grid.addEventListener('click', (e) => {
+            const key = e.target.dataset.key;
+            if (!key) return;
+
+            const isCurrencyMode = !keypad.isMetric && !keypad.isTime;
+
+            if (key === 'C') {
+                if (isCurrencyMode && keypad.isSumMode) {
+                    keypad.currentValue = "0"; // Limpa apenas a entrada atual no modo de soma
+                } else {
+                    keypad.currentValue = "0"; // Limpa tudo no modo de substituição
+                }
+            } else if (key === 'add') {
+                if (isCurrencyMode) {
+                    const currentInputVal = (parseInt(keypad.currentValue, 10) || 0); // Já está em centavos
+                    if (!keypad.isSumMode) { // Primeira vez que o '+' é pressionado
+                        keypad.sumValues.push(Math.round(keypad.originalValue * 100)); // originalValue convertido para centavos
+                        keypad.isSumMode = true;
                     }
-                                        } else if (key === 'add') {
-                                            if (isCurrencyMode) {
-                                                const currentInputVal = (parseInt(keypad.currentValue, 10) || 0); // Já está em centavos
-                                                if (!keypad.isSumMode) { // Primeira vez que o '+' é pressionado
-                                                    keypad.sumValues.push(Math.round(keypad.originalValue * 100)); // originalValue convertido para centavos
-                                                    keypad.isSumMode = true;
-                                                }
-                                                if (currentInputVal > 0) {
-                                                    keypad.sumValues.push(currentInputVal);
-                                                    showNotification(`${formatCurrency(currentInputVal / 100)} adicionado.`, 'info'); // Exibe formatado
-                                                }
-                                                keypad.currentValue = "0"; // Limpa a entrada para o próximo valor
-                                            }
-                                        } else if (!isNaN(parseInt(key))) { 
-                                            if (keypad.isTime) {
-                                                if (keypad.currentValue === "0") keypad.currentValue = "";
-                                                let tempValue = keypad.currentValue + key;
-                                                if (tempValue.length > 4) tempValue = tempValue.slice(-4);
-                                                keypad.currentValue = tempValue;
-                                            } else if (keypad.isMetric) {
-                                                if (keypad.currentValue === "0" && key !== '0' && !keypad.currentValue.includes('.')) keypad.currentValue = key;
-                                                else keypad.currentValue += key;
-                                            } else { 
-                                                // Modo Moeda: Tratar como centavos
-                                                if (keypad.currentValue === "0" && key !== "0") {
-                                                    keypad.currentValue = key;
-                                                } else if (keypad.currentValue !== "0") {
-                                                    keypad.currentValue += key;
-                                                }
-                                                // Limitar a 10 dígitos para evitar números muito grandes
-                                                if (keypad.currentValue.length > 10) {
-                                                    keypad.currentValue = keypad.currentValue.slice(-10);
-                                                }
-                                            }
-                                        }
-                                        updateKeypadDisplay();
-                                    });
-                            
-                                    keypad.btnConfirm.addEventListener('click', () => {
-                                        let finalValue;
-                                        if (keypad.isSumMode) {
-                                            const lastValue = (parseInt(keypad.currentValue, 10) || 0); // Valor em centavos
-                                            if (lastValue > 0) keypad.sumValues.push(lastValue);
-                                            finalValue = keypad.sumValues.reduce((a, b) => a + b, 0) / 100; // Divide por 100 para obter o valor em reais
-                                        } else if (keypad.isMetric) {
-                                            finalValue = parseFloat(keypad.currentValue) || 0;
-                                        } else if (keypad.isTime) {
-                                            const val = keypad.currentValue.padStart(4, '0');
-                                            const h = val.substring(0, 2); const m = val.substring(2, 4);
-                                            if (parseInt(h, 10) > 23 || parseInt(m, 10) > 59) {
-                                                showNotification('Hora inválida (00:00 a 23:59).', 'error'); return; 
-                                            }
-                                            finalValue = `${h}:${m}`;
-                                        } else {
-                                            // Modo de substituição para moeda
-                                            finalValue = (parseInt(keypad.currentValue, 10) || 0) / 100;
-                                            console.log("CONFIRM button pressed (Replace Mode): keypad.currentValue (cents) =", (parseInt(keypad.currentValue, 10) || 0));
-                                            console.log("CONFIRM button pressed (Replace Mode): finalValue =", finalValue);
-                                        }
-                                        if (keypad.saveCallback) keypad.saveCallback(finalValue);
-                                        closeKeypad();
-                                    });        keypad.btnCancel.addEventListener('click', () => { closeKeypad(); });
-                                }            function openKeypad(initialValue, isMetric = false, isTime = false, saveCallback, allowSumMode = false) {
-                console.log("openKeypad: Valor de keypad.modal antes da verificação:", keypad.modal);
-                            if (!keypad.modal) {
-                                console.error("Erro interno: Teclado não disponível.", "error");
-                                return;
-                            }
-                    
-                                                                keypad.isMetric = isMetric; keypad.isTime = isTime; keypad.saveCallback = saveCallback;
-                    
-                                                                console.log("openKeypad: initialValue =", initialValue);
-                    
-                                                                keypad.originalValue = parseFloat(initialValue || 0); 
-                    
-                                                                console.log("openKeypad: keypad.originalValue =", keypad.originalValue);
-                    
-                                                                
-                    
-                                                                const normalDisplay = document.getElementById('keypad-display');
-                    
-                                                                const timeDisplay = document.getElementById('keypad-display-time');
-                    
-                                                                const addBtn = document.getElementById('keypad-add-btn');
-                    
-                                                                let sumDisplay = document.getElementById('keypad-sum-display');
-                    
-                                                                if (!sumDisplay) {
-                    
-                                                                    sumDisplay = document.createElement('div');
-                    
-                                                                                sumDisplay.id = 'keypad-sum-display';
-                    
-                                                                                sumDisplay.style.cssText = 'font-size: 20px; color: var(--text-secondary); text-align: right; margin-bottom: 5px;';
-                    
-                                                                                console.log("openKeypad: Valor de keypad.modal antes de insertBefore:", keypad.modal);
-                    
-                                                                                console.log("keypad.modal.innerHTML:", keypad.modal.innerHTML);
-                    
-                                                                                console.log("Resultado de querySelector('.keypad-container'):", keypad.modal.querySelector('.keypad-container'));
-                    
-                                                                                keypad.modal.querySelector('.keypad-container').insertBefore(sumDisplay, normalDisplay);        }
-                    
-                                                    
-                    
-                                                            if (isTime) {
-                    
-                                                                keypad.currentValue = (initialValue || "00:00").replace(':', '');
-                    
-                                                                normalDisplay.style.display = 'none'; timeDisplay.style.display = 'flex';
-                    
-                                                                addBtn.style.display = 'none'; sumDisplay.style.display = 'none'; 
-                    
-                                                                keypad.isSumMode = false;
-                    
-                                                                keypad.sumValues = [];
-                    
-                                                            } else if (isMetric) {
-                    
-                                                                keypad.currentValue = String(initialValue || "0");
-                    
-                                                                normalDisplay.style.display = 'block'; timeDisplay.style.display = 'none';
-                    
-                                                                addBtn.style.display = 'none'; sumDisplay.style.display = 'none'; 
-                    
-                                                                keypad.isSumMode = false;
-                    
-                                                                keypad.sumValues = [];
-                    
-                                                            } else { 
-                    
-                                                                // Modo Moeda
-                    
-                                                                            keypad.isSumMode = false; // Começa em modo de substituição
-                    
-                                                                            keypad.sumValues = []; 
-                    
-                                                                            keypad.currentValue = "0"; // Inicializa com "0" para nova entrada
-                    
-                                                                            normalDisplay.style.display = 'block'; timeDisplay.style.display = 'none';
-                    
-                                                                            addBtn.style.display = 'block'; // Botão '+' visível
-                    
-                                                                            sumDisplay.style.display = 'block'; // Display de soma visível
-                    
-                                                            }        updateKeypadDisplay();
+                    if (currentInputVal > 0) {
+                        keypad.sumValues.push(currentInputVal);
+                        showNotification(`${formatCurrency(currentInputVal / 100)} adicionado.`, 'info'); // Exibe formatado
+                    }
+                    keypad.currentValue = "0"; // Limpa a entrada para o próximo valor
+                }
+            } else if (!isNaN(parseInt(key))) {
+                if (keypad.isTime) {
+                    if (keypad.currentValue === "0") keypad.currentValue = "";
+                    let tempValue = keypad.currentValue + key;
+                    if (tempValue.length > 4) tempValue = tempValue.slice(-4);
+                    keypad.currentValue = tempValue;
+                } else if (keypad.isMetric) {
+                    if (keypad.currentValue === "0" && key !== '0' && !keypad.currentValue.includes('.')) keypad.currentValue = key;
+                    else keypad.currentValue += key;
+                } else {
+                    // Modo Moeda: Tratar como centavos
+                    if (keypad.currentValue === "0" && key !== "0") {
+                        keypad.currentValue = key;
+                    } else if (keypad.currentValue !== "0") {
+                        keypad.currentValue += key;
+                    }
+                    // Limitar a 10 dígitos para evitar números muito grandes
+                    if (keypad.currentValue.length > 10) {
+                        keypad.currentValue = keypad.currentValue.slice(-10);
+                    }
+                }
+            }
+            updateKeypadDisplay();
+        });
+
+        keypad.btnConfirm.addEventListener('click', () => {
+            let finalValue;
+            if (keypad.isSumMode) {
+                const lastValue = (parseInt(keypad.currentValue, 10) || 0); // Valor em centavos
+                if (lastValue > 0) keypad.sumValues.push(lastValue);
+                finalValue = keypad.sumValues.reduce((a, b) => a + b, 0) / 100; // Divide por 100 para obter o valor em reais
+            } else if (keypad.isMetric) {
+                finalValue = parseFloat(keypad.currentValue) || 0;
+            } else if (keypad.isTime) {
+                const val = keypad.currentValue.padStart(4, '0');
+                const h = val.substring(0, 2); const m = val.substring(2, 4);
+                if (parseInt(h, 10) > 23 || parseInt(m, 10) > 59) {
+                    showNotification('Hora inválida (00:00 a 23:59).', 'error'); return;
+                }
+                finalValue = `${h}:${m}`;
+            } else {
+                // Modo de substituição para moeda
+                finalValue = (parseInt(keypad.currentValue, 10) || 0) / 100;
+                console.log("CONFIRM button pressed (Replace Mode): keypad.currentValue (cents) =", (parseInt(keypad.currentValue, 10) || 0));
+                console.log("CONFIRM button pressed (Replace Mode): finalValue =", finalValue);
+            }
+            if (keypad.saveCallback) keypad.saveCallback(finalValue);
+            closeKeypad();
+        }); keypad.btnCancel.addEventListener('click', () => { closeKeypad(); });
+    } function openKeypad(initialValue, isMetric = false, isTime = false, saveCallback, allowSumMode = false) {
+        console.log("openKeypad: Valor de keypad.modal antes da verificação:", keypad.modal);
+        if (!keypad.modal) {
+            console.error("Erro interno: Teclado não disponível.", "error");
+            return;
+        }
+
+        keypad.isMetric = isMetric; keypad.isTime = isTime; keypad.saveCallback = saveCallback;
+
+        console.log("openKeypad: initialValue =", initialValue);
+
+        keypad.originalValue = parseFloat(initialValue || 0);
+
+        console.log("openKeypad: keypad.originalValue =", keypad.originalValue);
+
+
+
+        const normalDisplay = document.getElementById('keypad-display');
+
+        const timeDisplay = document.getElementById('keypad-display-time');
+
+        const addBtn = document.getElementById('keypad-add-btn');
+
+        let sumDisplay = document.getElementById('keypad-sum-display');
+
+        if (!sumDisplay) {
+
+            sumDisplay = document.createElement('div');
+
+            sumDisplay.id = 'keypad-sum-display';
+
+            sumDisplay.style.cssText = 'font-size: 20px; color: var(--text-secondary); text-align: right; margin-bottom: 5px;';
+
+            console.log("openKeypad: Valor de keypad.modal antes de insertBefore:", keypad.modal);
+
+            console.log("keypad.modal.innerHTML:", keypad.modal.innerHTML);
+
+            console.log("Resultado de querySelector('.keypad-container'):", keypad.modal.querySelector('.keypad-container'));
+
+            keypad.modal.querySelector('.keypad-container').insertBefore(sumDisplay, normalDisplay);
+        }
+
+
+
+        if (isTime) {
+
+            keypad.currentValue = (initialValue || "00:00").replace(':', '');
+
+            normalDisplay.style.display = 'none'; timeDisplay.style.display = 'flex';
+
+            addBtn.style.display = 'none'; sumDisplay.style.display = 'none';
+
+            keypad.isSumMode = false;
+
+            keypad.sumValues = [];
+
+        } else if (isMetric) {
+
+            keypad.currentValue = String(initialValue || "0");
+
+            normalDisplay.style.display = 'block'; timeDisplay.style.display = 'none';
+
+            addBtn.style.display = 'none'; sumDisplay.style.display = 'none';
+
+            keypad.isSumMode = false;
+
+            keypad.sumValues = [];
+
+        } else {
+
+            // Modo Moeda
+
+            keypad.isSumMode = false; // Começa em modo de substituição
+
+            keypad.sumValues = [];
+
+            keypad.currentValue = "0"; // Inicializa com "0" para nova entrada
+
+            normalDisplay.style.display = 'block'; timeDisplay.style.display = 'none';
+
+            addBtn.style.display = 'block'; // Botão '+' visível
+
+            sumDisplay.style.display = 'block'; // Display de soma visível
+
+        } updateKeypadDisplay();
         keypad.modal.classList.add('show');
     }
     function closeKeypad() {
         keypad.modal.classList.remove('show');
-        keypad.currentValue = "0"; keypad.saveCallback = null; 
+        keypad.currentValue = "0"; keypad.saveCallback = null;
         keypad.isSumMode = false; keypad.sumValues = [];
-        
+
         const sumDisplay = document.getElementById('keypad-sum-display');
         if (sumDisplay) sumDisplay.style.display = 'none';
-        
+
         const addBtn = document.getElementById('keypad-add-btn');
         if (addBtn) addBtn.style.display = 'none';
     }
@@ -2395,19 +3179,19 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (keypad.isMetric) {
             keypad.display.textContent = keypad.currentValue;
             if (sumDisplay) sumDisplay.style.display = 'none';
-        } else { 
+        } else {
             const currentInputVal = (parseInt(keypad.currentValue, 10) || 0) / 100;
             keypad.display.textContent = formatCurrency(currentInputVal); // Changed to formatCurrency
-            
+
             if (keypad.isSumMode && sumDisplay) {
                 const runningTotal = keypad.sumValues.reduce((a, b) => a + b, 0) + (parseInt(keypad.currentValue, 10) || 0); // runningTotal em centavos
                 sumDisplay.textContent = `Total: ${formatCurrency(runningTotal / 100)}`; // Changed to formatCurrency
-                sumDisplay.style.display = 'block'; 
+                sumDisplay.style.display = 'block';
             } else if (!keypad.isSumMode && sumDisplay) { // Modo de substituição
                 sumDisplay.textContent = `Total: ${formatCurrency(keypad.originalValue)}`; // Changed to formatCurrency
                 sumDisplay.style.display = 'block';
             } else if (sumDisplay) {
-                sumDisplay.style.display = 'none'; 
+                sumDisplay.style.display = 'none';
             }
         }
     }
@@ -2415,9 +3199,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // ====================================================== 
     // 10. FUNÇÕES UTILITÁRIAS, SWIPE E ACTION SHEET
     // ====================================================== 
-    
+
     function getThemeColor(variableName) {
-        try { return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim(); } 
+        try { return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim(); }
         catch (e) { return '#EBEBF599'; }
     }
     function formatCurrency(value) {
@@ -2433,17 +3217,17 @@ document.addEventListener('DOMContentLoaded', () => {
         notification.className = `notification show ${type}`;
         setTimeout(() => { notification.className = 'notification'; }, 3000);
     }
-    
+
     function setupExpenseItemListeners(item, expenseId, formElements) {
         const contentWrapper = item.querySelector('.swipe-content-wrapper');
         const entryInfo = item.querySelector('.entry-info');
-        
+
         item.querySelector('.swipe-btn-edit').addEventListener('click', (e) => {
             e.stopPropagation();
             closeActiveSwipeItem();
             populateFormForEdit(expenseId, formElements);
         });
-        
+
         item.querySelector('.swipe-btn-delete').addEventListener('click', (e) => {
             e.stopPropagation();
             closeActiveSwipeItem();
@@ -2463,14 +3247,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let touchStartX = 0, touchCurrentX = 0, touchStartTime = 0;
         let isSwiping = false;
-        const swipeThreshold = 50; 
+        const swipeThreshold = 50;
         const maxSwipePx = 120; // Reduzido de 160
 
         item.addEventListener('touchstart', (e) => {
             if (e.target.closest('.btn-drag-handle')) return;
             touchStartX = e.touches[0].clientX;
             touchStartTime = Date.now();
-            isSwiping = false; 
+            isSwiping = false;
             contentWrapper.style.transition = 'none';
             if (state.activeSwipeItem && state.activeSwipeItem !== contentWrapper) {
                 closeActiveSwipeItem();
@@ -2482,7 +3266,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let diffX = touchCurrentX - touchStartX;
             if (Math.abs(diffX) > 10) isSwiping = true;
             if (isSwiping) {
-                if (diffX > 0) diffX = 0; 
+                if (diffX > 0) diffX = 0;
                 if (diffX < -maxSwipePx) diffX = -maxSwipePx;
                 contentWrapper.style.transform = `translateX(${diffX}px)`;
             }
@@ -2491,7 +3275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         item.addEventListener('touchend', (e) => {
             if (!isSwiping) {
                 contentWrapper.style.transition = 'transform 0.3s ease-out';
-                return; 
+                return;
             }
             const diffX = touchCurrentX - touchStartX;
             const swipeDuration = Date.now() - touchStartTime;
@@ -2517,6 +3301,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function openActionSheet(expenseId, formElements) {
+        state.currentActionExpenseId = expenseId;
+        actionSheet.formElements = formElements;
+        if (actionSheet.modal) actionSheet.modal.classList.add('show');
+    }
+
+    function closeActionSheet() {
+        state.currentActionExpenseId = null;
+        if (actionSheet.modal) actionSheet.modal.classList.remove('show');
+    }
+
+    function setupActionSheetListeners() {
+        if (!actionSheet.modal) return;
+        actionSheet.backdrop.onclick = closeActionSheet;
+        actionSheet.btnCancel.onclick = closeActionSheet;
+        actionSheet.btnEdit.onclick = () => {
+            if (state.currentActionExpenseId && actionSheet.formElements) {
+                populateFormForEdit(state.currentActionExpenseId, actionSheet.formElements);
+                closeActionSheet();
+            }
+        };
+        actionSheet.btnDelete.onclick = () => {
+            if (state.currentActionExpenseId) {
+                if (confirm(`Tem certeza que deseja excluir esta despesa?`)) {
+                    deleteFixedExpense(state.currentActionExpenseId);
+                }
+                closeActionSheet();
+            }
+        };
+    }
+
     function setupCollapsibles() {
         const collapsibleHeaders = document.querySelectorAll('.collapsible-header');
         collapsibleHeaders.forEach(header => {
@@ -2534,4 +3349,157 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-}); // <-- Fechamento do DOMContentLoaded
+    function updateSmartSummary(entry) {
+        const summaryCard = document.getElementById('smart-summary-card');
+        const summaryText = document.getElementById('smart-summary-text');
+        if (!summaryCard || !summaryText) return;
+
+        // Condição de Visibilidade: Só mostrar se as Métricas Principais estiverem preenchidas e diferentes do padrão
+        const isKmFinalFilled = entry.kmFinal > 0;
+        const isTimeFilled = entry.horaInicial !== '00:00' && entry.horaFinal !== '00:00';
+
+        if (!isKmFinalFilled || !isTimeFilled) {
+            summaryCard.style.display = 'none';
+            return;
+        }
+
+        // Métricas Básicas
+        const kmRodados = (entry.kmFinal > entry.kmInicial) ? (entry.kmFinal - entry.kmInicial) : 0;
+
+        const receitaTotal = Object.keys(entry)
+            .filter(k => k.startsWith('ganhos'))
+            .reduce((acc, key) => acc + (entry[key] || 0), 0);
+
+        const despesasDiarias = ['gasolina', 'gnv', 'eletroposto', 'alimentacao', 'pedagio', 'manutencao']
+            .reduce((acc, key) => acc + (entry[key] || 0), 0);
+
+        const saldoDia = receitaTotal - despesasDiarias;
+
+        // Projeção
+        const workingDays = state.settings.workingDays || 21;
+        const projecaoMensal = saldoDia * workingDays;
+
+        // Cálculo de Despesas Fixas Mensais (Antecipado para usar no cálculo de eficiência real)
+        let totalMonthlyFixedExpenses = 0;
+        const today = new Date(state.currentDate + 'T00:00:00');
+        const currentMonth = today.getMonth();
+        const currentYear = today.getFullYear();
+
+        state.despesasFixas.forEach(desp => {
+            const startDate = new Date(desp.dataInicio + 'T00:00:00');
+            if (desp.tipo === 'recorrente') {
+                if (startDate <= today) {
+                    totalMonthlyFixedExpenses += desp.valor;
+                }
+            }
+            else if (desp.tipo === 'parcelada') {
+                for (let i = 0; i < desp.parcelas; i++) {
+                    const installmentDate = new Date(startDate);
+                    installmentDate.setMonth(startDate.getMonth() + i);
+                    if (installmentDate.getMonth() === currentMonth && installmentDate.getFullYear() === currentYear) {
+                        totalMonthlyFixedExpenses += desp.valor;
+                        break;
+                    }
+                }
+            }
+        });
+
+        const salarioLiquido = projecaoMensal - totalMonthlyFixedExpenses;
+
+        // Eficiência (Cálculos de Retorno)
+        const dailyFixedCost = totalMonthlyFixedExpenses / workingDays;
+        const totalDailyCostReal = despesasDiarias + dailyFixedCost;
+
+        // Evitar divisão por zero
+        const ganhoPorReal = despesasDiarias > 0 ? (receitaTotal / despesasDiarias) : receitaTotal;
+        const ganhoPorRealLiquido = totalDailyCostReal > 0 ? (receitaTotal / totalDailyCostReal) : receitaTotal;
+        const ganhoPorKm = kmRodados > 0 ? (receitaTotal / kmRodados) : 0;
+
+        // Cálculo de horas para eficiência
+        const horasTrabalhadas = calculateHours(entry.horaInicial, entry.horaFinal);
+        const lucroPorHora = horasTrabalhadas > 0 ? (saldoDia / horasTrabalhadas) : 0;
+
+        // Formatação
+        const fmtMoeda = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        summaryCard.style.display = 'block';
+
+        summaryText.innerHTML = `
+            Seu desempenho financeiro do dia resultou em um Lucro Líquido de <strong class="info">${fmtMoeda(saldoDia)}</strong>, alcançado a partir de um Faturamento de <strong class="success">${fmtMoeda(receitaTotal)}</strong> e Custos Operacionais de <strong class="danger">${fmtMoeda(despesasDiarias)}</strong>.<br><br>
+            
+            Os indicadores de eficiência registraram ganhos de <strong class="metric-time">${fmtMoeda(lucroPorHora)}</strong> por hora e <strong class="metric-km">${fmtMoeda(ganhoPorKm)}</strong> por quilômetro.<br><br>
+            
+            O Retorno Líquido (real) foi de <strong class="info">${fmtMoeda(ganhoPorRealLiquido)}</strong> por real gasto, representando o lucro efetivo após a dedução de todas as despesas cadastradas.<br><br>
+            
+            Com base neste ritmo, a projeção é que a Meta Mensal (em ${workingDays} dias) atinja <strong class="info">${fmtMoeda(projecaoMensal)}</strong>, resultando em um Salário Líquido Estimado (após todas as despesas) de <strong class="info">${fmtMoeda(salarioLiquido)}</strong>.
+        `;
+    }
+
+    // --- Lógica do Modal de Resumo Semanal ---
+    const btnWeekView = document.getElementById('btn-week-view');
+    const weekModal = document.getElementById('week-summary-modal');
+    const closeWeekModal = document.getElementById('close-week-modal');
+
+    if (btnWeekView && weekModal) {
+        btnWeekView.addEventListener('click', () => {
+            weekModal.classList.add('active');
+            renderWeekSummary(); // Renderiza ao abrir
+        });
+    }
+
+    if (closeWeekModal && weekModal) {
+        closeWeekModal.addEventListener('click', () => {
+            weekModal.classList.remove('active');
+        });
+    }
+
+    // Fechar ao clicar fora
+    if (weekModal) {
+        weekModal.addEventListener('click', (e) => {
+            if (e.target === weekModal) {
+                weekModal.classList.remove('active');
+            }
+        });
+    }
+
+}); // Fim do DOMContentLoaded
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        // Registro normal (mantido para atualizações)
+        navigator.serviceWorker.register('/sw.js');
+
+        // Maneira robusta de pegar a versão: esperar o SW estar PRONTO
+        navigator.serviceWorker.ready.then((registration) => {
+            console.log('ServiceWorker is ready:', registration);
+
+            const askVersion = () => {
+                // Tenta enviar para o ativo
+                if (registration.active) {
+                    registration.active.postMessage({ type: 'GET_VERSION' });
+                }
+            };
+
+            askVersion();
+
+            // Tenta atualização automática para garantir que temos a versão mais recente
+            registration.update();
+
+            // Fallback apenas indica que não houve resposta, sem mentir a versão
+            setTimeout(() => {
+                const vEl = document.getElementById('app-version');
+                if (vEl && vEl.textContent.includes('Carregando')) {
+                    console.warn('SW notification timed out.');
+                    vEl.textContent = 'Alpha (Verificando...)';
+                }
+            }, 3000);
+        });
+    });
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'VERSION') {
+            const vEl = document.getElementById('app-version');
+            if (vEl) vEl.textContent = `Alpha ${event.data.version}`;
+        }
+    });
+}

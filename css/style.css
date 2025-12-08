@@ -4,52 +4,43 @@
 /* ====================================================== */
 :root {
     /* Fundos (iOS Dark) */
-    --bg-color: #000000;         /* Preto Verdadeiro (Fundo Principal) */
-    --card-color: #1C1C1E;      /* Cinza Sistema 6 (Fundo de Cards/Grupos) */
-    --modal-color: #2C2C2E;     /* Cinza Sistema 5 (Fundo de Modais/Teclado) */
-    --border-color: #38383A;    /* Cinza Sistema 4 (Separadores de Lista) */
+    --bg-color: #000000;
+    /* Preto Verdadeiro (Fundo Principal) */
+    --card-color: #1C1C1E;
+    /* Cinza Sistema 6 (Fundo de Cards/Grupos) */
+    --modal-color: #2C2C2E;
+    /* Cinza Sistema 5 (Fundo de Modais/Teclado) */
+    --border-color: #38383A;
+    /* Cinza Sistema 4 (Separadores de Lista) */
 
     /* Textos (iOS Dark) */
-    --text-primary: #F5F5F7;    /* Label Primário (Branco Suave) */
-    --text-secondary: #EBEBF599;/* Label Secundário (Branco 60%) */
-    --text-tertiary: #EBEBF54D; /* Label Terciário (Branco 30%) */
+    --text-primary: #FFFFFF;
+    /* Label Primário (Branco) */
+    --text-secondary: #EBEBF599;
+    /* Label Secundário (Branco 60%) */
+    --text-tertiary: #EBEBF54D;
+    /* Label Terciário (Branco 30%) */
     --text-placeholder: #EBEBF54D;
 
     /* Acentos de Ação (iOS Dark) */
-    --accent-primary: #0A84FF;  /* Azul Sistema */
-    --accent-green: #30D158;    /* Verde Sistema */
-    --accent-red: #FF453A;      /* Vermelho Sistema */
-    --accent-orange: #FF9F0A;   /* Laranja Sistema (para KM) */
-    --accent-indigo: #5E5CE6;   /* Indigo Sistema (para Tempo) */
-    --accent-teal: #64D2FF;     /* Teal Sistema (para Métricas/Info) */
-    
+    --accent-primary: #0A84FF;
+    /* Azul Sistema */
+    --accent-green: #30D158;
+    /* Verde Sistema */
+    --accent-red: #FF453A;
+    /* Vermelho Sistema */
+    --accent-orange: #FF9F0A;
+    /* Laranja Sistema (para KM) */
+    --accent-indigo: #5E5CE6;
+    /* Indigo Sistema (para Tempo) */
+    --accent-teal: #64D2FF;
+    /* Teal Sistema (para Métricas/Info) */
+
     /* Unificando os nomes que você já usa */
     --accent-blue: var(--accent-primary);
-    
+
     /* Tipografia (Já está correto no seu projeto) */
     --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-}
-
-[data-theme="light"] {
-    /* Fundos (iOS Light) */
-    --bg-color: #F2F2F7;
-    --card-color: #FFFFFF;
-    --modal-color: #F9F9F9;
-    --border-color: #D1D1D6;
-
-    /* Textos (iOS Light) */
-    --text-primary: #000000;
-    --text-secondary: #6D6D72;
-    --text-tertiary: #8E8E93;
-    --text-placeholder: #C7C7CC;
-
-    /* Acentos de Ação (iOS Light) */
-    --accent-primary: #007AFF;
-    --accent-green: #34C759;
-    --accent-red: #FF3B30;
-    --accent-orange: #FF9500;
-    --accent-indigo: #5856D6;
-    --accent-teal: #5AC8FA;
 }
 
 /* ====================================================== */
@@ -59,12 +50,15 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent; /* Remove flash azul no toque (iOS) */
+    -webkit-tap-highlight-color: transparent;
+    /* Remove flash azul no toque (iOS) */
 }
 
-html, body {
+html,
+body {
     height: 100%;
-    background-color: var(--bg-color); /* Ensure html also gets the background */
+    background-color: var(--bg-color);
+    /* Ensure html also gets the background */
 }
 
 body {
@@ -74,11 +68,15 @@ body {
     -webkit-font-smoothing: antialiased;
     font-size: 16px;
     line-height: 1.5;
-    overscroll-behavior-y: contain; /* Impede "puxar para atualizar" */
+    overscroll-behavior-y: contain;
+    /* Impede "puxar para atualizar" */
 }
 
 /* Remove aparência nativa de inputs */
-input, button, select, textarea {
+input,
+button,
+select,
+textarea {
     font-family: var(--font-family);
     appearance: none;
     -webkit-appearance: none;
@@ -96,7 +94,8 @@ button {
 /* LAYOUT PRINCIPAL */
 /* ====================================================== */
 #page-content {
-    padding-bottom: 100px; /* Espaço para o .bottom-nav */
+    padding-bottom: 100px;
+    /* Espaço para o .bottom-nav */
 }
 
 .page-container {
@@ -110,27 +109,33 @@ button {
 /* --- 2. Cabeçalho (Estilo Centralizado) --- */
 #main-header {
     background-color: var(--bg-color);
-    padding: 16px 60px; /* Aumenta o padding lateral para o botão não sobrepor */
+    padding: 16px 60px;
+    /* Aumenta o padding lateral para o botão não sobrepor */
     position: sticky;
     top: 0;
     z-index: 10;
     border-bottom: 1px solid var(--border-color);
     display: flex;
-    justify-content: center; /* Alterado de 'space-between' para 'center' */
+    justify-content: center;
+    /* Alterado de 'space-between' para 'center' */
     align-items: center;
-    position: relative; /* Necessário para posicionar o botão de configurações */
+    position: relative;
+    /* Necessário para posicionar o botão de configurações */
 }
 
 #header-title-container {
     display: flex;
     flex-direction: column;
-    align-items: center; /* Alterado de 'flex-start' para 'center' */
-    text-align: center;  /* Alterado de 'left' para 'center' */
+    align-items: center;
+    /* Alterado de 'flex-start' para 'center' */
+    text-align: center;
+    /* Alterado de 'left' para 'center' */
 }
 
 /* Título principal da página */
 #header-title {
-    font-size: 34px; /* iOS Large Title */
+    font-size: 34px;
+    /* iOS Large Title */
     font-weight: 700;
     line-height: 1.2;
     margin: 0;
@@ -139,7 +144,8 @@ button {
 /* Container do seletor de data */
 .date-selector {
     display: block;
-    margin-top: 8px; /* Aumentado de -2px para 8px para dar espaço */
+    margin-top: 8px;
+    /* Aumentado de -2px para 8px para dar espaço */
 }
 
 /* ====================================================== */
@@ -148,29 +154,44 @@ button {
 
 /* Data (botão estilo "Pill") */
 .header-subtitle {
-    font-size: 15px; /* Ajustado de 17px */
-    font-weight: 600; /* Ajustado de 500 */
-    color: var(--text-primary); /* Alterado de var(--text-secondary) */
-    background-color: var(--modal-color); /* Adicionado fundo */
-    border: 1px solid var(--border-color); /* Adicionada borda sutil */
-    padding: 6px 12px; /* Adicionado padding */
-    border-radius: 20px; /* Adicionado para visual "pill" */
+    font-size: 15px;
+    /* Ajustado de 17px */
+    font-weight: 600;
+    /* Ajustado de 500 */
+    color: var(--text-primary);
+    /* Alterado de var(--text-secondary) */
+    background-color: var(--modal-color);
+    /* Adicionado fundo */
+    border: 1px solid var(--border-color);
+    /* Adicionada borda sutil */
+    padding: 6px 12px;
+    /* Adicionado padding */
+    border-radius: 20px;
+    /* Adicionado para visual "pill" */
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px; /* Ajustado de 4px */
+    gap: 6px;
+    /* Ajustado de 4px */
     transition: background-color 0.2s ease;
 }
+
 .header-subtitle:active {
-    background-color: var(--border-color); /* Efeito de toque melhorado */
-    opacity: 1; /* Removido o opacity antigo */
+    background-color: var(--border-color);
+    /* Efeito de toque melhorado */
+    opacity: 1;
+    /* Removido o opacity antigo */
 }
+
 .header-subtitle svg {
     stroke: var(--text-secondary);
-    width: 14px; /* Ajustado de 16px */
-    height: 14px; /* Ajustado de 16px */
+    width: 14px;
+    /* Ajustado de 16px */
+    height: 14px;
+    /* Ajustado de 16px */
     stroke-width: 2.5;
-    margin-top: 0; /* Removido o margin-top antigo */
+    margin-top: 0;
+    /* Removido o margin-top antigo */
 }
 
 /* Botão de Configurações (Posicionado Absolutamente) */
@@ -180,21 +201,23 @@ button {
     cursor: pointer;
     padding: 5px;
     transition: opacity 0.2s ease;
-    
+
     /* Regras de posicionamento */
     position: absolute;
     right: 16px;
     top: 50%;
     transform: translateY(-50%);
 }
+
 .header-button:active {
     opacity: 0.6;
 }
+
 .header-button svg {
     stroke: var(--accent-primary);
     width: 28px;
     height: 28px;
-    stroke-width: 2; 
+    stroke-width: 2;
 }
 
 
@@ -202,15 +225,19 @@ button {
 .bottom-nav {
     display: flex;
     justify-content: space-around;
-    align-items: flex-start; /* Alinha ícones/texto ao topo */
+    align-items: flex-start;
+    /* Alinha ícones/texto ao topo */
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    height: 84px; /* Altura padrão da Tab Bar com "safe area" */
+    height: 84px;
+    /* Altura padrão da Tab Bar com "safe area" */
     padding-top: 8px;
-    padding-bottom: 14px; /* Espaço para "Home Bar" do iPhone */
-    background-color: var(--modal-color); /* Fundo da Tab Bar */
+    padding-bottom: 14px;
+    /* Espaço para "Home Bar" do iPhone */
+    background-color: var(--modal-color);
+    /* Fundo da Tab Bar */
     border-top: 1px solid var(--border-color);
     z-index: 100;
 }
@@ -220,10 +247,12 @@ button {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    color: var(--text-secondary); /* Cor padrão do ícone/texto */
+    color: var(--text-secondary);
+    /* Cor padrão do ícone/texto */
     font-size: 10px;
     font-weight: 500;
 }
+
 .nav-button svg {
     stroke: var(--text-secondary);
     width: 24px;
@@ -232,21 +261,29 @@ button {
 
 /* Estado Ativo da Tab Bar */
 .nav-button.active {
-    color: var(--accent-primary); /* Item ativo fica azul */
+    color: var(--accent-primary);
+    /* Item ativo fica azul */
 }
+
 .nav-button.active svg {
-    stroke: var(--accent-primary); /* Ícone ativo fica azul */
+    stroke: var(--accent-primary);
+    /* Ícone ativo fica azul */
 }
 
 /* --- 4. Cards (Listas Agrupadas - Inset Grouped) --- */
 .card {
     background-color: var(--card-color);
-    border-radius: 12px; /* Cantos arredondados padrão do iOS */
-    padding: 0; /* O padding será nas células da lista */
-    margin-bottom: 30px; /* Aumentado para mais separação visual */
+    border-radius: 12px;
+    /* Cantos arredondados padrão do iOS */
+    padding: 0;
+    /* O padding será nas células da lista */
+    margin-bottom: 30px;
+    /* Aumentado para mais separação visual */
     border: none;
-    overflow: hidden; /* Para os cantos arredondados funcionarem com a lista */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6); /* Torna a sombra mais proeminente */
+    overflow: hidden;
+    /* Para os cantos arredondados funcionarem com a lista */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    /* Torna a sombra mais proeminente */
 }
 
 /* Cabeçalho do Card (seção da lista) */
@@ -258,45 +295,57 @@ button {
     margin-bottom: 0;
     text-align: left;
     background-color: transparent;
-    
+
     /* Texto do cabeçalho da seção */
     font-size: 13px;
     font-weight: 400;
     color: var(--text-secondary);
-    text-transform: uppercase; /* Padrão de seções do iOS */
+    text-transform: uppercase;
+    /* Padrão de seções do iOS */
 }
+
 .card-header .header-title-text {
     text-align: left;
-    flex-grow: 1; /* Faz o título ocupar o espaço */
+    flex-grow: 1;
+    /* Faz o título ocupar o espaço */
 }
+
 .card-header .collapse-btn {
-    display: none; /* Escondendo o botão de colapso por padrão */
+    display: none;
+    /* Escondendo o botão de colapso por padrão */
 }
 
 /* --- 5. Lista de Itens (Estilo Célula iOS) --- */
 .daily-entry-grid {
     display: flex;
     flex-direction: column;
-    gap: 0; /* A borda fará a separação */
+    gap: 0;
+    /* A borda fará a separação */
 }
 
 .entry-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: transparent; /* O card já tem a cor */
-    border: none; /* Vamos usar border-bottom */
+    background-color: transparent;
+    /* O card já tem a cor */
+    border: none;
+    /* Vamos usar border-bottom */
     border-radius: 0;
-    padding: 12px 20px; /* Padding padrão de célula */
+    padding: 12px 20px;
+    /* Padding padrão de célula */
     cursor: pointer;
     transition: background-color 0.2s ease;
     border-bottom: 1px solid var(--border-color);
 }
+
 .daily-entry-grid .entry-item:last-child {
     border-bottom: none;
 }
+
 .entry-item:active {
-    background-color: var(--border-color); /* Escurece ao tocar */
+    background-color: var(--border-color);
+    /* Escurece ao tocar */
 }
 
 .entry-item .entry-label {
@@ -305,10 +354,13 @@ button {
     font-weight: 400;
     display: flex;
     align-items: center;
-    gap: 12px; /* Espaço entre ícone e texto */
+    gap: 12px;
+    /* Espaço entre ícone e texto */
 }
+
 .entry-item .entry-label svg {
-    stroke: var(--text-secondary); /* Cor dos ícones na lista */
+    stroke: var(--text-secondary);
+    /* Cor dos ícones na lista */
     width: 20px;
     height: 20px;
     flex-shrink: 0;
@@ -317,11 +369,21 @@ button {
 .entry-item .entry-value {
     font-size: 16px;
     font-weight: 400;
-    color: var(--text-secondary); /* Valor fica cinza */
+    color: var(--text-secondary);
+    /* Valor fica cinza */
 }
-.entry-item .entry-value.success { color: var(--accent-green); }
-.entry-item .entry-value.danger { color: var(--accent-red); }
-.entry-item .entry-value.info { color: var(--accent-blue); }
+
+.entry-item .entry-value.success {
+    color: var(--accent-green);
+}
+
+.entry-item .entry-value.danger {
+    color: var(--accent-red);
+}
+
+.entry-item .entry-value.info {
+    color: var(--accent-blue);
+}
 
 
 /* --- 6. Card "Saldo do Dia" (Hero) --- */
@@ -330,13 +392,16 @@ button {
     text-align: center;
     /* Removido border-bottom para melhor separação visual entre cards */
 }
+
 .daily-summary-hero-content .summary-value {
-    font-size: 20px; /* Aumentado em 50% */
+    font-size: 20px;
+    /* Aumentado em 50% */
     font-weight: 700;
     line-height: 1.2;
     display: block;
     margin-bottom: 8px;
 }
+
 .hero-metrics {
     display: flex;
     flex-wrap: wrap;
@@ -346,15 +411,34 @@ button {
     padding-top: 6px;
     margin-top: 6px;
 }
+
 .hero-metric-item {
     display: flex;
     flex-direction: column;
     gap: 0px;
     flex-basis: 0;
     flex-grow: 1;
-    min-width: 70px; /* Reduzido */
-    padding: 0 1px; /* Reduzido */
+    min-width: 70px;
+    /* Reduzido */
+    padding: 0 1px;
+    /* Reduzido */
     margin-bottom: 2px;
+}
+
+.hero-metric-item .summary-label {
+    font-size: 10px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    margin-bottom: 2px;
+    white-space: nowrap;
+}
+
+.hero-metric-item .summary-value {
+    font-size: 14px;
+    /* Ajuste fino para equilíbrio */
+    font-weight: 700;
+    margin-bottom: 0;
+    white-space: nowrap;
 }
 
 /* --- 7. Resumo da Semana --- */
@@ -363,6 +447,7 @@ button {
     padding: 0;
     margin: 0;
 }
+
 .week-summary-list {
     list-style: none;
     padding: 0;
@@ -370,32 +455,43 @@ button {
 }
 
 .week-summary-item {
-    /* display: flex; */ /* REMOVIDO - Quebra o layout de swipe */
-    /* justify-content: space-between; */ /* REMOVIDO */
-    /* align-items: center; */ /* REMOVIDO */
-    /* padding: 12px 20px; */ /* REMOVIDO - Padding foi movido para .entry-info */
+    /* display: flex; */
+    /* REMOVIDO - Quebra o layout de swipe */
+    /* justify-content: space-between; */
+    /* REMOVIDO */
+    /* align-items: center; */
+    /* REMOVIDO */
+    /* padding: 12px 20px; */
+    /* REMOVIDO - Padding foi movido para .entry-info */
     border-bottom: 1px solid var(--border-color);
     background-color: transparent;
 }
+
 .week-summary-item:last-child {
     border-bottom: none;
 }
+
 .week-summary-item.active {
-    background-color: #38383A; /* Um pouco mais escuro que a borda */
+    background-color: #38383A;
+    /* Um pouco mais escuro que a borda */
 }
 
 .week-summary-item .entry-info {
     display: flex;
-    flex-direction: row; /* <-- CORRIGIDO */
-    align-items: center;  /* <-- ADICIONADO (para alinhar verticalmente) */
+    flex-direction: row;
+    /* <-- CORRIGIDO */
+    align-items: center;
+    /* <-- ADICIONADO (para alinhar verticalmente) */
     flex-grow: 1;
     padding: 12px 20px;
 }
+
 .week-summary-item .entry-title {
     font-size: 16px;
     font-weight: 500;
     color: var(--text-primary);
 }
+
 .week-summary-item .entry-category {
     font-size: 13px;
     color: var(--text-secondary);
@@ -406,10 +502,12 @@ button {
     align-items: center;
     gap: 10px;
 }
+
 .week-summary-actions .entry-value {
     font-size: 16px;
     font-weight: 400;
 }
+
 .week-summary-legend {
     display: flex;
     justify-content: flex-end;
@@ -419,48 +517,64 @@ button {
     color: var(--text-secondary);
     border-top: 1px solid var(--border-color);
 }
+
 .week-summary-legend .legend-item {
     display: flex;
     align-items: center;
     gap: 5px;
 }
+
 .week-summary-legend .legend-color {
     width: 10px;
     height: 10px;
     border-radius: 50%;
 }
-.week-summary-legend .legend-color.info { background-color: var(--accent-blue); }
-.week-summary-legend .legend-color.danger { background-color: var(--accent-red); }
+
+.week-summary-legend .legend-color.info {
+    background-color: var(--accent-blue);
+}
+
+.week-summary-legend .legend-color.danger {
+    background-color: var(--accent-red);
+}
 
 /* --- 8. Toggles (Segmented Control) --- */
 .toggle-container {
     padding: 2px;
-    background-color: var(--modal-color); /* Fundo do controle */
+    background-color: var(--modal-color);
+    /* Fundo do controle */
     border-radius: 10px;
     display: flex;
     justify-content: space-between;
     margin-bottom: 16px;
 }
+
 .toggle-label {
     flex: 1;
     text-align: center;
 }
+
 .toggle-label input[type="radio"] {
-    display: none; /* Esconde o radio button nativo */
+    display: none;
+    /* Esconde o radio button nativo */
 }
+
 .toggle-button {
     display: block;
     padding: 8px 10px;
     border-radius: 8px;
-    color: var(--text-primary); /* Texto não selecionado */
+    color: var(--text-primary);
+    /* Texto não selecionado */
     font-weight: 500;
     font-size: 13px;
     cursor: pointer;
 }
-.toggle-label input[type="radio"]:checked + .toggle-button {
-    background-color: #636366; /* Fundo do item selecionado */
+
+.toggle-label input[type="radio"]:checked+.toggle-button {
+    background-color: #636366;
+    /* Fundo do item selecionado */
     color: var(--text-primary);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .toggle-container-condensed {
@@ -471,10 +585,12 @@ button {
     overflow: hidden;
     border: 1px solid var(--border-color);
 }
+
 .toggle-container-condensed .toggle-label {
     flex: 1;
     text-align: center;
 }
+
 .toggle-container-condensed .toggle-button {
     background-color: var(--card-color);
     border-radius: 0;
@@ -482,10 +598,12 @@ button {
     font-size: 14px;
     color: var(--text-secondary);
 }
+
 .toggle-container-condensed .toggle-label:first-child .toggle-button {
     border-right: 1px solid var(--border-color);
 }
-.toggle-container-condensed .toggle-label input[type="radio"]:checked + .toggle-button {
+
+.toggle-container-condensed .toggle-label input[type="radio"]:checked+.toggle-button {
     background-color: var(--accent-primary);
     color: var(--text-primary);
     box-shadow: none;
@@ -506,12 +624,14 @@ button {
     z-index: 200;
     backdrop-filter: blur(5px);
 }
+
 .keypad-container {
     background: var(--modal-color);
     border-top-left-radius: 20px;
     border-top-right-radius: 20px;
     padding: 16px;
-    padding-bottom: calc(16px + env(safe-area-inset-bottom)); /* iOS Safe Area */
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    /* iOS Safe Area */
 }
 
 /* Display do Teclado */
@@ -523,8 +643,10 @@ button {
     padding: 10px 20px;
     margin-bottom: 16px;
 }
+
 .keypad-display-time {
-    display: none; /* Mostrado via JS */
+    display: none;
+    /* Mostrado via JS */
     font-size: 40px;
     font-weight: 700;
     color: var(--text-primary);
@@ -532,10 +654,12 @@ button {
     padding: 10px 20px;
     margin-bottom: 16px;
 }
+
 .keypad-display-time span {
     width: 60px;
     text-align: center;
 }
+
 #keypad-time-m {
     color: var(--text-secondary);
 }
@@ -547,8 +671,10 @@ button {
     gap: 10px;
     margin-bottom: 16px;
 }
+
 .keypad-btn {
-    background: #505054; /* Teclas cinza-escuras */
+    background: #505054;
+    /* Teclas cinza-escuras */
     border: none;
     border-radius: 8px;
     color: var(--text-primary);
@@ -557,15 +683,22 @@ button {
     padding: 20px 0;
     transition: background-color 0.2s ease;
 }
+
 .keypad-btn-add {
-    background-color: var(--accent-green); /* iOS Green */
-    color: var(--text-primary); /* Garante que o texto seja visível */
+    background-color: var(--accent-green);
+    /* iOS Green */
+    color: var(--text-primary);
+    /* Garante que o texto seja visível */
 }
+
 .keypad-btn:active {
-    background: #8E8E93; /* Tecla mais clara ao pressionar */
+    background: #8E8E93;
+    /* Tecla mais clara ao pressionar */
 }
+
 .keypad-btn[data-type="decimal"] {
-    visibility: hidden; /* Controlado via JS */
+    visibility: hidden;
+    /* Controlado via JS */
 }
 
 /* Ações do Teclado (Confirmar/Cancelar) */
@@ -574,6 +707,7 @@ button {
     justify-content: space-between;
     gap: 10px;
 }
+
 .keypad-actions .btn-secondary,
 .keypad-actions .btn-primary {
     background-color: var(--modal-color);
@@ -584,8 +718,10 @@ button {
     flex: 1;
     padding: 10px;
 }
+
 .keypad-actions .btn-primary {
-    font-weight: 400; /* Cancelar é "bold" (semibold), Confirmar é "regular" */
+    font-weight: 400;
+    /* Cancelar é "bold" (semibold), Confirmar é "regular" */
 }
 
 
@@ -612,15 +748,18 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: transparent; /* Card já tem a cor */
+    background-color: transparent;
+    /* Card já tem a cor */
     padding: 12px 20px;
     border-bottom: 1px solid var(--border-color);
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
+
 .setting-item:last-child {
     border-bottom: none;
 }
+
 .setting-item:active {
     background-color: var(--border-color);
 }
@@ -631,17 +770,20 @@ button {
     flex: 1;
     align-items: center;
 }
+
 .setting-label span:first-child {
     font-size: 16px;
     color: var(--text-primary);
 }
+
 .setting-label .setting-value {
     font-size: 16px;
     color: var(--text-secondary);
 }
 
 .setting-item svg {
-    stroke: var(--text-tertiary); /* Seta "chevron" */
+    stroke: var(--text-tertiary);
+    /* Seta "chevron" */
     flex-shrink: 0;
     margin-left: 8px;
 }
@@ -653,9 +795,11 @@ button {
     gap: 10px;
     margin-bottom: 20px;
 }
+
 .settings-data-actions .btn-secondary {
     background-color: var(--card-color);
-    color: var(--accent-primary); /* Ações são azuis */
+    color: var(--accent-primary);
+    /* Ações são azuis */
     border: none;
     font-size: 16px;
     padding: 14px;
@@ -665,6 +809,7 @@ button {
     justify-content: center;
     gap: 8px;
 }
+
 .settings-data-actions .btn-secondary svg {
     width: 20px;
     height: 20px;
@@ -677,11 +822,19 @@ button {
     border: none;
     padding: 5px;
     cursor: pointer;
-    line-height: 0; /* Alinha o SVG perfeitamente */
+    line-height: 0;
+    /* Alinha o SVG perfeitamente */
     transition: opacity 0.2s ease;
 }
+
 .btn-icon:active {
     opacity: 0.6;
+}
+
+.btn-edit-day svg {
+    stroke: var(--text-secondary);
+    width: 20px;
+    height: 20px;
 }
 
 .week-summary-item.active .btn-edit-day svg {
@@ -695,15 +848,18 @@ form {
     flex-direction: column;
     gap: 16px;
 }
+
 .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
+
 .form-row {
     display: flex;
     gap: 16px;
 }
+
 .form-row .form-group {
     flex: 1;
 }
@@ -724,7 +880,8 @@ input[type="date"].date-input,
     padding: 14px;
     font-size: 16px;
     color: var(--text-primary);
-    width: 100%; /* Garante que o botão ocupe todo o espaço */
+    width: 100%;
+    /* Garante que o botão ocupe todo o espaço */
 }
 
 .date-input-wrapper {
@@ -738,18 +895,90 @@ input[type="date"].date-input,
     width: 100%;
     height: 100%;
     opacity: 0;
-    pointer-events: none; /* Impede que seja clicado acidentalmente */
+    pointer-events: none;
+    /* Impede que seja clicado acidentalmente */
 }
+
+.loading-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+    /* Garante que não bloqueie cliques */
+}
+
+/* ====================================================== */
+/* 19. QR CODE & SHARE MODAL                            */
+/* ====================================================== */
+
+.qrcode-container {
+    position: relative;
+    padding: 15px;
+    background-color: white;
+    /* QR Code precisa de fundo branco */
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.uber-animation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background-color: white;
+    /* Moldura para o ícone não colar no QR */
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.uber-car {
+    width: 50px;
+    height: auto;
+    animation: drive-pass 3s linear infinite;
+}
+
+@keyframes drive-pass {
+    0% {
+        transform: translateX(-50px) scale(0.8);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    50% {
+        transform: translateX(0) scale(1);
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateX(50px) scale(0.8);
+        opacity: 0;
+    }
+}
+
 input[type="text"]:focus,
 input[type="date"].date-input:focus {
     border-color: var(--accent-primary);
     box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3);
 }
+
 input[type="text"]::placeholder {
     color: var(--text-placeholder);
 }
+
 input[readonly] {
-    background-color: #2C2C2E; /* Cinza de modal, indica não editável */
+    background-color: #2C2C2E;
+    /* Cinza de modal, indica não editável */
     cursor: pointer;
 }
 
@@ -786,15 +1015,20 @@ input[readonly] {
 
 .summary-title.paid {
     color: var(--accent-green);
-    margin-top: 30px; /* Increased margin-top for separation */
-    padding-top: 15px; /* Add some padding above the border */
-    border-top: 1px solid var(--border-color); /* Add a top border as a separator line */
+    margin-top: 30px;
+    /* Increased margin-top for separation */
+    padding-top: 15px;
+    /* Add some padding above the border */
+    border-top: 1px solid var(--border-color);
+    /* Add a top border as a separator line */
 }
 
 /* Container do item de despesa (LI) */
 .monthly-expense-item {
-    position: relative; /* Necessário para o swipe */
-    overflow: hidden; /* Esconde o conteúdo que está fora */
+    position: relative;
+    /* Necessário para o swipe */
+    overflow: hidden;
+    /* Esconde o conteúdo que está fora */
     border-bottom: 1px solid var(--border-color);
     background-color: transparent;
 }
@@ -812,7 +1046,8 @@ input[readonly] {
     bottom: 0;
     height: 100%;
     display: flex;
-    z-index: 1; /* Fica atrás do conteúdo principal */
+    z-index: 1;
+    /* Fica atrás do conteúdo principal */
 }
 
 /* Botão "Pagar" dentro do swipe */
@@ -826,24 +1061,31 @@ input[readonly] {
     font-weight: 500;
     font-size: 12px;
     gap: 4px;
-    width: 60px; /* Largura do botão de swipe */
-    background-color: var(--accent-green); /* Cor para o botão Pagar */
+    width: 60px;
+    /* Largura do botão de swipe */
+    background-color: var(--accent-green);
+    /* Cor para o botão Pagar */
 }
+
 .monthly-expense-item .swipe-btn-pay.paid {
-    background-color: var(--accent-red); /* Cor para o botão Paga (se for desfazer) */
+    background-color: var(--accent-red);
+    /* Cor para o botão Paga (se for desfazer) */
 }
 
 /* Conteúdo principal que desliza */
 .monthly-expense-item .swipe-content-wrapper {
     position: relative;
-    z-index: 2; /* Fica na frente das ações */
-    background-color: var(--card-color); /* Fundo do item */
+    z-index: 2;
+    /* Fica na frente das ações */
+    background-color: var(--card-color);
+    /* Fundo do item */
     transition: transform 0.3s ease-out;
 }
 
 /* Estado "aberto" do swipe */
 .monthly-expense-item .swipe-content-wrapper.is-swiped {
-    transform: translateX(-60px); /* 60px = largura do botão "Pagar" */
+    transform: translateX(-60px);
+    /* 60px = largura do botão "Pagar" */
 }
 
 
@@ -855,9 +1097,11 @@ input[readonly] {
     padding: 14px 20px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    flex-wrap: nowrap; /* Impede quebra de linha */
+    flex-wrap: nowrap;
+    /* Impede quebra de linha */
     gap: 10px;
-    position: relative; /* Para posicionar o ícone de colapso */
+    position: relative;
+    /* Para posicionar o ícone de colapso */
 }
 
 .monthly-expense-item .entry-info:active {
@@ -904,7 +1148,8 @@ input[readonly] {
 .info-due .entry-value {
     font-size: 16px;
     font-weight: 500;
-    color: var(--accent-red); /* Mantém a cor de despesa */
+    color: var(--accent-red);
+    /* Mantém a cor de despesa */
 }
 
 .info-due .entry-category {
@@ -918,23 +1163,27 @@ input[readonly] {
     margin-left: 10px;
     flex-shrink: 0;
 }
+
 .monthly-expense-item .btn-drag-handle svg {
     stroke: var(--text-tertiary);
 }
 
 /* Área de Detalhes (Expanded View) */
 .expense-details {
-    padding: 10px 20px; /* Increased vertical padding */
-    background-color: var(--bg-color); /* Darker background to differentiate */
+    padding: 10px 20px;
+    /* Increased vertical padding */
+    background-color: var(--bg-color);
+    /* Darker background to differentiate */
     border-top: 1px solid var(--border-color);
-    
-    max-height: 2000px; /* Valor alto para expandir */
+
+    max-height: 2000px;
+    /* Valor alto para expandir */
     overflow: hidden;
     opacity: 1;
     transform: translateY(0);
-    transition: 
-        max-height 0.4s cubic-bezier(0.1, 0.7, 0.1, 1), 
-        opacity 0.25s ease-out, 
+    transition:
+        max-height 0.4s cubic-bezier(0.1, 0.7, 0.1, 1),
+        opacity 0.25s ease-out,
         transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
 }
 
@@ -950,49 +1199,60 @@ input[readonly] {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 0; /* Increased vertical padding */
-    border-bottom: 1px dashed var(--border-color); /* Add a dashed border for separation */
+    padding: 8px 0;
+    /* Increased vertical padding */
+    border-bottom: 1px dashed var(--border-color);
+    /* Add a dashed border for separation */
 }
 
 .expense-details .detail-item:last-child {
-    border-bottom: none; /* No border for the last item */
+    border-bottom: none;
+    /* No border for the last item */
 }
 
 .expense-details .detail-label {
     font-size: 14px;
     color: var(--text-secondary);
-    font-weight: 400; /* Slightly lighter font weight */
+    font-weight: 400;
+    /* Slightly lighter font weight */
 }
 
 .expense-details .detail-value {
-    font-size: 15px; /* Slightly larger font size */
+    font-size: 15px;
+    /* Slightly larger font size */
     font-weight: 500;
-    color: var(--text-primary); /* Default to primary text color */
+    color: var(--text-primary);
+    /* Default to primary text color */
 }
 
 /* Specific colors for detail values */
 .expense-details .detail-value.type {
-    color: var(--accent-teal); /* Teal for Type */
+    color: var(--accent-teal);
+    /* Teal for Type */
 }
 
 .expense-details .detail-value.value {
-    color: var(--accent-red); /* Red for Value */
+    color: var(--accent-red);
+    /* Red for Value */
 }
 
 .expense-details .detail-value.date {
-    color: var(--accent-orange); /* Orange for Dates */
+    color: var(--accent-orange);
+    /* Orange for Dates */
 }
 
 /* Ícone de colapso no header */
 .monthly-expense-item .entry-info.collapsible-header .collapse-btn {
-    display: block; /* Mostra o botão de colapso */
+    display: block;
+    /* Mostra o botão de colapso */
     background: none;
     border: none;
     padding: 5px;
     cursor: pointer;
     line-height: 0;
     transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
-    margin-left: 5px; /* Espaçamento do drag handle */
+    margin-left: 5px;
+    /* Espaçamento do drag handle */
 }
 
 .monthly-expense-item .entry-info.collapsible-header .collapse-btn svg {
@@ -1017,7 +1277,7 @@ input[readonly] {
 }
 
 /* Se não houver detalhes, remove a borda superior das ações */
-.expense-details[style*="display: none;"] + .monthly-expense-actions {
+.expense-details[style*="display: none;"]+.monthly-expense-actions {
     border-top: none;
 }
 
@@ -1043,22 +1303,29 @@ input[readonly] {
 
 /* Botão Pagar/Pago - REMOVIDO O ESTILO DIRETO, AGORA É VIA SWIPE */
 .btn-pay {
-    display: none; /* Esconde o botão original */
+    display: none;
+    /* Esconde o botão original */
 }
 
 /* Botões de Ícone (Editar/Deletar) */
 .monthly-expense-actions .btn-icon {
-    padding: 8px; /* Aumenta a área de toque */
+    padding: 8px;
+    /* Aumenta a área de toque */
 }
+
 .monthly-expense-actions .btn-icon svg {
     width: 20px;
     height: 20px;
 }
+
 .monthly-expense-actions .btn-edit svg {
-    stroke: var(--accent-primary); /* Azul para Editar */
+    stroke: var(--accent-primary);
+    /* Azul para Editar */
 }
+
 .monthly-expense-actions .btn-delete svg {
-    stroke: var(--accent-red); /* Vermelho para Deletar */
+    stroke: var(--accent-red);
+    /* Vermelho para Deletar */
 }
 
 /* Estado vazio genérico para listas */
@@ -1083,7 +1350,8 @@ input[readonly] {
 /* --- 14. Notificação Global --- */
 .notification {
     position: fixed;
-    top: -100px; /* Começa fora da tela */
+    top: -100px;
+    /* Começa fora da tela */
     left: 50%;
     transform: translateX(-50%);
     background-color: var(--modal-color);
@@ -1093,21 +1361,28 @@ input[readonly] {
     z-index: 1000;
     font-size: 14px;
     font-weight: 500;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     transition: top 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     border: 1px solid var(--border-color);
 }
+
 .notification.show {
-    top: 60px; /* Desliza para baixo */
+    top: 60px;
+    /* Desliza para baixo */
 }
+
 .notification.success {
-    background-color: #2E7D32; /* Verde escuro */
+    background-color: #2E7D32;
+    /* Verde escuro */
     color: white;
 }
+
 .notification.error {
-    background-color: #C62828; /* Vermelho escuro */
+    background-color: #C62828;
+    /* Vermelho escuro */
     color: white;
 }
+
 /* ====================================================== */
 /* ATUALIZAÇÃO: MELHORIA VISUAL - RESUMO DA SEMANA       */
 /* ====================================================== */
@@ -1117,28 +1392,32 @@ input[readonly] {
 */
 .week-summary-actions .entry-value {
     font-size: 16px;
-    font-weight: 600; /* Deixa os números mais destacados */
+    font-weight: 600;
+    /* Deixa os números mais destacados */
 }
 
 .week-summary-actions .entry-value.success {
-    color: var(--accent-green); /* Verde iOS para Receita */
+    color: var(--accent-green);
+    /* Verde iOS para Receita */
 }
 
 .week-summary-actions .entry-value.danger {
-    color: var(--accent-red); /* Vermelho iOS para Despesa */
+    color: var(--accent-red);
+    /* Vermelho iOS para Despesa */
 }
 
 /* Corrige a cor da legenda para refletir a mudança
   de 'info' (azul) para 'success' (verde).
 */
-.week-summary-legend .legend-color.success { 
-    background-color: var(--accent-green); 
+.week-summary-legend .legend-color.success {
+    background-color: var(--accent-green);
 }
 
 /* Remove a regra antiga e desnecessária para 'info' na legenda */
-.week-summary-legend .legend-color.info { 
-    background-color: transparent; 
+.week-summary-legend .legend-color.info {
+    background-color: transparent;
 }
+
 .legend-item-small {
     font-size: 12px;
     color: var(--text-secondary);
@@ -1149,22 +1428,87 @@ input[readonly] {
 /* ====================================================== */
 
 /* Cores para .entry-item (listas) */
-.entry-item .entry-value.metric-km { color: var(--accent-orange); }
-.entry-item .entry-value.metric-time { color: var(--accent-indigo); }
-.entry-item .entry-value.metric-meta { color: var(--accent-teal); }
+.entry-item .entry-value.metric-km {
+    color: var(--accent-orange);
+}
+
+.entry-item .entry-value.metric-time {
+    color: var(--accent-indigo);
+}
+
+.entry-item .entry-value.metric-meta {
+    color: var(--accent-teal);
+}
 
 /* Cores para .setting-item (listas de configurações) */
-.setting-item .setting-value.metric-meta { color: var(--accent-teal); }
-.setting-item .setting-value.metric-km { color: var(--accent-orange); }
-.setting-item .setting-value.danger { color: var(--accent-red); }
+.setting-item .setting-value.metric-meta {
+    color: var(--accent-teal);
+}
+
+.setting-item .setting-value.metric-km {
+    color: var(--accent-orange);
+}
+
+.setting-item .setting-value.danger {
+    color: var(--accent-red);
+}
 
 /* Cores para o Hero Card (Saldo do Dia) */
-.hero-metric-item .summary-value.success { color: var(--accent-green) !important; }
-.hero-metric-item .summary-value.danger { color: var(--accent-red) !important; }
-.hero-metric-item .summary-value.metric-km { color: var(--accent-orange) !important; }
+.hero-metric-item .summary-value.success {
+    color: var(--accent-green) !important;
+}
+
+.hero-metric-item .summary-value.danger {
+    color: var(--accent-red) !important;
+}
+
+.hero-metric-item .summary-value.metric-km {
+    color: var(--accent-orange) !important;
+}
+
+.hero-metric-item .summary-value.metric-time {
+    color: var(--accent-indigo) !important;
+}
 
 /* Cor para o Saldo Líquido no Hero Card (Azul) */
-.daily-summary-hero-content .summary-value.info { color: var(--accent-blue) !important; }
+.daily-summary-hero-content .summary-value.info {
+    color: var(--accent-blue) !important;
+}
+
+/* Cores para o Texto do Resumo Inteligente (Diário e Semanal) */
+#smart-summary-text strong.metric-km,
+#week-smart-summary-text strong.metric-km {
+    color: var(--accent-orange);
+}
+
+#smart-summary-text strong.success,
+#week-smart-summary-text strong.success {
+    color: var(--accent-green);
+}
+
+#smart-summary-text strong.danger,
+#week-smart-summary-text strong.danger {
+    color: var(--accent-red);
+}
+
+#smart-summary-text strong.info,
+#week-smart-summary-text strong.info {
+    color: var(--accent-blue);
+}
+
+#smart-summary-text strong.metric-time,
+#week-smart-summary-text strong.metric-time {
+    color: var(--accent-indigo);
+}
+
+/* Cores para valores do Timeline */
+.timeline-value.success {
+    color: var(--accent-green);
+}
+
+.timeline-value.danger {
+    color: var(--accent-red);
+}
 
 /* --- 13. Aba Relatórios --- */
 /* (Estilos movidos para os componentes Padrão) */
@@ -1173,10 +1517,60 @@ input[readonly] {
 .entry-item.main .entry-label {
     font-weight: 600;
 }
+
 .entry-item.main .entry-value {
     font-size: 20px;
     font-weight: 600;
     color: var(--text-primary);
+}
+
+.entry-value-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.add-btn {
+    background-color: var(--accent-green);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 24px;
+    text-align: center;
+    cursor: pointer;
+}
+
+/* Styling for Rolldate picker to match dark theme */
+.rolldate-wrapper,
+.rolldate-panel {
+    background-color: var(--modal-color) !important;
+    color: var(--text-primary) !important;
+}
+
+.rolldate-item {
+    color: var(--text-primary) !important;
+}
+
+.rolldate-active {
+    background-color: var(--accent-primary) !important;
+    color: var(--text-primary) !important;
+}
+
+.rolldate-btns {
+    background-color: var(--modal-color) !important;
+    border-top: 1px solid var(--border-color) !important;
+}
+
+.rolldate-btn {
+    color: var(--accent-primary) !important;
+}
+
+.rolldate-title {
+    color: var(--text-primary) !important;
 }
 
 /* ====================================================== */
@@ -1185,7 +1579,8 @@ input[readonly] {
 
 /* Permite que o overlay seja clicável para fechar */
 #action-sheet-modal {
-    justify-content: flex-end; /* Alinha na parte de baixo */
+    justify-content: flex-end;
+    /* Alinha na parte de baixo */
 }
 
 /* Fundo escurecido que fecha o modal ao ser tocado */
@@ -1195,28 +1590,36 @@ input[readonly] {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 1; /* Fica atrás do container */
+    z-index: 1;
+    /* Fica atrás do container */
 }
 
 /* Container principal do menu */
 .action-sheet-container {
-    background: transparent; /* O fundo fica nos grupos de botões */
+    background: transparent;
+    /* O fundo fica nos grupos de botões */
     width: 100%;
-    max-width: 600px; /* Limite em telas maiores */
+    max-width: 600px;
+    /* Limite em telas maiores */
     margin: 0 auto;
-    padding: 0 8px 8px 8px; /* Espaçamento lateral e inferior */
-    z-index: 2; /* Fica na frente do backdrop */
+    padding: 0 8px 8px 8px;
+    /* Espaçamento lateral e inferior */
+    z-index: 2;
+    /* Fica na frente do backdrop */
     display: flex;
     flex-direction: column;
-    gap: 8px; /* Espaço entre o grupo de ações e o "Cancelar" */
-    padding-bottom: calc(8px + env(safe-area-inset-bottom)); /* iOS Safe Area */
+    gap: 8px;
+    /* Espaço entre o grupo de ações e o "Cancelar" */
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    /* iOS Safe Area */
 }
 
 /* Grupo de botões (ex: Editar/Excluir) */
 .action-sheet-group {
     background-color: var(--modal-color);
     border-radius: 12px;
-    overflow: hidden; /* Para os cantos arredondados */
+    overflow: hidden;
+    /* Para os cantos arredondados */
 }
 
 /* Estilo individual de cada botão de ação */
@@ -1224,9 +1627,11 @@ input[readonly] {
     width: 100%;
     background: transparent;
     border: none;
-    color: var(--accent-primary); /* Padrão Azul */
+    color: var(--accent-primary);
+    /* Padrão Azul */
     font-size: 17px;
-    font-weight: 400; /* Regular */
+    font-weight: 400;
+    /* Regular */
     padding: 16px;
     cursor: pointer;
     border-bottom: 1px solid var(--border-color);
@@ -1235,9 +1640,12 @@ input[readonly] {
     justify-content: center;
     gap: 10px;
 }
+
 .action-sheet-btn:last-child {
-    border-bottom: none; /* Remove a borda do último item */
+    border-bottom: none;
+    /* Remove a borda do último item */
 }
+
 .action-sheet-btn:active {
     background-color: var(--border-color);
 }
@@ -1246,17 +1654,20 @@ input[readonly] {
 .action-sheet-btn.danger {
     color: var(--accent-red);
 }
+
 .action-sheet-btn.danger svg {
     stroke: var(--accent-red);
 }
 
 /* Variação para o botão "Cancelar" */
 .action-sheet-btn.cancel {
-    font-weight: 600; /* Bold */
+    font-weight: 600;
+    /* Bold */
 }
 
 .action-sheet-btn svg {
-    stroke: var(--accent-primary); /* Padrão Azul */
+    stroke: var(--accent-primary);
+    /* Padrão Azul */
 }
 
 /* ====================================================== */
@@ -1270,7 +1681,29 @@ input[readonly] {
 
 /* Adiciona o botão "..." apenas na lista de Despesas Salvas */
 #fixed-expense-saved-list .entry-info {
-    position: relative; /* Necessário para o botão "..." */
+    position: relative;
+    /* Necessário para o botão "..." */
+}
+
+.btn-more-options {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    padding: 10px;
+    /* Aumenta a área de toque */
+    margin-right: -10px;
+    /* Compensa o padding */
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.btn-more-options:active {
+    opacity: 0.6;
+}
+
+.btn-more-options svg {
+    stroke: var(--text-secondary);
 }
 
 
@@ -1289,32 +1722,184 @@ input[readonly] {
     bottom: 0;
     height: 100%;
     display: flex;
-    z-index: 1; /* Fica atrás do conteúdo */
+    z-index: 1;
+    /* Fica atrás do conteúdo */
 }
 
 .swipe-btn {
     display: flex;
-    flex-direction: column;  /* 1. Empilha o ícone e o texto */
+    flex-direction: column;
+    /* 1. Empilha o ícone e o texto */
     align-items: center;
     justify-content: center;
-    padding: 8px 0;         /* 2. Ajusta o padding para vertical */
+    padding: 8px 0;
+    /* 2. Ajusta o padding para vertical */
     color: white;
     font-weight: 500;
-    font-size: 12px;        /* 3. Reduz a fonte para caber melhor */
-    gap: 4px;               /* 4. Adiciona um espaço entre ícone e texto */
-    width: 60px;            /* 5. Define uma largura fixa de 60px */
+    font-size: 12px;
+    /* 3. Reduz a fonte para caber melhor */
+    gap: 4px;
+    /* 4. Adiciona um espaço entre ícone e texto */
+    width: 60px;
+    /* 5. Define uma largura fixa de 60px */
 }
+
 .swipe-btn-edit {
-    background-color: var(--accent-primary); /* Azul */
+    background-color: var(--accent-primary);
+    /* Azul */
 }
+
+/* Navegação do Resumo Semanal */
+.calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 15px;
+    padding: 10px;
+    background-color: var(--bg-secondary);
+    border-radius: 12px;
+}
+
+.nav-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    background-color: var(--accent-indigo);
+    color: white;
+    border-color: var(--accent-indigo);
+}
+
+/* Botão de View Semanal no Header */
+/* Botão de View Semanal no Header */
+.header-action-btn {
+    background: rgba(255, 255, 255, 0.1);
+    /* Fundo sutil para debug/visual */
+    border: 1px solid var(--border-color);
+    color: var(--accent-primary);
+    /* Azul destaque */
+    cursor: pointer;
+    margin-left: 10px;
+    padding: 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    width: 36px;
+    height: 36px;
+}
+
+.header-action-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--accent-primary);
+    stroke-width: 2.5px;
+}
+
+.header-action-btn:hover {
+    background-color: var(--accent-indigo);
+    border-color: var(--accent-indigo);
+}
+
+.header-action-btn:hover svg {
+    stroke: white;
+}
+
+.header-action-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Modal Fullscreen/Overlay */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-body);
+    /* Fundo sólido igual à pagina */
+    z-index: 2000;
+    display: none;
+    /* Hidden by default */
+    align-items: flex-start;
+    /* Topo */
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    background-color: var(--bg-body);
+    width: 100%;
+    height: 100%;
+    /* Ocupa tela toda */
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    border: none;
+}
+
+.modal-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--bg-card);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    padding: 5px;
+}
+
+.modal-body {
+    padding: 15px;
+    overflow-y: auto;
+}
+
 .swipe-btn-delete {
-    background-color: var(--accent-red); /* Vermelho */
+    background-color: var(--accent-red);
+    /* Vermelho */
 }
 
 /* 2. Conteúdo (Fica na frente e desliza) */
 .swipe-content-wrapper {
     position: relative;
-    z-index: 2; /* Fica na frente das ações */
+    z-index: 2;
+    /* Fica na frente das ações */
     background-color: var(--card-color);
     transition: transform 0.3s ease-out;
 }
@@ -1322,7 +1907,7 @@ input[readonly] {
 /* Estado "aberto" do swipe */
 .swipe-content-wrapper.is-swiped {
     /* 120px = 60px para Editar + 60px para Excluir (Ajuste se necessário) */
-    transform: translateX(-120px); 
+    transform: translateX(-120px);
 }
 
 /* ====================================================== */
@@ -1337,9 +1922,11 @@ input[readonly] {
 /* 2. Prepara o cabeçalho clicável */
 .collapsible-header {
     cursor: pointer;
-    position: relative; /* Necessário para o ícone ::after */
+    position: relative;
+    /* Necessário para o ícone ::after */
     transition: background-color 0.2s ease-out;
 }
+
 /* Efeito de toque no estilo iOS */
 .collapsible-header:active {
     background-color: var(--border-color);
@@ -1357,10 +1944,11 @@ input[readonly] {
     position: absolute;
     right: 20px;
     top: 50%;
-    
+
     /* Animação de rotação "elástica" (cubic-bezier) */
     transition: transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
-    transform: translateY(-50%) rotate(0deg); /* Estado Padrão (Aberto) */
+    transform: translateY(-50%) rotate(0deg);
+    /* Estado Padrão (Aberto) */
 }
 
 /* 4. Gira o ícone quando colapsado */
@@ -1370,14 +1958,15 @@ input[readonly] {
 
 /* 5. Conteúdo (Estado Aberto) */
 .collapsible-content {
-    max-height: 2000px; /* Um valor alto para garantir que todo o conteúdo caiba */
+    max-height: 2000px;
+    /* Um valor alto para garantir que todo o conteúdo caiba */
     overflow: hidden;
-    
+
     /* A MÁGICA DA ANIMAÇÃO */
     /* Animamos altura, opacidade e um leve movimento vertical */
-    transition: 
-        max-height 0.4s cubic-bezier(0.1, 0.7, 0.1, 1), 
-        opacity 0.25s ease-out, 
+    transition:
+        max-height 0.4s cubic-bezier(0.1, 0.7, 0.1, 1),
+        opacity 0.25s ease-out,
         transform 0.3s cubic-bezier(0.1, 0.7, 0.1, 1);
     opacity: 1;
     transform: translateY(0);
@@ -1386,11 +1975,13 @@ input[readonly] {
 /* 6. Conteúdo (Estado Fechado) */
 .collapsible-content.collapsed {
     max-height: 0;
-    
+
     /* A MÁGICA DA ANIMAÇÃO (ocultando) */
     opacity: 0;
-    transform: translateY(-5px); /* Desliza 5px para cima ao fechar */ 
+    transform: translateY(-5px);
+    /* Desliza 5px para cima ao fechar */
 }
+
 /* ====================================================== */
 /* 16. ANIMAÇÕES (Pop-ups e Transições de Página)       */
 /* ====================================================== */
@@ -1411,7 +2002,7 @@ input[readonly] {
     /* Estado Padrão (Fechado) - 100% para baixo */
     transform: translateY(100%);
     /* Transição "elástica" para o slide-up */
-    transition: transform 0.4s cubic-bezier(0.1, 0.7, 0.1, 1); 
+    transition: transform 0.4s cubic-bezier(0.1, 0.7, 0.1, 1);
 }
 
 /* O Conteúdo do Action Sheet */
@@ -1425,7 +2016,8 @@ input[readonly] {
  * Quando o overlay tem a classe .show...
 */
 .keypad-overlay.show {
-    opacity: 1; /* Mostra o fundo */
+    opacity: 1;
+    /* Mostra o fundo */
     visibility: visible;
 }
 
@@ -1438,8 +2030,13 @@ input[readonly] {
 
 /* --- Animação 3: Transição de Página (Fade-in) --- */
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 /* Aplica a animação a cada novo container de página */
@@ -1456,4 +2053,407 @@ input[readonly] {
     font-weight: bold;
     z-index: 9999;
     pointer-events: none;
+}
+
+/* ====================================================== */
+/* 17. ESTILOS REFATORADOS (Auth & Manual)              */
+/* ====================================================== */
+
+/* Container de Autenticação */
+.auth-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+    padding-top: 60px;
+    /* Mais espaço no topo */
+}
+
+.auth-description {
+    margin-bottom: 20px;
+    max-width: 400px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.google-login-btn {
+    background-color: #4285F4;
+    color: white;
+    padding: 12px 24px;
+    /* Aumentado um pouco */
+    border: none;
+    border-radius: 8px;
+    /* Mais arredondado */
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.2s;
+}
+
+.google-login-btn:active {
+    background-color: #3367D6;
+}
+
+.banner-img {
+    width: 225px;
+    height: 225px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.auth-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 30px 0;
+    width: 100%;
+    max-width: 300px;
+}
+
+.manual-btn {
+    background-color: var(--accent-primary);
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 30px;
+    transition: background-color 0.2s;
+}
+
+.manual-btn:active {
+    background-color: #0060df;
+}
+
+
+/* Footer de Autenticação (Doação/Contato) */
+.auth-footer {
+    margin-top: auto;
+    /* Empurra para o final se sobrar espaço */
+    padding-top: 30px;
+    padding-bottom: 30px;
+    border-top: 1px solid var(--border-color);
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pix-img {
+    width: 150px;
+    height: 150px;
+    border-radius: 12px;
+    margin: 15px 0;
+    border: 1px solid var(--border-color);
+}
+
+.contact-link {
+    color: var(--accent-primary);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+/* Estilos do Manual (Movidos do inline) */
+.manual-content-inner {
+    padding: 15px;
+    overflow-y: auto;
+    text-align: left;
+    /* Manual deve ser alinhado à esquerda */
+}
+
+.manual-content-inner h2 {
+    font-size: 22px;
+    color: var(--accent-blue);
+    /* #64B5F6 */
+    margin-top: 25px;
+    margin-bottom: 12px;
+}
+
+.manual-content-inner h3 {
+    font-size: 18px;
+    color: var(--accent-orange);
+    /* #FFD700 */
+    margin-top: 20px;
+    margin-bottom: 8px;
+}
+
+.manual-content-inner p {
+    margin-bottom: 15px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    /* #d2d2d7 */
+}
+
+.manual-content-inner ul {
+    list-style-position: inside;
+    padding-left: 10px;
+    margin-bottom: 15px;
+    color: var(--text-secondary);
+}
+
+.manual-content-inner li {
+    margin-bottom: 8px;
+}
+
+.manual-content-inner strong {
+    color: var(--accent-orange);
+    /* #FFD700 */
+    font-weight: 600;
+}
+
+input[style*="display: none"] {
+    display: none !important;
+}
+
+/* Utilitários */
+.hidden {
+    display: none !important;
+}
+
+/* --- 15. Timeline do Resumo da Semana (Novo Layout) --- */
+.timeline-list {
+    display: flex;
+    flex-direction: column;
+    padding-left: 10px;
+    /* Espaço para a linha vertical */
+}
+
+.timeline-item {
+    display: flex;
+    position: relative;
+    padding-bottom: 24px;
+    /* Espaço entre dias */
+}
+
+/* Coluna da Esquerda (Linha + Ícone) */
+.timeline-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-right: 16px;
+    width: 24px;
+    /* Largura fixa para alinhar */
+}
+
+.timeline-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: transparent;
+    border: 2px solid var(--accent-indigo);
+    /* Contorno Roxo/Indigo */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+    /* Fica na frente da linha */
+    background-color: var(--bg-color);
+    /* Para cobrir a linha atrás */
+}
+
+.timeline-icon svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--accent-indigo);
+}
+
+.timeline-line {
+    flex-grow: 1;
+    width: 2px;
+    background-color: var(--border-color);
+    margin-top: 4px;
+    margin-bottom: 4px;
+    /* Não encosta no próximo ícone */
+}
+
+.timeline-item:last-child .timeline-line {
+    display: none;
+    /* Último item não tem linha descendo */
+}
+
+/* Coluna da Direita (Conteúdo) */
+.timeline-content {
+    flex-grow: 1;
+    overflow: hidden;
+    /* Para conter float se houver */
+}
+
+/* Header (Data e Lucro) */
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+}
+
+.timeline-date-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-date-small {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+.timeline-day-name {
+    font-size: 17px;
+    font-weight: 700;
+    /* Bold */
+    color: var(--text-primary);
+    text-transform: capitalize;
+}
+
+.timeline-profit {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Inner Card (Detalhes) */
+.timeline-card {
+    background-color: var(--card-color);
+    /* Fundo do card interno */
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.timeline-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.timeline-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    /* Alinha na base para os pontos */
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* --- 16. CLT Comparison Card --- */
+.clt-card {
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid transparent;
+}
+
+.clt-card.warning {
+    background-color: rgba(255, 69, 58, 0.1);
+    border-color: var(--accent-red);
+}
+
+.clt-card.success {
+    background-color: rgba(52, 199, 89, 0.1);
+    border-color: var(--accent-green);
+}
+
+.clt-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.clt-card.warning .clt-card-header {
+    color: var(--accent-red);
+}
+
+.clt-card.success .clt-card-header {
+    color: var(--accent-green);
+}
+
+.clt-card-header svg {
+    width: 20px;
+    height: 20px;
+}
+
+.clt-card.warning .clt-card-header svg {
+    stroke: var(--accent-red);
+}
+
+.clt-card.success .clt-card-header svg {
+    stroke: var(--accent-green);
+}
+
+
+.clt-card-message {
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.clt-card-message strong {
+    font-weight: 700;
+}
+
+.clt-card.warning .clt-card-message strong {
+    color: var(--accent-red);
+}
+
+.clt-card.success .clt-card-message strong {
+    color: var(--accent-green);
+}
+
+
+/* Explicação PEA */
+.clt-explanation-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 0;
+    margin-top: 8px;
+    text-decoration: underline;
+}
+
+.clt-explanation-content {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    /* Subtle divider */
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.clt-explanation-content.active {
+    display: block;
+}
+
+.clt-explanation-content ol {
+    margin-left: 20px;
+    margin-bottom: 10px;
+}
+
+.clt-explanation-content li {
+    margin-bottom: 6px;
 }

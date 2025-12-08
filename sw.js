@@ -1,101 +1,92 @@
-// ARQUIVO: sw.js
-// ======================================================
-// SERVICE WORKER (sw.js)
-// Responsável pela funcionalidade offline (PWA)
-// ======================================================
-
-importScripts('js/version.js');
-
-const CACHE_NAME = 'diario-de-bordo-v' + APP_VERSION;
-const urlsToCache = [
+const APP_VERSION = '1.2.2';
+const CACHE_NAME = `direcao-certa-v${APP_VERSION}`;
+const ASSETS_TO_CACHE = [
     '/',
-    'index.html',
-    'css/style.css',
-    'js/app.js',
-    'js/version.js',
-    'manifest.json',
-    'icons/icon-192.png',
-    'icons/icon-512.png',
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap',
-    'https://fonts.gstatic.com/s/inter/v13/UcC73FwrK3iLTeHuS_fvQtMwCp50KnMa1ZL7W0Q5nw.woff2',
-    'https://cdn.jsdelivr.net/npm/chart.js@3.7.0/dist/chart.min.js' // Chart.js para offline
+    '/index.html',
+    '/css/style.css',
+    '/js/app.js',
+    '/manifest.json',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
+    '/lc.png',
+    '/pix.jpeg',
+    'https://cdn.jsdelivr.net/npm/chart.js',
+    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap'
 ];
 
-// 1. Instalação
-self.addEventListener('install', event => {
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => {
-                return cache.addAll(urlsToCache);
-            })
-            .catch(err => {
-                console.error('Falha ao adicionar URLs ao cache:', err);
-            })
-    );
-    self.skipWaiting();
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'GET_VERSION') {
+        event.source.postMessage({
+            type: 'VERSION',
+            version: APP_VERSION
+        });
+    }
 });
 
-// 2. Ativação (Limpa caches antigos)
-self.addEventListener('activate', event => {
-    const cacheWhitelist = [CACHE_NAME];
+self.addEventListener('install', (event) => {
+    self.skipWaiting();
     event.waitUntil(
-        caches.keys().then(cacheNames => {
+        caches.open(CACHE_NAME)
+            .then((cache) => {
+                return cache.addAll(ASSETS_TO_CACHE);
+            })
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((cacheNames) => {
             return Promise.all(
-                cacheNames.map(cacheName => {
-                    if (!cacheWhitelist.includes(cacheName)) {
-                        console.log('Limpando cache antigo:', cacheName);
+                cacheNames.map((cacheName) => {
+                    if (cacheName !== CACHE_NAME) {
                         return caches.delete(cacheName);
                     }
                 })
             );
-        })
+        }).then(() => self.clients.claim())
     );
-    return self.clients.claim();
 });
 
-// 3. Fetch (Estratégia Cache-First, caindo para Network)
-self.addEventListener('fetch', event => {
-    // Ignora requisições que não são GET
-    if (event.request.method !== 'GET') {
+self.addEventListener('fetch', (event) => {
+    // 1. Filtro de segurança: Ignora requests que não começam com http (ex: chrome-extension://)
+    if (!event.request.url.startsWith('http')) {
         return;
     }
 
+    // 2. Filtro de APIs: Não cacheia chamadas ao Firebase/Google APIs
+    if (event.request.url.includes('firebase') ||
+        event.request.url.includes('googleapis.com') ||
+        event.request.url.includes('firestore')) {
+        return;
+    }
+
+    // 3. Estratégia de Cache: Stale-while-revalidate / Cache First falling back to Network
     event.respondWith(
         caches.match(event.request)
-            .then(cachedResponse => {
-                // 1. Se tiver no cache, retorna do cache
-                if (cachedResponse) {
-                    return cachedResponse;
+            .then((response) => {
+                // Se achou no cache, retorna
+                if (response) {
+                    return response;
                 }
 
-                // 2. Se não, busca na rede
-                return fetch(event.request)
-                    .then(networkResponse => {
-                        // 3. (Opcional) Salva a nova resposta no cache para a próxima vez
-                        // Clona a resposta, pois ela só pode ser consumida uma vez
-                        const responseToCache = networkResponse.clone();
-                        
-                        // Verifica se a resposta é válida e se o esquema da requisição é http ou https antes de cachear
-                        if (networkResponse.ok && event.request.url.startsWith('http')) {
-                            caches.open(CACHE_NAME)
-                                .then(cache => {
-                                    cache.put(event.request, responseToCache);
-                                });
+                // Se não, busca na rede
+                return fetch(event.request).then(
+                    (networkResponse) => {
+                        // Verifica se a resposta é válida antes de cachear
+                        if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
+                            return networkResponse;
                         }
-                        
+
+                        // Clona e salva no cache
+                        const responseToCache = networkResponse.clone();
+                        caches.open(CACHE_NAME)
+                            .then((cache) => {
+                                cache.put(event.request, responseToCache);
+                            });
+
                         return networkResponse;
-                    })
-                    .catch(() => {
-                        // Em caso de falha na rede e sem cache, pode-se retornar uma página offline padrão
-                        // return caches.match('offline.html');
-                    });
+                    }
+                );
             })
     );
-});
-
-// 4. Listener para a ação 'skipWaiting'
-self.addEventListener('message', event => {
-    if (event.data && event.data.action === 'skipWaiting') {
-        self.skipWaiting();
-    }
 });
